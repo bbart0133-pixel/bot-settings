@@ -474,7 +474,7 @@ body.ext .dock{display:none!important}body.ext #app{padding-bottom:40px!importan
 
 /* ===== Моно для мелких цифр: таблицы, суммы, адреса. Крупные цифры остаются на Onest ===== */
 :root{--mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace}
-.x-tb td,.x-num,.x-gma,.x-s .x-v,.ci .o,.ci .n,.chg,.bar .bt span,.xq-row b,.xq-tip,.ocbar span{font-family:var(--mono);letter-spacing:-.3px}
+.x-tb td,.x-num,.x-gma,.x-s .x-v,.ci .o,.ci .n,.bar .bt span,.xq-row b,.xq-tip{font-family:var(--mono);letter-spacing:-.3px}
 .x-tb td,.x-num,.bar .bt span{font-weight:500}
 /* прогресс из 20 сегментов — одинаково на телефоне и ПК, без символов-блоков */
 .seg{display:flex;gap:2px;margin-top:10px}
@@ -569,6 +569,33 @@ body:has(#abar.on) .as-toast{bottom:calc(156px + env(safe-area-inset-bottom))}
 }
 .x-toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(20px);opacity:0;transition:.2s;background:#1b1e22;border:1px solid rgba(255,255,255,.1);padding:9px 14px;border-radius:12px;font-size:13px;pointer-events:none;z-index:99;color:#eef1f3}
 .x-toast.on{opacity:1;transform:translateX(-50%)}
+
+/* ===== Правки дизайна 30.11: одна система для всех экранов ===== */
+/* шапки: одинаковые заголовок, кнопка «назад» и плашка справа на всех экранах, включая Стратегию */
+.x-top{margin-bottom:12px}
+.x-h{font-size:27px;letter-spacing:-.5px;line-height:1.1}
+.x .x-back,.x .iconbtn,.iconbtn{width:44px;height:44px;border-radius:14px;border:1px solid rgba(255,255,255,.1)!important;background:var(--card)!important;color:var(--text);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.x-h{flex:1 0 auto;white-space:nowrap}
+.x-pill{height:38px;display:block;line-height:36px;padding:0 13px;font-size:13px;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.pill svg{flex:none;opacity:.8}
+.top{min-height:44px}
+/* «Где ищем»: заливка градиентом вместо контура — контурные буквы в 1,3 px плохо читаются */
+.hollow text{fill:url(#hg);stroke:none}
+/* карточки: один радиус скругления вместо 18/20/22 */
+.card,.list,.x-card,.tile,.job{border-radius:20px}
+.hero{border-radius:24px}
+/* кнопки-значки и подписи кнопок со значками */
+.ocref{display:inline-flex;align-items:center;gap:6px;height:36px}
+.ocref.ico{width:36px;padding:0;justify-content:center}
+.wt-x{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:10px}
+.wt-x:hover{background:rgba(255,255,255,.06);color:var(--text)}
+.btn.acc{border-color:rgba(var(--rgb),.45);background:rgba(var(--rgb),.1);color:var(--acc-l)}
+.fld .u{flex:none}
+.fld input:placeholder-shown + .u{opacity:.4}
+/* вкладки фильтров на телефоне: край плавно гаснет — видно, что ряд листается */
+@media (max-width:899px){.subtabs{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}}
+.ocbar span{font-variant-numeric:tabular-nums}
+.chg{font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -601,6 +628,8 @@ const IC = {
   up: '<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" stroke-linecap="round"/>',
   down: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" stroke-linecap="round"/>',
   plus: '<path d="M12 5v14M5 12h14" stroke-linecap="round"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/>',
+  chev: '<path d="M6 9.5l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/>',
   eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" stroke-linejoin="round"/><circle cx="12" cy="12" r="3"/>',
   pulse: '<path d="M3 12h4l3-8 4 16 3-8h4" stroke-linecap="round" stroke-linejoin="round"/>',
   belloff: '<path d="M9 18h6M6 16V11a6 6 0 0 1 9.5-4.9M18 11v5l1.5 2H8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 3l18 18" stroke-linecap="round"/>',
@@ -713,7 +742,7 @@ function wasLine(r){
 function fld(k, u, ph, pfx, cls){
   const v = num(cur[k]) ? String(cur[k]) : "";
   const bad = k === "strat_gas_usd" && num(cur[k]) > 1;
-  return `<label class="fld ${cls || ""}${bad ? " err" : ""}">${pfx ? esc(pfx) : ""}${u === "$" ? "$" : ""}<input data-k="${k}" type="text" inputmode="decimal" placeholder="${esc(ph || "нет")}" value="${esc(v)}" aria-label="${esc(labelOf(k))}">${u && u !== "$" ? esc(u) : ""}</label>`;
+  return `<label class="fld ${cls || ""}${bad ? " err" : ""}">${pfx ? esc(pfx) : ""}${u === "$" ? "$" : ""}<input data-k="${k}" type="text" inputmode="decimal" placeholder="${esc(ph || "нет")}" value="${esc(v)}" aria-label="${esc(labelOf(k))}">${u && u !== "$" ? `<span class="u">${esc(u)}</span>` : ""}</label>`;
 }
 function rowHTML(r){
   const ch = (r.t === "range" ? [r.k, r.k2] : [r.k]).some(k => String(cur[k]) !== String(base[k]));
@@ -738,11 +767,13 @@ function rowHTML(r){
 }
 const groupHTML = (g, cnt) => `<div class="sec">${esc(g.t.replace(/^\S+\s/, m => /[A-Za-zА-Яа-я]/.test(m) ? m : ""))}${cnt ? `<i>${cnt}</i>` : ""}</div>${g.d ? `<div class="sdesc">${esc(g.d)}</div>` : ""}<div class="card">${g.rows.map(rowHTML).join("")}</div>`;
 
-function topHTML(title, back){
+// back: true — подэкран главной (кнопка «назад»), "tab" — корень вкладки нижнего меню (без «назад»: есть меню), пусто — главная.
+// noPill — без выбора пресета: на Стратегии, Слежке и Ончейне пресет ни на что не влияет.
+function topHTML(title, back, noPill){
   const when = P.t ? new Date(P.t * 1000).toLocaleTimeString("ru-RU", {hour: "2-digit", minute: "2-digit"}) : "";
-  return `<div class="top">${back ? `<button class="iconbtn" data-go="home" aria-label="Назад">${svg("back")}</button>` : ""}
+  return `<div class="top">${back === true ? `<button class="iconbtn" data-go="home" aria-label="Назад">${svg("back")}</button>` : ""}
     <div class="tt"><div class="h1">${esc(title)}</div>${back ? "" : `<div class="st">${P.busy ? `<span class="spin">⠋</span>` : `<span class="dot"></span>`}${P.busy ? "бот сейчас парсит" : "бот свободен"}${when ? " · данные на " + when : ""}</div>`}</div>
-    <button class="pill glass" data-pick="1" aria-label="Выбрать пресет"><span>${esc(sel ? (renames[sel] || sel) : "без пресета")}</span>▾</button></div>`;
+    ${noPill ? "" : `<button class="pill glass" data-pick="1" aria-label="Выбрать пресет"><span>${esc(sel ? (renames[sel] || sel) : "без пресета")}</span>${svg("chev", 16)}</button>`}</div>`;
 }
 const segHTML = pct => { const f = Math.round(Math.max(0, Math.min(100, pct)) / 5); return `<div class="seg" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100">${"<i class=\"on\"></i>".repeat(f)}${"<i></i>".repeat(20 - f)}</div>`; };
 // спиннер из шрифта Брайля: один таймер на все .spin на странице
@@ -932,9 +963,9 @@ function onchainHTML(){
   const o = (P.oc || {})[ocChain] || {};
   const tick = {sol: "SOL", bsc: "BNB", robinhood: "RH", arc: "ARC", elysium: "ELY"}[ocChain] || "";
   const when = o.t ? new Date(o.t * 1000).toLocaleTimeString("ru-RU", {hour: "2-digit", minute: "2-digit"}) : "";
-  let h = topHTML("Ончейн", true) + `<div class="chips eq" style="margin-bottom:12px;grid-template-columns:repeat(${ch.length},minmax(0,1fr))">${ch.map(([v, l]) => `<button class="chip${ocChain === v ? " on" : ""}" data-oc="${esc(v)}">${esc(l)}</button>`).join("")}</div>`;
+  let h = topHTML("Ончейн", "tab", 1) + `<div class="chips eq" style="margin-bottom:12px;grid-template-columns:repeat(${ch.length},minmax(0,1fr))">${ch.map(([v, l]) => `<button class="chip${ocChain === v ? " on" : ""}" data-oc="${esc(v)}">${esc(l)}</button>`).join("")}</div>`;
   const busyR = ocLoading === ocChain;
-  h += `<div class="ocbar"><span>${ocMsg ? esc(ocMsg) : (when ? "данные на " + when : "")}</span><button class="ocref" data-ocref="1"${busyR ? " disabled" : ""}>${busyR ? "Обновляю…" : "↻ Обновить"}</button></div>`;
+  h += `<div class="ocbar"><span>${ocMsg ? esc(ocMsg) : (when ? "данные на " + when : "")}</span><button class="ocref" data-ocref="1"${busyR ? " disabled" : ""}>${busyR ? "Обновляю…" : svg("refresh", 15) + "Обновить"}</button></div>`;
   if (!Object.keys(o).length || (!o.v24 && o.mg === undefined && !(o.bt || []).length)){
     return h + `<div class="card"><div class="empty" style="padding:40px 20px">По этой сети пока нет данных.<br><br>Бот обновляет их раз в час. Если сеть новая, в DefiLlama её может ещё не быть${o.e ? `<br><br><span style="color:var(--bad-l)">${esc(o.e)}</span>` : ""}</div></div>`;
   }
@@ -1003,7 +1034,7 @@ function wtRow(a, w){
   const m2 = hot && w.out_n ? "вывел " + wtSol(w.out_sol) + (hot && w.bal != null ? " · осталось " + wtSol(w.bal) : "") : "";
   return `<div class="x-it x-iw">${xIdent(a, col)}<div style="min-width:0">${xGmS(a, "sol")}${nm ? ` <span class="x-m">· ${esc(nm)}</span>` : ""}
     <div class="x-m"><span class="wt-st" style="color:${col}">${lbl}</span>${m1 ? " · " + esc(m1) : ""}</div>${m2 ? `<div class="x-m">${esc(m2)}</div>` : ""}</div>
-    <span></span>${w && w.extra ? `<button class="wt-x" data-wtdel="${esc(a)}" aria-label="убрать из слежки">✕</button>` : "<span></span>"}</div>`;
+    <span></span>${w && w.extra ? `<button class="wt-x" data-wtdel="${esc(a)}" aria-label="Убрать из слежки">${svg("close", 16)}</button>` : "<span></span>"}</div>`;
 }
 function wtSubs(a, w){
   const c = (w.cands || []).slice(0, 2).map(c => `<div class="x-it wt-sub"><span class="x-dot" style="background:${c.sc >= 4 ? "var(--x-acc)" : "var(--x-warn)"}"></span>
@@ -1018,8 +1049,8 @@ function wtSubs(a, w){
 function watchHTML(){
   if (!WT.d && !WT.loading && !WT.err) setTimeout(wtLoad, 0);
   const d = WT.d;
-  let h = topHTML("Слежка", true) + `<div class="wt-bar"><span class="x-m">${d && d.run ? "проверяю…" : d && d.t ? "обновлено " + wtAgo(d.t) + " назад" : ""}</span>
-    <span style="display:flex;gap:6px;flex:none"><button class="ocref" data-wtplus="1" aria-label="Добавить кошелёк">＋</button><button class="ocref" data-wtrun="1"${d && d.run ? " disabled" : ""}>${d && d.run ? "Проверяю…" : "↻ Проверить"}</button></span></div>`;
+  let h = topHTML("Слежка", "tab", 1) + `<div class="wt-bar"><span class="x-m">${d && d.run ? "проверяю…" : d && d.t ? "обновлено " + wtAgo(d.t) + " назад" : ""}</span>
+    <span style="display:flex;gap:6px;flex:none"><button class="ocref ico" data-wtplus="1" aria-label="Добавить кошелёк">${svg("plus", 16)}</button><button class="ocref" data-wtrun="1"${d && d.run ? " disabled" : ""}>${d && d.run ? "Проверяю…" : svg("refresh", 15) + "Проверить"}</button></span></div>`;
   if (WT.open) h += `<div class="wt-add"><input class="ti" id="wtin" placeholder="адрес Solana" value="${esc(WT.add)}" autocomplete="off" spellcheck="false"><button class="btn pri" data-wtadd="1">Добавить</button></div>`;
   if (WT.err) return h + `<div class="x"><div class="x-card x-m" style="margin-top:10px">${esc(WT.err)}</div></div>`;
   if (!d) return h + `<div class="x"><div class="x-card x-m" style="margin-top:10px">Загружаю…</div></div>`;
@@ -1056,7 +1087,7 @@ function npBar(){
   if (el.querySelector("#npname")){       // не перерисовываем поле, пока в нём печатают
     const c = el.querySelector("[data-npcnt]"); if (c) c.textContent = npCnt(); return;
   }
-  el.innerHTML = `<div class="nph"><span><b>Новый пресет</b> · <span data-npcnt>${npCnt()}</span></span><button class="npx" data-npcancel="1">Отмена ✕</button></div>
+  el.innerHTML = `<div class="nph"><span><b>Новый пресет</b> · <span data-npcnt>${npCnt()}</span></span><button class="npx" data-npcancel="1">Отмена</button></div>
     <div class="npr"><input class="ti" id="npname" maxlength="40" placeholder="название пресета" value="${esc(NP.name)}" autocomplete="off">
     <button class="btn pri" data-npsave="1">Сохранить</button></div>
     <div class="ferr" id="nperr" style="${NP.err ? "" : "display:none"}">${esc(NP.err)}</div>`;
@@ -1124,9 +1155,9 @@ document.addEventListener("click", e => {
     bootEmpty("Ты вышел на этом устройстве.<br><br>Войти снова — кнопка «🌐 Web App» в боте (или /web)."); }
 });
 // метка сборки: видно внизу «Ещё» и в консоли — сразу понятно, открылась ли новая версия, а не старая из кэша
-const BUILD = "26.11 · 22:30 · защита от XSS";
+const BUILD = "30.11 · 17:30 · правки дизайна";
 try { console.log("LUPA build", BUILD); } catch (e) {}
-function moreHTML(){ const z = zoomGet(); return topHTML("Ещё", true) + (WEBMODE ? `<div class="sec">Веб-версия</div><div class="card" style="margin-bottom:4px"><div class="pc"><button class="btn" data-weblogout="1" style="width:100%;height:44px">Выйти на этом устройстве</button><div class="sm">Браузер забудет вход. Снова войти — кнопка «🌐 Web App» в боте.</div></div></div>` : "") + (isPC() ? `<div class="sec">Размер текста на ПК</div><div class="card" style="margin-bottom:4px"><div class="row"><div class="rh"><div class="rl"><b>Весь интерфейс</b><span>только на компьютере — на телефоне всегда обычный</span></div></div>
+function moreHTML(){ const z = zoomGet(); return topHTML("Ещё", "tab") + (WEBMODE ? `<div class="sec">Веб-версия</div><div class="card" style="margin-bottom:4px"><div class="pc"><button class="btn" data-weblogout="1" style="width:100%;height:44px">Выйти на этом устройстве</button><div class="sm">Браузер забудет вход. Снова войти — кнопка «🌐 Web App» в боте.</div></div></div>` : "") + (isPC() ? `<div class="sec">Размер текста на ПК</div><div class="card" style="margin-bottom:4px"><div class="row"><div class="rh"><div class="rl"><b>Весь интерфейс</b><span>только на компьютере — на телефоне всегда обычный</span></div></div>
     <div class="seg">${ZOOMS.map(([v, l]) => `<button data-zoom="${v}" class="${Math.abs(z - v) < .01 ? "on" : ""}">${l}</button>`).join("")}</div></div></div>` : "") + `<div class="dkg">` + MORE_GROUPS.map(g => `<div class="dgi">${groupHTML(g, "")}</div>`).join("") + `</div><div class="foot">сборка ${esc(BUILD)}</div>`; }
 function presetSummary(v){
   const parts = [];
@@ -1154,7 +1185,7 @@ function presetsHTML(){
       ${isCur ? '<span class="badge">выбран</span>' : ""}${n === P.p && !isCur ? '<span class="badge">сейчас в боте</span>' : ""}${del ? '<span class="badge del">удалится</span>' : ""}${ren ? '<span class="badge">новое имя</span>' : ""}</div>
       <div class="sm">${esc(presetSummary(P.ps[n]))}</div>
       <div class="acts" data-acts="${esc(n)}">${del ? `<button class="btn" data-a="undel">Не удалять</button>`
-        : `${isCur ? "" : `<button class="btn pri" data-a="use">Выбрать</button>`}<button class="btn" data-a="ren">Переименовать</button><button class="btn red" data-a="del">Удалить</button>`}</div></div>`;
+        : `${isCur ? "" : `<button class="btn acc" data-a="use">Выбрать</button>`}<button class="btn" data-a="ren">Переименовать</button><button class="btn red" data-a="del">Удалить</button>`}</div></div>`;
   });
   return h + `</div></div></div>`;
 }
@@ -2329,7 +2360,7 @@ document.addEventListener("click", e => {
   try { inTG && tg.openLink ? tg.openLink(url) : window.open(url, "_blank"); } catch (x) { window.open(url, "_blank"); }
 });
 function xHead(title, pill, back){
-  return `<div class="x-top">${back ? `<button class="x-back" data-xb="${back}">‹</button>` : ""}<div class="x-h">${esc(title)}</div>${pill ? `<div class="x-pill">${pill}</div>` : ""}</div>`;
+  return `<div class="x-top">${back ? `<button class="x-back" data-xb="${back}" aria-label="Назад">${svg("back")}</button>` : ""}<div class="x-h">${esc(title)}</div>${pill ? `<div class="x-pill">${pill}</div>` : ""}</div>`;
 }
 // Значок кошелька: симметричный узор 5×5 из адреса (один адрес — всегда один узор). Цвет — тип стратегии.
 function xIdent(a, col){
@@ -2342,7 +2373,7 @@ function xIdent(a, col){
 }
 function stList(){
   const per = ["7d", "30d", "60d", "90d"];
-  let h = topHTML("Стратегия", true) + stJobHTML();
+  let h = topHTML("Стратегия", "tab", 1) + stJobHTML();
   const busy = ST.job && ST.job.state === "run";
   h += `<div class="x-card" style="margin-bottom:6px${busy ? ";opacity:.5;pointer-events:none" : ""}"><div class="x-mh" style="padding:0"><b>Новый поиск</b> · обычный и флипы сразу</div>
     <div class="x-inw"><textarea class="x-in x-ta" id="xaddr" rows="${Math.min(6, Math.max(1, ((ST.addr || "").match(/\n/g) || []).length + 1))}" placeholder="${X_TGPC ? "адрес или ссылка GMGN — Ctrl+V" : "адрес или ссылка GMGN"}" autocomplete="off" spellcheck="false">${esc(ST.addr)}</textarea>${X_TGPC ? "" : `<button type="button" class="x-paste" data-xpaste="1">${svg("paste", 15)}Вставить</button>`}</div>
