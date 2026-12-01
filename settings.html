@@ -291,6 +291,13 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .hero .mark{opacity:.13}
 .glass{background:rgba(16,16,20,.72);-webkit-backdrop-filter:blur(20px) saturate(150%);backdrop-filter:blur(20px) saturate(150%);border:1px solid rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 30px rgba(0,0,0,.35)}
 /* «Слежка» — на тех же строках, что «Мои поиски» */
+.x-sech{display:flex;align-items:center;justify-content:space-between;min-height:30px}
+.x-qb{width:30px;height:30px;border-radius:10px;border:1px solid var(--x-line);background:none;color:var(--hint);display:flex;align-items:center;justify-content:center}
+.x-qw{display:flex;align-items:center;gap:6px;height:30px;padding:0 4px 0 10px;border-radius:10px;border:1px solid var(--x-line);background:rgba(255,255,255,.03);color:var(--hint);width:min(220px,55%)}
+.x-qw input{flex:1;min-width:0;background:none;border:0;outline:none;color:var(--text);font:600 13px var(--hd)}
+.x-qw button{border:0;background:none;color:var(--hint);font-size:12px;padding:4px 6px}
+.x-delit{display:block;margin:18px auto 4px;border:0;background:none;color:var(--hint);font-size:12.5px;padding:8px 12px;border-radius:10px}
+.x-delit.x-ask{color:var(--x-bad);background:rgba(255,90,90,.08)}
 .wt-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 4px 4px}
 .wt-st{font-weight:600}
 .wt-x{border:0;background:none;color:var(--dim);font-size:13px;padding:6px}
@@ -592,6 +599,18 @@ body:has(#abar.on) .as-toast{bottom:calc(156px + env(safe-area-inset-bottom))}
 .btn.acc{border-color:rgba(var(--rgb),.45);background:rgba(var(--rgb),.1);color:var(--acc-l)}
 .fld .u{flex:none}
 .fld input:placeholder-shown + .u{opacity:.4}
+/* «Мои поиски»: кнопка поиска и поле — той же высоты, что и остальные мелкие кнопки (36 px), крестик — значок */
+.x-sech{min-height:36px}
+.x .x-qb{width:36px;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.1)!important;background:var(--card)!important}
+.x-qw{height:36px;border-radius:10px}
+.x .x-qw button{width:30px;height:30px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:8px}
+.x .x-qw button:hover{background:rgba(255,255,255,.06);color:var(--text)}
+.x .x-delit{min-height:40px;padding:10px 14px}
+/* шторка удаления: те же детали, что у остальных шторок; «Удалить» — красным оттенком, как кнопка «Удалить» у пресетов */
+.x-dsrow{cursor:default}
+.shb .cta{flex:1 1 0}
+.cta.xdr{background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.35);color:var(--bad-l);font-weight:600;font-size:14.5px}
+.cta.xdr:disabled{opacity:.6}
 /* вкладки фильтров на телефоне: край плавно гаснет — видно, что ряд листается */
 @media (max-width:899px){.subtabs{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}}
 .ocbar span{font-variant-numeric:tabular-nums}
@@ -629,6 +648,7 @@ const IC = {
   down: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" stroke-linecap="round"/>',
   plus: '<path d="M12 5v14M5 12h14" stroke-linecap="round"/>',
   close: '<path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/>',
+  trash: '<path d="M4 7h16M10 11v6M14 11v6" stroke-linecap="round"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12" stroke-linejoin="round"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" stroke-linejoin="round"/>',
   chev: '<path d="M6 9.5l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/>',
   eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" stroke-linejoin="round"/><circle cx="12" cy="12" r="3"/>',
   pulse: '<path d="M3 12h4l3-8 4 16 3-8h4" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -1155,9 +1175,9 @@ document.addEventListener("click", e => {
     bootEmpty("Ты вышел на этом устройстве.<br><br>Войти снова — кнопка «🌐 Web App» в боте (или /web)."); }
 });
 // метка сборки: видно внизу «Ещё» и в консоли — сразу понятно, открылась ли новая версия, а не старая из кэша
-const BUILD = "30.11 · 17:30 · правки дизайна";
+const BUILD = "01.12 · 10:50 · удаление поиска — новая шторка";
 try { console.log("LUPA build", BUILD); } catch (e) {}
-function moreHTML(){ const z = zoomGet(); return topHTML("Ещё", "tab") + (WEBMODE ? `<div class="sec">Веб-версия</div><div class="card" style="margin-bottom:4px"><div class="pc"><button class="btn" data-weblogout="1" style="width:100%;height:44px">Выйти на этом устройстве</button><div class="sm">Браузер забудет вход. Снова войти — кнопка «🌐 Web App» в боте.</div></div></div>` : "") + (isPC() ? `<div class="sec">Размер текста на ПК</div><div class="card" style="margin-bottom:4px"><div class="row"><div class="rh"><div class="rl"><b>Весь интерфейс</b><span>только на компьютере — на телефоне всегда обычный</span></div></div>
+function moreHTML(){ const z = zoomGet(); return topHTML("Ещё", true) + (WEBMODE ? `<div class="sec">Веб-версия</div><div class="card" style="margin-bottom:4px"><div class="pc"><button class="btn" data-weblogout="1" style="width:100%;height:44px">Выйти на этом устройстве</button><div class="sm">Браузер забудет вход. Снова войти — кнопка «🌐 Web App» в боте.</div></div></div>` : "") + (isPC() ? `<div class="sec">Размер текста на ПК</div><div class="card" style="margin-bottom:4px"><div class="row"><div class="rh"><div class="rl"><b>Весь интерфейс</b><span>только на компьютере — на телефоне всегда обычный</span></div></div>
     <div class="seg">${ZOOMS.map(([v, l]) => `<button data-zoom="${v}" class="${Math.abs(z - v) < .01 ? "on" : ""}">${l}</button>`).join("")}</div></div></div>` : "") + `<div class="dkg">` + MORE_GROUPS.map(g => `<div class="dgi">${groupHTML(g, "")}</div>`).join("") + `</div><div class="foot">сборка ${esc(BUILD)}</div>`; }
 function presetSummary(v){
   const parts = [];
@@ -1335,7 +1355,9 @@ function openReview(kind){
   document.getElementById("cb").onclick = closeReview;
   if (inTG){ tg.BackButton.show(); tg.HapticFeedback && tg.HapticFeedback.impactOccurred("light"); }
 }
-function closeReview(){ review = null; picker = false; document.getElementById("sheet").classList.remove("on"); if (inTG) tg.BackButton.hide(); }
+function closeReview(){ review = null; picker = false; shClosedAt = Date.now(); document.getElementById("sheet").classList.remove("on");
+  if (inTG){ tg.BackButton.hide(); try { if (screen === "strat" && ST.v !== "list") tg.BackButton.show(); } catch (e) {} } }
+let shClosedAt = 0;   // когда закрыли шторку: «Назад» Telegram, закрывший шторку, не должен ещё и уводить с экрана
 function send(kind){
   const out = {v: 3, preset: sel, set: {}, ops: []};
   Object.keys(renames).forEach(o => out.ops.push(["rename", o, renames[o]]));
@@ -2381,12 +2403,20 @@ function stList(){
     <button class="x-btn x-solid" data-xrun="1" style="margin-top:10px">${svg("search", 17)}<span>${xRunLbl(xParseW(ST.addr).length)}</span></button>
     ${P.sa && P.sk ? `<button class="x-btn x-ghost" data-qopen="addr" style="margin-top:8px;height:44px">${svg("bolt", 17)}Быстро: сделки кошелька</button>` : ""}
     <div class="x-note" style="margin:8px 2px 0">${P.sa && P.sk ? "Можно пачку до 15 адресов, каждый с новой строки. Считается прямо здесь — окно не закроется." : "Окно закроется, бот посчитает и пришлёт итог в чат; потом он появится здесь в списке."}</div></div>`;
-  h += `<div class="x-sec">Мои поиски</div>`;
+  const nL = ST.list ? ST.list.length : 0;
+  const qOpen_ = ST.qo || !!ST.q;
+  h += `<div class="x-sec x-sech"><span>Мои поиски</span>${nL > 3 ? (qOpen_
+      ? `<span class="x-qw">${svg("search", 14)}<input id="xq" placeholder="адрес" value="${esc(ST.q || "")}" autocomplete="off" spellcheck="false"><button data-xqx="1" aria-label="Закрыть поиск">${svg("close", 15)}</button></span>`
+      : `<button class="x-qb" data-xqo="1" aria-label="поиск по адресу">${svg("search", 15)}</button>`) : ""}</div>`;
   if (ST.err === "nosrv") return h + `<div class="x-card x-m">Сервер для вкладки не подключён: в .env бота нужна строка STRAT_API_URL=https://… (адрес DuckDNS).</div>`;
   if (ST.err === "auth") return h + `<div class="x-card x-m">Сервер не узнал тебя — отправь боту /app и открой окно из новой кнопки «📱 Open App».</div>`;
   if (ST.err === "net") return h + `<div class="x-card x-m">Сервер бота не отвечает (бот выключен или Caddy не запущен). <button class="x-link" data-xre="1">Повторить</button></div>`;
   if (!ST.list) return h + `<div class="x-card x-m">Загружаю…</div>`;
   if (!ST.list.length) return h + `<div class="x-card x-m">Пока пусто — найди стратегию первого кошелька.</div>`;
+  return h + `<div id="xlist">${stListBody()}</div>`;
+}
+function stListBody(){
+  const q = (ST.q || "").trim().toLowerCase();
   const item = (d, i) => {
     const pk = d.pk, rk = pk.m === "flip" ? "f" : "n", rep = d.m[rk] && d.m[rk].v[d.m[rk].r || 0];
     const col = pk.w ? "var(--x-warn)" : !pk.m ? "var(--x-bad)" : pk.m === "flip" ? "var(--x-flip)" : "var(--x-acc)";
@@ -2398,6 +2428,10 @@ function stList(){
       <div class="x-m">${when} · ${pk.w ? "надёжной нет" : !pk.m ? "не копировать" : pk.m === "flip" ? "флипы" : "обычный"}${gl ? " · " + esc(gl) : ""}</div>${xBz(d) ? `<div class="x-m" style="color:var(--x-acc)">${svg("send", 12)} в Blizz: ${esc(xBz(d).nm || "—")}${xBz(d).api && xBz(d).api !== d.api ? " (из др. поиска)" : ""}</div>` : ""}</div>
       <span></span><span class="x-num ${xCls(rep && rep.tot)}">${rep ? xUsd(rep.tot) : "—"}</span></button>`;
   };
+  if (q){   // поиск по адресу — плоским списком, без рамок пачек
+    const hit = ST.list.map((d, i) => [d, i]).filter(([d]) => String(d.a).toLowerCase().includes(q));
+    return hit.length ? `<div class="x-card x-list">${hit.map(([d, i]) => item(d, i)).join("")}</div>` : `<div class="x-card x-m">Ничего не нашёл по «${esc(ST.q)}».</div>`;
+  }
   // Пачки — одной рамкой своего цвета, по местам из сравнения; одиночные поиски — обычным списком
   const GPC = ["#a78bfa", "#38bdf8", "#f5a524", "#f472b6", "#34d399", "#fb7185", "#facc15"];
   const gcol = id => GPC[[...String(id)].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7) % GPC.length];
@@ -2415,8 +2449,44 @@ function stList(){
       <div class="x-gpf">→ Копируй <b>${xShort(top.a)}</b>: раньше заходит и/или меньше плохих сделок</div></div>`;
   });
   flush();
-  return h + out;
+  return out;
 }
+// Удаление поиска: шторка снизу, как в Telegram — что удаляем, красная «Удалить» и «Отмена»
+// Удаление поиска: шторка как у выбора пресета — заголовок, пояснение, та же строка, что в «Моих поисках», кнопки апки
+function xDelSheet(i, d){
+  const pk = d.pk || {}, rk = pk.m === "flip" ? "f" : "n", rep = d.m && d.m[rk] && d.m[rk].v[d.m[rk].r || 0];
+  const col = pk.w ? "var(--x-warn)" : !pk.m ? "var(--x-bad)" : pk.m === "flip" ? "var(--x-flip)" : "var(--x-acc)";
+  const when = d.t ? new Date(d.t * 1000).toLocaleDateString("ru-RU", {day: "2-digit", month: "2-digit"}) : "";
+  document.getElementById("sh").innerHTML = `<div class="grab"></div><h2>Удалить поиск?</h2>
+    <div class="d">Пропадёт только из «Моих поисков» — кошелёк можно проверить заново.</div>
+    <div class="x"><div class="x-card x-list"><div class="x-it x-iw x-dsrow">${xIdent(d.a, col)}<div>${xGmS(d.a, d.c)} <span class="x-m">· ${esc(xCH[d.c] || d.c)} · ${esc(String(d.p).replace("d", " дн"))}</span>
+      <div class="x-m">${esc(when)} · ${pk.w ? "надёжной нет" : !pk.m ? "не копировать" : pk.m === "flip" ? "флипы" : "обычный"}</div></div>
+      <span></span><span class="x-num ${xCls(rep && rep.tot)}">${rep ? xUsd(rep.tot) : "—"}</span></div></div></div>
+    <div class="shb"><button class="cta ghost" id="xdn">Отмена</button><button class="cta xdr" id="xdy">Удалить</button></div>`;
+  document.getElementById("sheet").classList.add("on");
+  if (inTG){ tg.BackButton.show(); tg.HapticFeedback && tg.HapticFeedback.impactOccurred("light"); }
+  document.getElementById("xdn").onclick = closeReview;
+  document.getElementById("xdy").onclick = async () => { const b = document.getElementById("xdy"); b.disabled = true; b.textContent = "Удаляю…";
+    await stDelete(i); closeReview(); ST.v = "list"; ST.i = null; render(true); };
+}
+async function stDelete(i){
+  const d = ST.list[i]; if (!d) return;
+  try {
+    const r = await fetch(`${P.sa}/api/my?k=${encodeURIComponent(P.sk || "")}`, {method: "POST", headers: {"Content-Type": "text/plain"},
+      body: JSON.stringify({del: [{a: d.a, p: d.p, c: d.c}]}), cache: "no-store"});
+    const j = await r.json(); if (!j.ok) throw new Error("не получилось");
+    ST.list = ST.list.filter((x, k) => k !== i); ST.delk = null;
+    xToast("Удалено: " + xShort(d.a));
+  } catch (e) { xToast("Не удалилось: " + e.message); }
+  render(true);
+}
+document.addEventListener("input", e => { if (e.target.id === "xq"){ ST.q = e.target.value; const L = document.getElementById("xlist"); if (L) L.innerHTML = stListBody(); } });
+document.addEventListener("click", e => {
+  if (e.target.closest("[data-xqo]")){ ST.qo = true; render(true); setTimeout(() => { const i = document.getElementById("xq"); if (i) i.focus(); }, 0); return; }
+  if (e.target.closest("[data-xqx]")){ ST.qo = false; ST.q = ""; render(true); return; }
+  const dl = e.target.closest("[data-xdelit]");
+  if (dl){ const i = ST.i; const d = ST.list && ST.list[i]; if (!d) return; xDelSheet(i, d); return; }
+});
 function stHome(D){
   let h = xHead("Стратегия", `${xGmA(D.a, D.c)} · ${esc(xCH[D.c] || D.c)} · ${String(D.p).replace("d", " дн")}`, "list");
   h += `<div class="x-2"><div class="x-l">` + xVerdict(D) + (P.sa && P.sk ? `<div class="x-chips" style="margin-top:10px"><button class="x-btn x-ghost" data-xexcel="1" style="height:44px;flex:1">${svg("table", 17)}Excel в чат</button><button class="x-btn x-ghost" data-qopen="${esc(D.a)}" style="height:44px;flex:1">${svg("bolt", 17)}Сделки кошелька</button></div>` : "")
@@ -2427,6 +2497,7 @@ function stHome(D){
     <span class="x-dot" style="background:${X_MODES[k].c}"></span><div>${esc(v.nm)}${xBzSame(D, k, i) ? ` <b style="color:var(--x-acc)">${svg("send", 12)} Blizz</b>` : ""}<div class="x-m">${esc(xBot(v.ex))} · ${v.n} сд.</div></div>
     <span class="x-m ${xCls(v.te)}">${v.te != null ? (v.vd && v.vd[0] === "✅" ? "✓ " : "") + xUsd(v.te) : "—"}</span><span class="x-num ${xCls(v.tot)}">${xUsd(v.tot)}</span></button>`));
   if (rows.length) h += `<div class="x-sec">Все варианты</div><div class="x-card x-list">${rows.join("")}</div><div class="x-note">Справа — итог за период (${stakeLbl(D.api && ST.sd[D.api])} на сделку), рядом — на новых сделках.</div>`;
+  h += `<button class="x-delit" data-xdelit="1">Удалить из моих поисков</button>`;
   return h + `</div></div>`;
 }
 function xTiles(v){
@@ -3154,7 +3225,7 @@ document.addEventListener("click", async e => {
   const cp = t.closest("[data-xcp]"); if (cp){ const r = stCurRows()[+cp.dataset.xcp]; if (r){ await xCopy(r[1].replace(/\s*\(~\$[^)]*\)/, "").replace(/\s*\(только Jito\)/, "")); cp.classList.add("done"); xToast("Скопировано: " + r[0]); } return; }
   if (t.closest("[data-xcpall]")){ await xCopy(stCurRows().map(r => r[0] + ": " + r[1]).join("\n")); xToast("Все настройки скопированы"); }
 });
-try { inTG && tg.BackButton.onClick(() => { if (!document.getElementById("sheet").classList.contains("on")) setTimeout(stBack, 0); }); } catch (e) {}
+try { inTG && tg.BackButton.onClick(() => { if (!document.getElementById("sheet").classList.contains("on") && Date.now() - shClosedAt > 400) setTimeout(stBack, 0); }); } catch (e) {}
 
 </script>
 </body>
