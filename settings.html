@@ -608,10 +608,6 @@ body:has(#abar.on) .as-toast{bottom:calc(156px + env(safe-area-inset-bottom))}
 .x .x-delit{min-height:40px;padding:10px 14px}
 /* шторка удаления: те же детали, что у остальных шторок; «Удалить» — красным оттенком, как кнопка «Удалить» у пресетов */
 .x-dsrow{cursor:default}
-/* этап парса: свой значок вместо эмодзи бота */
-.stp{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}
-.stp svg{flex:none;color:var(--acc-l)}
-.stp-d{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc-l);margin:0 2px}
 .shb .cta{flex:1 1 0}
 .cta.xdr{background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.35);color:var(--bad-l);font-weight:600;font-size:14.5px}
 .cta.xdr:disabled{opacity:.6}
@@ -631,7 +627,7 @@ body:has(#abar.on) .as-toast{bottom:calc(156px + env(safe-area-inset-bottom))}
 </div></div>
 <div class="sheet" id="sheet"><div class="sh glass" id="sh"></div></div>
 <script>
-const SCHEMA = [{"id": "search", "i": "🔎", "t": "Поиск", "groups": [{"t": "Где ищем", "rows": [{"t": "seg", "k": "m.chain", "l": "Сеть", "opts": "chains"}, {"t": "seg", "k": "m.period", "l": "Период", "opts": "periods"}]}, {"t": "Площадки Solana", "d": "работает только для сети SOL", "rows": [{"t": "toggle", "k": "sol_pumpfun", "l": "Pump.fun", "h": ""}, {"t": "seg", "k": "sol_meteora", "l": "Meteora", "h": "там много рагов", "opts": [[0, "выкл"], [1, "все"], [2, "только etchy"]]}]}, {"t": "Какие токены брать", "rows": [{"t": "range", "k": "min_token_market_cap", "k2": "max_token_market_cap", "l": "Капа токена", "h": "отсечь рагнутые и уже запампленные", "u": "$", "e": "нет"}, {"t": "num", "k": "max_entry_mc", "l": "Капа входа до", "h": "покупатели, зашедшие дешевле этой капы", "u": "$", "e": "нет"}, {"t": "range", "k": "min_bond_minutes", "k2": "max_bond_minutes", "l": "Bond", "h": "от создания токена до миграции", "u": "мин", "e": "нет"}, {"t": "num", "k": "max_tokens_per_chain", "l": "Токенов на сеть", "h": "0 = все найденные", "u": "", "e": "все"}]}]}, {"id": "filters", "i": "🧹", "t": "Фильтры", "groups": [{"t": "📈 Прибыль", "d": "насколько он прибыльный за период", "rows": [{"t": "range", "k": "min_pnl_usd", "k2": "max_pnl_usd", "l": "PnL", "h": "заработал за период, $", "u": "$", "e": "нет"}, {"t": "range", "k": "min_winrate_pct", "k2": "max_winrate_pct", "l": "Винрейт", "h": "доля прибыльных токенов", "u": "%", "e": "нет"}, {"t": "range", "k": "min_median_roi_pct", "k2": "max_median_roi_pct", "l": "Мед. ROI", "h": "обычная сделка в плюсе, а не только редкие иксы", "u": "%", "e": "нет"}, {"t": "num", "k": "min_pnl_pct", "l": "ROI от", "h": "прибыль к вложенному", "u": "%", "e": "нет"}, {"t": "num", "k": "min_x2_exit_pct", "l": "Выход ×2 от", "h": "как часто продаёт на x2+", "u": "%", "e": "нет"}]}, {"t": "🔁 Активность", "d": "сколько и как часто торгует", "rows": [{"t": "range", "k": "min_tokens_traded", "k2": "max_tokens_traded", "l": "Токенов за период", "h": "меньше — ничего не понять", "u": "", "e": "нет"}, {"t": "num", "k": "min_total_cost", "l": "Оборот от", "h": "сколько всего вложил", "u": "$", "e": "нет"}, {"t": "num", "k": "dust_usd", "l": "Пыль до", "h": "покупки меньше — не считать", "u": "$", "e": "нет"}, {"t": "num", "k": "min_trades", "l": "Сделок от", "h": "покупки + продажи (не токены!)", "u": "", "e": "нет"}]}, {"t": "👛 Кошелёк", "d": "сам кошелёк и размер его входов", "rows": [{"t": "num", "k": "min_wallet_age_days", "l": "Возраст от", "h": "первая сделка не моложе", "u": "дн", "e": "нет"}, {"t": "num", "k": "min_native_balance", "l": "Баланс от", "h": "SOL/BNB на кошельке", "u": "SOL", "e": "нет"}, {"t": "range", "k": "min_median_buy_usd", "k2": "max_median_buy_usd", "l": "Обычный вход", "h": "обычный размер входа", "u": "$", "e": "нет"}]}, {"t": "⏱ Стиль", "d": "как долго держит и продаёт ли", "rows": [{"t": "range", "k": "min_hold_min", "k2": "max_hold_min", "l": "Холд", "h": "до первой продажи", "u": "мин", "e": "нет"}, {"t": "num", "k": "max_no_sell_pct", "l": "Без продаж до", "h": "токены, которые так и не продал", "u": "%", "e": "нет"}]}, {"t": "🛡 Скам", "d": "девы, бандлы, раггеры, спам", "rows": [{"t": "toggle", "k": "drop_inconsistent", "l": "Анти-дев", "h": "прибыль у GMGN есть, а продаж нет"}, {"t": "toggle", "k": "exclude_ruggers", "l": "Раггеры", "h": "убирать раггеров из топа"}, {"t": "num", "k": "max_snipe_pct", "l": "Снайп/бандл до", "h": "вход в первые 3 с жизни токена", "u": "%", "e": "нет"}, {"t": "num", "k": "max_rug_token_pct", "l": "Раг-токенов до", "h": "токены, рухнувшие −90% после входа", "u": "%", "e": "нет"}, {"t": "num", "k": "max_not_bought_pct", "l": "Спам до", "h": "токены, которые он не покупал (аирдропы)", "u": "%", "e": "нет"}]}, {"t": "🎯 Мои условия", "d": "какие его сделки повторил бы копи-бот с твоими настройками", "rows": [{"t": "toggle", "k": "cc_enabled", "l": "Условия", "h": "оценивать по сделкам под твои условия"}, {"t": "num", "k": "cc_max_mc", "l": "Капа до", "h": "капа токена при его входе", "u": "$", "e": "любая"}, {"t": "num", "k": "cc_max_age_min", "l": "Возраст ток. до", "h": "возраст токена при его входе", "u": "мин", "e": "любой"}, {"t": "num", "k": "cc_min_buy_native", "l": "Покупка от", "h": "его покупка не меньше", "u": "SOL", "e": "любая"}, {"t": "toggle", "k": "cc_first_buy_only", "l": "Только 1-я", "h": "копировать только 1-ю покупку"}, {"t": "num", "k": "cc_min_trades", "l": "Мин. сделок", "h": "закрытых сделок под условия", "u": "", "e": "нет"}, {"t": "num", "k": "cc_min_share_pct", "l": "Доля под усл. от", "h": "какая доля его сделок подходит", "u": "%", "e": "нет"}]}, {"t": "📥 Сбор", "d": "откуда берём кошельки", "rows": [{"t": "toggle", "k": "token_count_by_gmgn", "l": "Токены", "h": "как считать токены на SOL", "on": "по GMGN", "off": "по истории"}]}]}, {"id": "strat", "i": "🧠", "t": "Стратегия", "groups": [{"t": "Издержки копировщика", "d": "для «Поиск стратегии»: сколько теряет копия на каждой сделке", "rows": [{"t": "num", "k": "strat_slip_in_pct", "l": "Проскальзывание входа", "h": "копия покупает дороже кошелька", "u": "%", "e": "нет"}, {"t": "num", "k": "strat_slip_out_pct", "l": "Проскальзывание выхода", "h": "и продаёт дешевле", "u": "%", "e": "нет"}, {"t": "num", "k": "strat_fee_pct", "l": "Комиссия", "h": "комиссия бота за сделку", "u": "%", "e": "нет"}, {"t": "num", "k": "strat_max_slip_pct", "l": "Макс. проскальзывание", "h": "выше — копия не прошла бы", "u": "%", "e": "нет"}]}, {"t": "Покупка и газ · Solana", "d": "как в TradeWiz: на сколько покупаешь и сколько платишь за каждую транзакцию (покупка и каждая продажа)", "rows": [{"t": "num", "k": "strat_buy_sol", "l": "Сумма покупки", "h": "Buy Amount копии", "u": "SOL", "e": "$100"}, {"t": "num", "k": "strat_prio_sol", "l": "Priority Fee", "h": "за транзакцию", "u": "SOL", "e": "нет"}, {"t": "num", "k": "strat_tip_sol", "l": "Tip", "h": "Jito tip за транзакцию", "u": "SOL", "e": "нет"}]}, {"t": "Покупка и газ · BNB", "d": "то же для BSC", "rows": [{"t": "num", "k": "strat_buy_bnb", "l": "Сумма покупки", "h": "Buy Amount копии", "u": "BNB", "e": "$100"}, {"t": "num", "k": "strat_prio_bnb", "l": "Gas Fee", "h": "за транзакцию", "u": "BNB", "e": "нет"}, {"t": "num", "k": "strat_tip_bnb", "l": "Tip / Bribe", "h": "за транзакцию", "u": "BNB", "e": "нет"}]}, {"t": "Другие сети", "d": "Robinhood, Arc, Elysium", "rows": [{"t": "num", "k": "strat_gas_usd", "l": "Газ за транзакцию", "h": "в $, ставка — условные $100", "u": "$", "e": "нет"}]}]}, {"id": "excel", "i": "📊", "t": "Excel", "groups": [{"t": "Отчёт", "d": "больше досье и расчётов — подробнее, но дольше", "rows": [{"t": "num", "k": "excel_cards_max", "l": "Досье кошельков", "h": "по скольким кошелькам делать подробные листы", "u": "", "e": "нет", "quick": [0, 50, 100, 200, 300]}, {"t": "toggle", "k": "excel_ath", "l": "ATH после входа", "h": "пик цены за 24 ч после входа"}, {"t": "toggle", "k": "excel_token_age", "l": "Возраст токена", "h": "сколько жил токен при покупке"}]}]}, {"id": "presets", "i": "📦", "t": "Пресеты", "groups": []}];
+const SCHEMA = [{"id": "search", "i": "🔎", "t": "Поиск", "groups": [{"t": "Где ищем", "rows": [{"t": "seg", "k": "m.chain", "l": "Сеть", "opts": "chains"}, {"t": "seg", "k": "m.period", "l": "Период", "opts": "periods"}]}, {"t": "Площадки Solana", "d": "работает только для сети SOL", "rows": [{"t": "toggle", "k": "sol_pumpfun", "l": "Pump.fun", "h": ""}, {"t": "seg", "k": "sol_meteora", "l": "Meteora", "h": "там много рагов", "opts": [[0, "выкл"], [1, "все"], [2, "только etchy"]]}]}, {"t": "Какие токены брать", "rows": [{"t": "range", "k": "min_token_market_cap", "k2": "max_token_market_cap", "l": "Капа токена", "h": "отсечь рагнутые и уже запампленные", "u": "$", "e": "нет"}, {"t": "num", "k": "max_entry_mc", "l": "Капа входа до", "h": "покупатели, зашедшие дешевле этой капы", "u": "$", "e": "нет"}, {"t": "range", "k": "min_bond_minutes", "k2": "max_bond_minutes", "l": "Bond", "h": "от создания токена до миграции", "u": "мин", "e": "нет"}, {"t": "num", "k": "max_tokens_per_chain", "l": "Токенов на сеть", "h": "0 = все найденные", "u": "", "e": "все"}]}]}, {"id": "filters", "i": "🧹", "t": "Фильтры", "groups": [{"t": "📈 Прибыль", "d": "насколько он прибыльный за период", "rows": [{"t": "range", "k": "min_pnl_usd", "k2": "max_pnl_usd", "l": "PnL", "h": "заработал за период, $", "u": "$", "e": "нет"}, {"t": "range", "k": "min_winrate_pct", "k2": "max_winrate_pct", "l": "Винрейт", "h": "доля прибыльных токенов", "u": "%", "e": "нет"}, {"t": "range", "k": "min_median_roi_pct", "k2": "max_median_roi_pct", "l": "Мед. ROI", "h": "обычная сделка в плюсе, а не только редкие иксы", "u": "%", "e": "нет"}, {"t": "num", "k": "min_pnl_pct", "l": "ROI от", "h": "прибыль к вложенному", "u": "%", "e": "нет"}, {"t": "num", "k": "min_x2_exit_pct", "l": "Выход ×2 от", "h": "как часто продаёт на x2+", "u": "%", "e": "нет"}]}, {"t": "🚀 Входы", "d": "рано ли он заходит: пик токена за 24 ч после его покупки. Считается по досье, нужен «ATH после входа» в Excel", "rows": [{"t": "num", "k": "min_entry_x_med", "l": "X от входа от", "h": "медиана по его токенам", "u": "x", "e": "нет"}, {"t": "num", "k": "min_entry_x2_pct", "l": "×2 от входа от", "h": "доля токенов, сделавших ×2 от его входа", "u": "%", "e": "нет"}]}, {"t": "🔁 Активность", "d": "сколько и как часто торгует", "rows": [{"t": "range", "k": "min_tokens_traded", "k2": "max_tokens_traded", "l": "Токенов за период", "h": "меньше — ничего не понять", "u": "", "e": "нет"}, {"t": "num", "k": "min_total_cost", "l": "Оборот от", "h": "сколько всего вложил", "u": "$", "e": "нет"}, {"t": "num", "k": "dust_usd", "l": "Пыль до", "h": "покупки меньше — не считать", "u": "$", "e": "нет"}, {"t": "num", "k": "min_trades", "l": "Сделок от", "h": "покупки + продажи (не токены!)", "u": "", "e": "нет"}]}, {"t": "👛 Кошелёк", "d": "сам кошелёк и размер его входов", "rows": [{"t": "num", "k": "min_wallet_age_days", "l": "Возраст от", "h": "первая сделка не моложе", "u": "дн", "e": "нет"}, {"t": "num", "k": "min_native_balance", "l": "Баланс от", "h": "SOL/BNB на кошельке", "u": "SOL", "e": "нет"}, {"t": "range", "k": "min_median_buy_usd", "k2": "max_median_buy_usd", "l": "Обычный вход", "h": "обычный размер входа", "u": "$", "e": "нет"}]}, {"t": "⏱ Стиль", "d": "как долго держит и продаёт ли", "rows": [{"t": "range", "k": "min_hold_min", "k2": "max_hold_min", "l": "Холд", "h": "до первой продажи", "u": "мин", "e": "нет"}, {"t": "num", "k": "max_no_sell_pct", "l": "Без продаж до", "h": "токены, которые так и не продал", "u": "%", "e": "нет"}]}, {"t": "🛡 Скам", "d": "девы, бандлы, раггеры, спам", "rows": [{"t": "toggle", "k": "drop_inconsistent", "l": "Анти-дев", "h": "прибыль у GMGN есть, а продаж нет"}, {"t": "toggle", "k": "exclude_ruggers", "l": "Раггеры", "h": "убирать раггеров из топа"}, {"t": "num", "k": "max_snipe_pct", "l": "Снайп/бандл до", "h": "вход в первые 3 с жизни токена", "u": "%", "e": "нет"}, {"t": "num", "k": "max_rug_token_pct", "l": "Раг-токенов до", "h": "токены, рухнувшие −90% после входа", "u": "%", "e": "нет"}, {"t": "num", "k": "max_not_bought_pct", "l": "Спам до", "h": "токены, которые он не покупал (аирдропы)", "u": "%", "e": "нет"}]}, {"t": "🎯 Мои условия", "d": "какие его сделки повторил бы копи-бот с твоими настройками", "rows": [{"t": "toggle", "k": "cc_enabled", "l": "Условия", "h": "оценивать по сделкам под твои условия"}, {"t": "num", "k": "cc_max_mc", "l": "Капа до", "h": "капа токена при его входе", "u": "$", "e": "любая"}, {"t": "num", "k": "cc_max_age_min", "l": "Возраст ток. до", "h": "возраст токена при его входе", "u": "мин", "e": "любой"}, {"t": "num", "k": "cc_min_buy_native", "l": "Покупка от", "h": "его покупка не меньше", "u": "SOL", "e": "любая"}, {"t": "toggle", "k": "cc_first_buy_only", "l": "Только 1-я", "h": "копировать только 1-ю покупку"}, {"t": "num", "k": "cc_min_trades", "l": "Мин. сделок", "h": "закрытых сделок под условия", "u": "", "e": "нет"}, {"t": "num", "k": "cc_min_share_pct", "l": "Доля под усл. от", "h": "какая доля его сделок подходит", "u": "%", "e": "нет"}]}, {"t": "📥 Сбор", "d": "откуда берём кошельки", "rows": [{"t": "toggle", "k": "token_count_by_gmgn", "l": "Токены", "h": "как считать токены на SOL", "on": "по GMGN", "off": "по истории"}]}]}, {"id": "strat", "i": "🧠", "t": "Стратегия", "groups": [{"t": "Издержки копировщика", "d": "для «Поиск стратегии»: сколько теряет копия на каждой сделке", "rows": [{"t": "num", "k": "strat_slip_in_pct", "l": "Проскальзывание входа", "h": "копия покупает дороже кошелька", "u": "%", "e": "нет"}, {"t": "num", "k": "strat_slip_out_pct", "l": "Проскальзывание выхода", "h": "и продаёт дешевле", "u": "%", "e": "нет"}, {"t": "num", "k": "strat_fee_pct", "l": "Комиссия", "h": "комиссия бота за сделку", "u": "%", "e": "нет"}, {"t": "num", "k": "strat_max_slip_pct", "l": "Макс. проскальзывание", "h": "выше — копия не прошла бы", "u": "%", "e": "нет"}]}, {"t": "Покупка и газ · Solana", "d": "как в TradeWiz: на сколько покупаешь и сколько платишь за каждую транзакцию (покупка и каждая продажа)", "rows": [{"t": "num", "k": "strat_buy_sol", "l": "Сумма покупки", "h": "Buy Amount копии", "u": "SOL", "e": "$100"}, {"t": "num", "k": "strat_prio_sol", "l": "Priority Fee", "h": "за транзакцию", "u": "SOL", "e": "нет"}, {"t": "num", "k": "strat_tip_sol", "l": "Tip", "h": "Jito tip за транзакцию", "u": "SOL", "e": "нет"}]}, {"t": "Покупка и газ · BNB", "d": "то же для BSC", "rows": [{"t": "num", "k": "strat_buy_bnb", "l": "Сумма покупки", "h": "Buy Amount копии", "u": "BNB", "e": "$100"}, {"t": "num", "k": "strat_prio_bnb", "l": "Gas Fee", "h": "за транзакцию", "u": "BNB", "e": "нет"}, {"t": "num", "k": "strat_tip_bnb", "l": "Tip / Bribe", "h": "за транзакцию", "u": "BNB", "e": "нет"}]}, {"t": "Другие сети", "d": "Robinhood, Arc, Elysium", "rows": [{"t": "num", "k": "strat_gas_usd", "l": "Газ за транзакцию", "h": "в $, ставка — условные $100", "u": "$", "e": "нет"}]}]}, {"id": "excel", "i": "📊", "t": "Excel", "groups": [{"t": "Отчёт", "d": "больше досье и расчётов — подробнее, но дольше", "rows": [{"t": "num", "k": "excel_cards_max", "l": "Досье кошельков", "h": "по скольким кошелькам делать подробные листы", "u": "", "e": "нет", "quick": [0, 50, 100, 200, 300]}, {"t": "toggle", "k": "excel_ath", "l": "ATH после входа", "h": "пик цены за 24 ч после входа"}, {"t": "toggle", "k": "excel_token_age", "l": "Возраст токена", "h": "сколько жил токен при покупке"}]}]}, {"id": "presets", "i": "📦", "t": "Пресеты", "groups": []}];
 const tg = window.Telegram && window.Telegram.WebApp;
 const inTG = !!(tg && tg.platform && tg.platform !== "unknown");
 // Telegram на ПК не даёт мини-приложениям читать буфер — кнопку там не показываем, в поле подсказка Ctrl+V
@@ -652,9 +648,6 @@ const IC = {
   down: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" stroke-linecap="round"/>',
   plus: '<path d="M12 5v14M5 12h14" stroke-linecap="round"/>',
   close: '<path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/>',
-  target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".9" fill="currentColor"/>',
-  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2" stroke-linecap="round" stroke-linejoin="round"/>',
-  wallet: '<rect x="3.5" y="6" width="17" height="13" rx="2.5"/><path d="M16 12.5h4.5M6 6l9-3 1.5 3" stroke-linecap="round" stroke-linejoin="round"/>',
   trash: '<path d="M4 7h16M10 11v6M14 11v6" stroke-linecap="round"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12" stroke-linejoin="round"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" stroke-linejoin="round"/>',
   chev: '<path d="M6 9.5l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/>',
   eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" stroke-linejoin="round"/><circle cx="12" cy="12" r="3"/>',
@@ -675,17 +668,6 @@ const xSq = c => `<span class="x-sq" style="background:${c}"></span>`;
 const svg = (n, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${IC[n]}</svg>`;
 let P = null, start = {}, base = {}, cur = {}, sel = "", screen = "home", fsub = "", ops = [], renames = {}, review = null, picker = false, saveAsName = "", ocChain = "", runHist = "7d", runQuiet = true;
 
-// убрать эмодзи из текстов, которые присылает бот (этапы парса и ошибки): в апке вместо них значки и цвет
-const noEmo = t => String(t == null ? "" : t).replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{20E3}]/gu, "").replace(/(\d)\s?h\b/g, "$1ч").replace(/\s{2,}/g, " ").trim();
-// значок этапа вместо эмодзи бота: первый эмодзи текста -> свой значок, текст — без эмодзи
-const EMO_IC = [["🎯", "target"], ["🧠", "layers"], ["🔥", "pulse"], ["👀", "eye"], ["⏳⌛🕐🕑🕒⏱", "clock"], ["🔍🔎", "search"], ["📊📈📉", "chart"], ["💰💵💸🪙", "coins"], ["🧪", "flask"],
-  ["📥⬇", "down"], ["📤⬆", "up"], ["🔄🔁♻", "refresh"], ["✅✔", "check"], ["👛👜", "wallet"], ["👥", "users"], ["📋📑🗂", "table"], ["🚀⚡", "bolt"], ["📨✉", "send"]];
-function stepHTML(t){
-  const raw = String(t == null ? "" : t), m = raw.match(/\p{Extended_Pictographic}/u), txt = noEmo(raw);
-  if (!txt) return "";
-  const ic = m ? (EMO_IC.find(([e]) => e.includes(m[0])) || [, ""])[1] : "";
-  return `<span class="stp">${ic ? svg(ic, 15) : (m ? `<i class="stp-d"></i>` : "")}<span>${esc(txt)}</span></span>`;
-}
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function decode(h){
   try{ h = h.replace(/-/g, "+").replace(/_/g, "/"); while (h.length % 4) h += "=";
@@ -825,10 +807,10 @@ function jobHTML(){
   const parts = j.kind === "job" ? (j.total ? `${j.done || 0}/${j.total} · ${pct}%` : "")
     : (j.total > 1 ? `часть ${Math.min((j.done || 0) + 1, j.total)} из ${j.total}` : "");
   return `<div class="job"><div class="jh"><span class="spin">⠋</span>Сейчас идёт</div>
-    <div class="jt">${esc(noEmo(j.title) || "Парсинг")}${parts ? " · " + esc(parts) : ""}</div>
-    ${noEmo(j.st) ? `<div class="js">${stepHTML(j.st)}</div>` : (noEmo(j.cur) ? `<div class="js">${stepHTML(j.cur)}</div>` : "")}
+    <div class="jt">${esc(j.title || "Парсинг")}${parts ? " · " + esc(parts) : ""}</div>
+    ${j.st ? `<div class="js">${esc(j.st)}</div>` : (j.cur ? `<div class="js">${esc(j.cur)}</div>` : "")}
     ${pct !== null && j.total > 1 ? segHTML(pct) : ""}
-    ${noEmo(j.queue) ? `<div class="js">в очереди: ${String(j.queue).split(/\s*[,;]\s*/).map(stepHTML).filter(Boolean).join(", ")}</div>` : ""}
+    ${j.queue ? `<div class="js">в очереди: ${esc(j.queue)}</div>` : ""}
     <div class="jf">${j.started ? "начат в " + hm(j.started) + " · " : ""}${P.sa && P.sk ? "обновляется само" : "данные на " + hm(P.t) + " · кнопка обновляется сама раз в 3 мин — переоткрой окно"}${j.wait ? ` · в очереди ещё ${j.wait}` : ""}</div></div>`;
 }
 // Полый заголовок (обводка без заливки) с фирменным градиентом сети — SVG, чтобы одинаково было в iOS и Android
@@ -1193,7 +1175,7 @@ document.addEventListener("click", e => {
     bootEmpty("Ты вышел на этом устройстве.<br><br>Войти снова — кнопка «🌐 Web App» в боте (или /web)."); }
 });
 // метка сборки: видно внизу «Ещё» и в консоли — сразу понятно, открылась ли новая версия, а не старая из кэша
-const BUILD = "01.12 · 11:30 · значки и в очереди";
+const BUILD = "01.12 · 22:00 · фильтр иксов от входа";
 try { console.log("LUPA build", BUILD); } catch (e) {}
 function moreHTML(){ const z = zoomGet(); return topHTML("Ещё", true) + (WEBMODE ? `<div class="sec">Веб-версия</div><div class="card" style="margin-bottom:4px"><div class="pc"><button class="btn" data-weblogout="1" style="width:100%;height:44px">Выйти на этом устройстве</button><div class="sm">Браузер забудет вход. Снова войти — кнопка «🌐 Web App» в боте.</div></div></div>` : "") + (isPC() ? `<div class="sec">Размер текста на ПК</div><div class="card" style="margin-bottom:4px"><div class="row"><div class="rh"><div class="rl"><b>Весь интерфейс</b><span>только на компьютере — на телефоне всегда обычный</span></div></div>
     <div class="seg">${ZOOMS.map(([v, l]) => `<button data-zoom="${v}" class="${Math.abs(z - v) < .01 ? "on" : ""}">${l}</button>`).join("")}</div></div></div>` : "") + `<div class="dkg">` + MORE_GROUPS.map(g => `<div class="dgi">${groupHTML(g, "")}</div>`).join("") + `</div><div class="foot">сборка ${esc(BUILD)}</div>`; }
@@ -1298,7 +1280,42 @@ function render(keepScroll){
   if (screen === "strat") xMemSave();
   updateDock();
   if (keepScroll){ window.scrollTo(0, y); document.querySelectorAll(".x-tw").forEach((e, i) => { if (twx[i]) e.scrollLeft = twx[i]; }); }
+  try { navTrack(y); } catch (e) {}
 }
+// Назад / вперёд: боковые кнопки мыши (и Alt+← / Alt+→). Запоминаем, где был: вкладка + экран внутри «Стратегии»
+const NAV = {back: [], fwd: [], cur: null, busy: false};
+function navSnap(){ return {screen, v: ST.v, i: ST.i, m: ST.m, k: ST.k, bt: ST.bt, addr: ST.addr, per: ST.per}; }
+function navKey(n){ return n.screen === "strat" ? [n.screen, n.v, n.i, n.m, n.k, n.v === "bt" ? 1 : 0, n.addr].join("|") : n.screen; }
+function navTrack(y){
+  const n = navSnap();
+  if (NAV.busy || !NAV.cur){ NAV.cur = n; return; }
+  if (navKey(n) === navKey(NAV.cur)){ NAV.cur = n; return; }
+  NAV.cur.y = y; NAV.back.push(NAV.cur); if (NAV.back.length > 60) NAV.back.shift();
+  NAV.fwd = []; NAV.cur = n;
+}
+function navMove(dir){
+  const sh = document.getElementById("sheet");
+  if (dir < 0 && sh && sh.classList.contains("on")){ closeReview(); return; }
+  const from = dir < 0 ? NAV.back : NAV.fwd, to = dir < 0 ? NAV.fwd : NAV.back;
+  const n = from.pop(); if (!n) return;
+  NAV.cur.y = window.scrollY; to.push(NAV.cur);
+  NAV.busy = true;
+  try {
+    screen = n.screen; Object.assign(ST, {v: n.v, i: n.i, m: n.m, k: n.k, bt: n.bt, addr: n.addr, per: n.per});
+    render(); window.scrollTo(0, n.y || 0);
+    if (screen === "watch" && typeof wtLoad === "function" && !WT.loading) wtLoad();
+  } finally { NAV.busy = false; NAV.cur = n; }
+}
+["mousedown", "mouseup", "auxclick"].forEach(t => document.addEventListener(t, e => {
+  if (e.button !== 3 && e.button !== 4) return;
+  e.preventDefault(); e.stopPropagation();   // не даём браузеру уйти со страницы
+  if (t === "mouseup") navMove(e.button === 3 ? -1 : 1);
+}, true));
+document.addEventListener("keydown", e => {
+  if (!e.altKey || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+  const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
+  e.preventDefault(); navMove(e.key === "ArrowLeft" ? -1 : 1);
+});
 function refreshRow(k){
   const r = findRow(k);
   if (screen === "home"){ render(true); return; }
@@ -2357,11 +2374,11 @@ function stPoll(){
 }
 function stJobHTML(){
   const j = ST.job; if (!j || !j.state) return "";
-  if (j.state === "error") return `<div class="x-card x-vd x-b" style="margin-bottom:6px"><div class="x-vt">${xSq("var(--x-bad)")}Не получилось</div><div class="x-vs">${esc(noEmo(j.err))}</div></div>`;
+  if (j.state === "error") return `<div class="x-card x-vd x-b" style="margin-bottom:6px"><div class="x-vt">${xSq("var(--x-bad)")}Не получилось</div><div class="x-vs">${esc(j.err || "")}</div></div>`;
   if (j.state !== "run") return "";
   const pc = Math.round(100 * (j.done || 0) / (j.total || 5)), sec = Math.round(Date.now() / 1000 - (j.t || 0));
   return `<div class="x-card x-vd x-g" id="xjob" style="margin-bottom:6px"><div class="x-vt"><span class="spin">⠋</span>${j.n > 1 ? `Пачка ${(j.i || 0) + 1}/${j.n} · ` : ""}Считаю ${xShort(j.addr || "")} · ${String(j.period).replace("d", " дн")}</div>
-    <div class="x-vs">${stepHTML(j.msg)}${noEmo(j.msg) ? " · " : ""}${sec} с</div>${segHTML(pc)}
+    <div class="x-vs">${esc(j.msg || "")} · ${sec} с</div>${segHTML(pc)}
     <div class="x-note" style="margin:8px 0 0">${j.n > 1 ? "Кошельки по очереди, 1–3 минуты на каждый. Каждый появится в «Мои поиски», сравнение пачки (кого копировать) придёт в чат." : "Окно можно не закрывать — результат откроется сам. Обычно 1–3 минуты."}</div></div>`;
 }
 function stJobPatch(){ const el = document.getElementById("xjob"); if (!el) { render(true); return; } const tmp = document.createElement("div"); tmp.innerHTML = stJobHTML(); if (tmp.firstElementChild) el.replaceWith(tmp.firstElementChild); }
