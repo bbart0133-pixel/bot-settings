@@ -620,6 +620,48 @@ body:has(#abar.on) .as-toast{bottom:calc(156px + env(safe-area-inset-bottom))}
 @media (max-width:899px){.subtabs{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}}
 .ocbar span{font-variant-numeric:tabular-nums}
 .chg{font-variant-numeric:tabular-nums}
+/* ===== Всплывающий график токена (наведение на токен в таблице сделок) ===== */
+.xg-pop{position:fixed;z-index:80;width:min(480px,calc(100vw - 20px));box-sizing:border-box;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 0 1px rgba(var(--rgb),.06);padding:12px 12px 10px;color:var(--text);font-family:var(--hd);touch-action:none}
+.xg-pop[hidden]{display:none}
+.xg-h{display:flex;align-items:center;gap:8px;min-width:0}
+.xg-sym{font-weight:700;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px}
+.xg-lp{font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:2px 8px;white-space:nowrap}
+.xg-sp{flex:1 1 auto}
+.xg-r{font:500 11px "JetBrains Mono",monospace;height:26px;min-width:30px;padding:0 6px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--hint);cursor:pointer}
+.xg-r.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.xg-r:disabled{opacity:.35;cursor:default}
+.xg-x{width:28px;height:26px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--dim);cursor:pointer;font-size:14px;line-height:1}
+.xg-s{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 2px 8px;font:500 11.5px "JetBrains Mono",monospace;color:var(--dim)}
+.xg-s b{color:var(--text);font-weight:600}
+.xg-s .g{color:#34d399}
+.xg-cv{position:relative;width:100%;height:230px;border-radius:10px;background:var(--card2);overflow:hidden;cursor:crosshair}
+.xg-cv canvas,.xg-mm canvas{display:block;width:100%;height:100%}
+.xg-tip{position:absolute;left:8px;bottom:22px;pointer-events:none;font:500 10.5px "JetBrains Mono",monospace;color:var(--text);background:rgba(0,0,0,.55);border:1px solid var(--line);border-radius:6px;padding:3px 6px;white-space:nowrap}
+.xg-tip[hidden]{display:none}
+.xg-ld{position:absolute;right:8px;bottom:6px;font:500 10.5px "JetBrains Mono",monospace;color:var(--mute)}
+.xg-mm{position:relative;height:28px;margin-top:8px;border-radius:7px;background:var(--card2);overflow:hidden;cursor:grab}
+.xg-f{display:flex;justify-content:space-between;gap:10px;margin-top:7px;font-size:11px;color:var(--mute)}
+@media (hover:none){.xg-pop{left:10px!important;right:10px;bottom:10px;top:auto!important;width:auto}}
+@media (max-width:430px){.xg-lp{display:none}.xg-r{min-width:0;padding:0 5px}.xg-h{gap:5px}.xg-tip{font-size:9.5px}}
+/* ===== Результаты парса: Excel в окне ===== */
+.xl-bar{display:flex;align-items:center;gap:12px;margin:0 0 8px;font-size:13px;color:var(--hint);flex-wrap:wrap}
+.xl-bar b{color:var(--text)}
+.xl-bar .sp{flex:1}
+.xl-h{font-size:12px;color:var(--mute)}
+.xl-wrap{position:relative;height:60vh;overflow:auto;background:#fff;border-radius:10px 10px 0 0;border:1px solid var(--line)}
+table.xl{border-collapse:separate;border-spacing:0;table-layout:fixed;font:12px/1.25 Calibri,"Segoe UI",Arial,sans-serif;color:#000}
+.xl td,.xl th{box-sizing:border-box;border-right:1px solid #d4d4d4;border-bottom:1px solid #d4d4d4;padding:2px 4px;height:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#fff}
+.xl th{background:#f3f3f3;color:#555;font-weight:400;text-align:center;position:sticky;top:0;z-index:3}
+.xl th.rn,.xl td.rn{background:#f3f3f3;color:#555;text-align:center;position:sticky;left:0;z-index:2;padding:2px 0}
+.xl th.rn{z-index:4}
+.xl td.num{text-align:right}
+.xl td.fz{position:sticky;z-index:1}
+.xl td a,.xl td .lk{color:#0563c1;text-decoration:underline;cursor:pointer}
+.xl td.srt{cursor:pointer}
+.xl td.srt:hover{box-shadow:inset 0 0 0 2px var(--acc)}
+.xl-tabs{display:flex;gap:2px;height:30px;align-items:flex-end;padding:0 6px;background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;overflow-x:auto}
+.xl-tabs button{height:24px;padding:0 12px;border:0;border-radius:6px 6px 0 0;background:var(--chip);color:var(--hint);font:500 12px var(--hd);cursor:pointer;white-space:nowrap;flex:0 0 auto}
+.xl-tabs button.on{background:#fff;color:#000}
 </style>
 </head>
 <body>
@@ -868,6 +910,7 @@ function homeHTML(){
     <button class="tile" data-go="more" data-to="excel_cards_max"><span class="a">Досье</span><span class="b">${num(cur.excel_cards_max) || "выкл"}</span><span class="c">Excel ›</span></button>
   </div>
   <div class="list">
+    <button class="li" data-go="xl"><span class="ic">${svg("grid")}</span><span class="t"><b>Результаты парса</b><span>Excel умного фильтра прямо здесь</span></span><span class="chev">›</span></button>
     <button class="li" data-go="presets"><span class="ic">${svg("layers")}</span><span class="t"><b>Пресеты</b><span>${Object.keys(P.ps || {}).length} сохранено · ${esc(sel ? "выбран " + (renames[sel] || sel) : "пресет не выбран")}</span></span><span class="chev">›</span></button>
     <button class="li" data-go="more" data-to="sol_pumpfun"><span class="ic">${svg("coins")}</span><span class="t"><b>Площадки и капа токенов</b><span>${esc(plat)} · капа ${esc(valText("min_token_market_cap", cur.min_token_market_cap))}–${esc(valText("max_token_market_cap", cur.max_token_market_cap))}</span></span><span class="chev">›</span></button>
     <button class="li" data-go="more" data-to="strat_slip_in_pct"><span class="ic">${svg("chart")}</span><span class="t"><b>Поиск стратегии</b><span>издержки копировщика</span></span><span class="chev">›</span></button>
@@ -1194,7 +1237,7 @@ document.addEventListener("click", e => {
     bootEmpty("Ты вышел на этом устройстве.<br><br>Войти снова — кнопка «🌐 Web App» в боте (или /web)."); }
 });
 // метка сборки: видно внизу «Ещё» и в консоли — сразу понятно, открылась ли новая версия, а не старая из кэша
-const BUILD = "02.12 · 22:05 · Elysium = GMGN";
+const BUILD = "03.12 · 00:30 · Excel в окне";
 try { console.log("LUPA build", BUILD); } catch (e) {}
 function moreHTML(){ const z = zoomGet(); return topHTML("Ещё", true) + (WEBMODE ? `<div class="sec">Веб-версия</div><div class="card" style="margin-bottom:4px"><div class="pc"><button class="btn" data-weblogout="1" style="width:100%;height:44px">Выйти на этом устройстве</button><div class="sm">Браузер забудет вход. Снова войти — кнопка «🌐 Web App» в боте.</div></div></div>` : "") + (isPC() ? `<div class="sec">Размер текста на ПК</div><div class="card" style="margin-bottom:4px"><div class="row"><div class="rh"><div class="rl"><b>Весь интерфейс</b><span>только на компьютере — на телефоне всегда обычный</span></div></div>
     <div class="seg">${ZOOMS.map(([v, l]) => `<button data-zoom="${v}" class="${Math.abs(z - v) < .01 ? "on" : ""}">${l}</button>`).join("")}</div></div></div>` : "") + `<div class="dkg">` + MORE_GROUPS.map(g => `<div class="dgi">${groupHTML(g, "")}</div>`).join("") + `</div><div class="foot">сборка ${esc(BUILD)}</div>`; }
@@ -1292,7 +1335,7 @@ function render(keepScroll){
   document.body.classList.add("wide"); document.body.dataset.scr = screen;
   applyTheme();
   const y = window.scrollY, twx = [...document.querySelectorAll(".x-tw")].map(e => e.scrollLeft);
-  const html = screen === "strat" ? stratHTML() : screen === "onchain" ? onchainHTML() : screen === "filters" ? filtersHTML() : screen === "more" ? moreHTML() : screen === "presets" ? presetsHTML() : screen === "watch" ? watchHTML() : homeHTML();
+  const html = screen === "xl" ? xlHTML() : screen === "strat" ? stratHTML() : screen === "onchain" ? onchainHTML() : screen === "filters" ? filtersHTML() : screen === "more" ? moreHTML() : screen === "presets" ? presetsHTML() : screen === "watch" ? watchHTML() : homeHTML();
   document.getElementById("app").innerHTML = html;
   fitHollow();
   try { xEqDraw(); } catch (e) {}
@@ -1300,7 +1343,19 @@ function render(keepScroll){
   updateDock();
   if (keepScroll){ window.scrollTo(0, y); document.querySelectorAll(".x-tw").forEach((e, i) => { if (twx[i]) e.scrollLeft = twx[i]; }); }
   try { navTrack(y); } catch (e) {}
+  if (screen === "xl") xlFit();
 }
+// Таблица Excel — во всю высоту окна, вкладки листов над нижним меню (а не под ним)
+function xlFit(){
+  const w = document.getElementById("xl-wrap"); if (!w) return;
+  const nav = document.getElementById("nav"), nr = nav ? nav.getBoundingClientRect() : null;
+  const bottom = nr && nr.height && nr.top > innerHeight / 2 ? nr.top : innerHeight;
+  const want = Math.max(300, bottom - w.getBoundingClientRect().top - 30 - 14);
+  w.style.height = want + "px";
+  const k = w.getBoundingClientRect().height / want;   // масштаб окна на ПК (zoom): высота в CSS-пикселях другая
+  if (k > 0 && Math.abs(k - 1) > 0.02) w.style.height = Math.round(want / k) + "px";
+}
+window.addEventListener("resize", () => { if (screen === "xl") xlFit(); });
 // Назад / вперёд: боковые кнопки мыши (и Alt+← / Alt+→). Запоминаем, где был: вкладка + экран внутри «Стратегии»
 const NAV = {back: [], fwd: [], cur: null, busy: false};
 function navSnap(){ return {screen, v: ST.v, i: ST.i, m: ST.m, k: ST.k, bt: ST.bt, addr: ST.addr, per: ST.per}; }
@@ -1465,6 +1520,7 @@ function pickPreset(name){
 function go(s, to){
   screen = s; render(); window.scrollTo(0, 0);
   if (s === "watch" && typeof wtLoad === "function" && !WT.loading) wtLoad();
+  if (s === "xl" && typeof xlList === "function") xlList();
   if (to){ const el = document.querySelector(`[data-row="${to}"]`); if (el) el.scrollIntoView({block: "center"}); }
 }
 document.addEventListener("click", e => {
@@ -2670,7 +2726,7 @@ function xTrades(D, o, color, P){
     <div class="x-card x-tw"><table class="x-tb"><thead><tr><th class="x-st">Токен</th>${hd("date", "Вход")}${hd("age", "Возраст")}${hd("mc", "Капа")}${hd("usd", "Сумма")}${hd("pk", "Пик")}${hd("hold", "Холд")}${hd("roi", "Копия")}<th>Выход</th></tr></thead><tbody>`;
   const shown = xAll ? ok : ok.slice(0, 30);
   h += shown.map(x => `<tr class="${x.roi > 0 ? "w" : "l"}${EX.has(x.t.a) ? " xx" : ""}">
-      <td class="x-st"><div class="x-tk">${P ? `<input type="checkbox" class="x-chk" data-xex="${esc(x.t.a)}" ${EX.has(x.t.a) ? "" : "checked"} aria-label="оставить токен">` : ""}<a href="https://gmgn.ai/${esc(D.c)}/token/${esc(x.t.a)}?maker=${esc(D.a)}" target="_blank" rel="noopener" data-xtok="${esc(x.t.a)}" class="x-tl" title="${esc(x.t.sym)} — график в GMGN">${esc(x.t.sym)}</a>${x.test ? '<i class="x-nd" title="новая сделка (проверка)"></i>' : ""}<button data-xca="${esc(x.t.a)}" class="x-ca" aria-label="Скопировать адрес">⧉</button></div><div class="x-lpn" style="margin-left:${P ? 26 : 0}px;color:${LP_COLOR[xLp(x.t)] || "#8a8597"}">${esc(xLp(x.t))}</div></td>
+      <td class="x-st"><div class="x-tk">${P ? `<input type="checkbox" class="x-chk" data-xex="${esc(x.t.a)}" ${EX.has(x.t.a) ? "" : "checked"} aria-label="оставить токен">` : ""}<a href="https://gmgn.ai/${esc(D.c)}/token/${esc(x.t.a)}?maker=${esc(D.a)}" target="_blank" rel="noopener" data-xtok="${esc(x.t.a)}" class="x-tl" aria-label="${esc(x.t.sym)} — график в GMGN">${esc(x.t.sym)}</a>${x.test ? '<i class="x-nd" title="новая сделка (проверка)"></i>' : ""}<button data-xca="${esc(x.t.a)}" class="x-ca" aria-label="Скопировать адрес">⧉</button></div><div class="x-lpn" style="margin-left:${P ? 26 : 0}px;color:${LP_COLOR[xLp(x.t)] || "#8a8597"}">${esc(xLp(x.t))}</div></td>
       <td>${dt(x.t.fb)}</td><td>${x.t.age != null ? (xDur(x.t.age) || "<1 мин") : "—"}</td><td>${mc(x.t.mc)}</td><td>$${Math.round(x.t.usd)}</td>
       <td>${x.pk ? "x" + x.pk.toFixed(x.pk >= 10 ? 0 : 1) : "—"}</td><td>${x.hold != null ? (xDur(x.hold) || "<1 мин") : "—"}</td>
       <td class="${xCls(x.roi)}"><b>${x.roi > 0 ? "+" : ""}${Math.round(x.roi * 100)}%</b> <span class="x-m">${xUsd(x.pnl != null ? x.pnl : x.roi * stake)}</span></td>
@@ -3256,6 +3312,7 @@ document.addEventListener("click", async e => {
   if (t.closest("[data-xbad]")){ xShowBad = !xShowBad; render(true); return; }
   if (t.closest("[data-xall]")){ xAll = !xAll; render(true); return; }
   const tk = t.closest("[data-xtok]");
+  if (tk && Date.now() - XG.suppress < 1500){ e.preventDefault(); return; }   // долгое нажатие открыло график — ссылку не открываем
   if (tk){ const D = xD(); const url = `https://gmgn.ai/${D.c}/token/${tk.dataset.xtok}?maker=${D.a}`;
     // ссылка — настоящая <a>: в браузере открывается сама (без блокировщика окон); в Telegram — через openLink
     if (inTG && tg.openLink){ e.preventDefault(); try { tg.openLink(url); } catch (er) { location.href = url; } }
@@ -3306,6 +3363,450 @@ document.addEventListener("click", async e => {
 });
 try { inTG && tg.BackButton.onClick(() => { if (!document.getElementById("sheet").classList.contains("on") && Date.now() - shClosedAt > 400) setTimeout(stBack, 0); }); } catch (e) {}
 
+// ===== Всплывающий график токена: наведение на токен в таблице сделок (на телефоне — долгое нажатие) =====
+// Минутные свечи — те, что уже пришли с поиском (GMGN). Секундные — с сервера бота (/api/ticks: Elysium,
+// по свопам из пула Uniswap v4). Колесо — масштаб, перетаскивание — время, полоса снизу — весь отрезок.
+const XG = {el: null, tok: null, t: null, D: null, res: "1m", ticks: {}, view: null, bars: [], timer: 0, closeT: 0,
+  hoverX: null, drag: null, lpress: 0, suppress: 0, f: null, unit: "mc"};
+const XG_RES = [["1s", 1], ["5s", 5], ["15s", 15], ["1m", 60], ["15m", 900]];
+const xgMc = v => v == null || !isFinite(v) ? "—" : v >= 1e6 ? "$" + (v / 1e6).toFixed(v >= 1e7 ? 1 : 2) + "M" : v >= 1000 ? "$" + (v / 1000).toFixed(v >= 1e5 ? 0 : 1) + "K" : "$" + v.toFixed(v >= 100 ? 0 : 1);
+const xgHms = ts => { const d = new Date(ts * 1000); return [d.getHours(), d.getMinutes(), d.getSeconds()].map(n => String(n).padStart(2, "0")).join(":"); };
+const xgDur = s => s < 90 ? Math.round(s) + " с" : s < 5400 ? Math.round(s / 60) + " мин" : (s / 3600).toFixed(1) + " ч";
+function xgFind(a){ return (XLAST || []).map(x => x.t).find(t => t && t.a === a) || null; }
+// Минутные свечи поиска [ts, open, high] → [ts, o, h, l, c] в капе $ (капа кошелька / его цена)
+function xgMinute(sd, t){
+  const cs = ((sd && sd.candles) || {})[t.a] || [], p0 = t.p0 || t.cp;
+  XG.f = t.mc && p0 ? t.mc / p0 : null;
+  const k = XG.f || 1, out = [];
+  for (let i = 0; i < cs.length; i++){
+    const c = cs[i], o = c[1], h = c[2], nx = cs[i + 1], cl = nx && nx[0] - c[0] <= 120 ? nx[1] : o;
+    if (!(o > 0)) continue;
+    out.push([c[0], o * k, Math.max(h || o, o, cl) * k, Math.min(o, cl) * k, cl * k]);
+  }
+  XG.unit = XG.f ? "mc" : "x";
+  return out;
+}
+function xgAgg(bars, sec){
+  if (!bars.length) return [];
+  const out = []; let cur = null;
+  for (const b of bars){
+    const s = Math.floor(b[0] / sec) * sec;
+    if (!cur || cur[0] !== s){ cur = [s, b[1], b[2], b[3], b[4]]; out.push(cur); }
+    else { cur[2] = Math.max(cur[2], b[2]); cur[3] = Math.min(cur[3], b[3]); cur[4] = b[4]; }
+  }
+  return out;
+}
+// Секундные свечи с сервера → та же шкала, что минутные: по капе кошелька в момент его покупки
+function xgTicksBars(tk, t){
+  const s = (tk && tk.s) || [];
+  if (!s.length) return [];
+  let ref = null;
+  for (const b of s){ if (b[0] <= t.fb + 1) ref = b; else break; }
+  ref = ref || s[0];
+  const k = t.mc && ref[4] > 0 && (tk.u !== "mc" || !XG.f) ? t.mc / ref[4] : 1;
+  return s.map(b => [b[0], b[1] * k, b[2] * k, b[3] * k, b[4] * k]);
+}
+function xgBuild(){
+  const t = XG.t, sec = (XG_RES.find(r => r[0] === XG.res) || [0, 60])[1];
+  if (sec < 60){
+    const tk = XG.ticks[t.a];
+    XG.bars = tk && tk.s && tk.s.length ? xgAgg(xgTicksBars(tk, t), sec) : [];
+  } else XG.bars = xgAgg(xgMinute(XG.sd, t), sec);
+  return sec;
+}
+function xgDefaultView(sec){
+  const t = XG.t, sells = (t.ev || []).filter(e => e[1] === "sell" && e[0] >= t.fb).map(e => e[0]);
+  const end = sells.length ? Math.max(...sells) : t.fb + 40 * sec;
+  const span = Math.max(60 * sec, Math.min((end - t.fb) * 1.6 + 20 * sec, 240 * sec));
+  let t0 = t.fb - span * 0.2, t1 = t0 + span;
+  const b = XG.bars;
+  if (b.length){ const lo = b[0][0], hi = b[b.length - 1][0] + sec;
+    if (t1 > hi){ t0 -= t1 - hi; t1 = hi; } if (t0 < lo){ t1 = Math.min(hi, t1 + (lo - t0)); t0 = lo; } }
+  XG.view = {t0, t1};
+}
+function xgEnsure(){
+  if (XG.el) return XG.el;
+  const el = document.createElement("div");
+  el.className = "xg-pop"; el.hidden = true; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "График токена");
+  el.innerHTML = `<div class="xg-h"><span class="xg-sym"></span><span class="xg-lp"></span><span class="xg-sp"></span>
+    ${XG_RES.map(r => `<button type="button" class="xg-r" data-xgr="${r[0]}">${r[0]}</button>`).join("")}
+    <button type="button" class="xg-x" data-xgclose="1" aria-label="Закрыть">✕</button></div>
+    <div class="xg-s"></div>
+    <div class="xg-cv"><canvas aria-hidden="true"></canvas><div class="xg-tip" hidden></div><div class="xg-ld"></div></div>
+    <div class="xg-mm"><canvas aria-hidden="true"></canvas></div>
+    <div class="xg-f"><span>${matchMedia("(hover: none)").matches ? "двумя пальцами — масштаб · пальцем — время" : "колесо — масштаб · перетаскивание — время"}</span><span class="xg-src"></span></div>`;
+  document.body.appendChild(el);
+  XG.el = el;
+  el.addEventListener("mouseenter", () => clearTimeout(XG.closeT));
+  el.addEventListener("mouseleave", () => { if (!XG.drag && matchMedia("(hover: hover)").matches) xgCloseSoon(); });
+  el.addEventListener("click", e => {
+    const r = e.target.closest("[data-xgr]");
+    if (r && !r.disabled){ XG.res = r.dataset.xgr; xgRefresh(true); return; }
+    if (e.target.closest("[data-xgclose]")) xgClose();
+  });
+  const cv = el.querySelector(".xg-cv"), mm = el.querySelector(".xg-mm");
+  cv.addEventListener("wheel", e => { e.preventDefault(); const r = cv.getBoundingClientRect();
+    xgZoom(e.deltaY > 0 ? 1.18 : 1 / 1.18, (e.clientX - r.left) / r.width); }, {passive: false});
+  cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId);
+    XG.drag = {x: e.clientX, v: Object.assign({}, XG.view), w: cv.getBoundingClientRect().width, pts: XG.drag && XG.drag.pts || {}};
+    XG.drag.pts[e.pointerId] = e.clientX; });
+  cv.addEventListener("pointermove", e => {
+    const r = cv.getBoundingClientRect();
+    if (XG.drag){
+      XG.drag.pts[e.pointerId] = e.clientX;
+      const ids = Object.keys(XG.drag.pts);
+      if (ids.length >= 2){   // щипок двумя пальцами — масштаб
+        const xs = ids.map(i => XG.drag.pts[i]), d = Math.abs(xs[0] - xs[1]);
+        if (XG.drag.d0 == null){ XG.drag.d0 = d; XG.drag.v = Object.assign({}, XG.view); }
+        else if (d > 10){ const k = XG.drag.d0 / d, c = ((xs[0] + xs[1]) / 2 - r.left) / r.width, v = XG.drag.v, sp = v.t1 - v.t0;
+          const tc = v.t0 + sp * c; XG.view = {t0: tc - sp * k * c, t1: tc + sp * k * (1 - c)}; xgClamp(); xgDraw(); }
+        return;
+      }
+      const dt = (e.clientX - XG.drag.x) / XG.drag.w * (XG.drag.v.t1 - XG.drag.v.t0);
+      XG.view = {t0: XG.drag.v.t0 - dt, t1: XG.drag.v.t1 - dt}; xgClamp();
+    }
+    XG.hoverX = (e.clientX - r.left) / r.width; xgDraw();
+  });
+  const up = e => { if (XG.drag){ delete XG.drag.pts[e.pointerId]; if (!Object.keys(XG.drag.pts).length) XG.drag = null; else XG.drag.d0 = null; } };
+  cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+  cv.addEventListener("pointerleave", () => { XG.hoverX = null; xgDraw(); });
+  const mmMove = e => { const r = mm.getBoundingClientRect(), b = XG.bars; if (!b.length) return;
+    const lo = b[0][0], hi = b[b.length - 1][0], sp = XG.view.t1 - XG.view.t0, tc = lo + (hi - lo) * Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    XG.view = {t0: tc - sp / 2, t1: tc + sp / 2}; xgClamp(); xgDraw(); };
+  mm.addEventListener("pointerdown", e => { mm.setPointerCapture(e.pointerId); XG.mmDrag = true; mmMove(e); });
+  mm.addEventListener("pointermove", e => { if (XG.mmDrag) mmMove(e); });
+  mm.addEventListener("pointerup", () => { XG.mmDrag = false; });
+  return el;
+}
+function xgClamp(){
+  const b = XG.bars, sec = (XG_RES.find(r => r[0] === XG.res) || [0, 60])[1];
+  if (!b.length || !XG.view) return;
+  const lo = b[0][0] - 5 * sec, hi = b[b.length - 1][0] + 6 * sec;
+  let {t0, t1} = XG.view, sp = Math.max(12 * sec, Math.min(t1 - t0, Math.max(hi - lo, 12 * sec)));
+  if (t1 - t0 !== sp){ const c = (t0 + t1) / 2; t0 = c - sp / 2; t1 = c + sp / 2; }
+  if (t0 < lo){ t1 += lo - t0; t0 = lo; } if (t1 > hi){ t0 -= t1 - hi; t1 = hi; }
+  XG.view = {t0, t1};
+}
+function xgZoom(k, c){
+  const v = XG.view; if (!v) return;
+  const sp = v.t1 - v.t0, tc = v.t0 + sp * c;
+  XG.view = {t0: tc - sp * k * c, t1: tc + sp * k * (1 - c)}; xgClamp(); xgDraw();
+}
+function xgCanvas(cv){
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  const w = Math.max(10, Math.round(r.width)), h = Math.max(10, Math.round(r.height));
+  if (cv.width !== w * dpr || cv.height !== h * dpr){ cv.width = w * dpr; cv.height = h * dpr; }
+  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  return {g, w, h};
+}
+function xgCss(n, d){ const v = getComputedStyle(document.documentElement).getPropertyValue(n).trim(); return v || d; }
+function xgDraw(){
+  const el = XG.el; if (!el || el.hidden) return;
+  const cv = el.querySelector(".xg-cv canvas"), tip = el.querySelector(".xg-tip");
+  const {g, w, h} = xgCanvas(cv);
+  const b = XG.bars, v = XG.view, sec = (XG_RES.find(r => r[0] === XG.res) || [0, 60])[1], t = XG.t;
+  const UP = "#34d399", DN = xgCss("--bad", "#f87171"), GR = xgCss("--line2", "#1c1c1c"), MU = xgCss("--mute", "#888"), TX = xgCss("--text", "#eee");
+  if (!b.length || !v){ g.fillStyle = MU; g.font = "500 12px Onest, sans-serif"; g.textAlign = "center";
+    g.fillText(XG.res.endsWith("s") ? "секундных данных нет" : "свечей по токену нет", w / 2, h / 2); tip.hidden = true; xgMini(); return; }
+  const vis = b.filter(c => c[0] + sec > v.t0 && c[0] < v.t1);
+  const padR = 56, padT = 18, padB = 18, cw = w - padR;
+  let hi = -Infinity, lo = Infinity;
+  for (const c of (vis.length ? vis : b)){ hi = Math.max(hi, c[2]); lo = Math.min(lo, c[3]); }
+  const eMc = t.mc && XG.unit === "mc" ? t.mc : null;
+  if (eMc && eMc > lo * 0.5 && eMc < hi * 2){ hi = Math.max(hi, eMc); lo = Math.min(lo, eMc); }
+  if (!(hi > lo)){ hi = hi * 1.05 || 1; lo = lo * 0.95 || 0; }
+  const pr = (hi - lo) * 0.08; hi += pr; lo = Math.max(0, lo - pr);
+  const X = ts => (ts - v.t0) / (v.t1 - v.t0) * cw, Y = p => padT + (h - padT - padB) * (1 - (p - lo) / (hi - lo));
+  const fmt = p => XG.unit === "mc" ? xgMc(p) : "x" + (p / (t.p0 || t.cp || 1)).toFixed(2);
+  // сетка и шкала справа
+  g.font = "500 10px 'JetBrains Mono', monospace"; g.textAlign = "left"; g.textBaseline = "middle";
+  for (let i = 0; i <= 4; i++){ const p = lo + (hi - lo) * i / 4, y = Y(p);
+    g.strokeStyle = GR; g.lineWidth = 1; g.setLineDash([3, 4]); g.beginPath(); g.moveTo(0, Math.round(y) + .5); g.lineTo(cw, Math.round(y) + .5); g.stroke(); g.setLineDash([]);
+    g.fillStyle = MU; g.fillText(fmt(p), cw + 6, y); }
+  // время снизу
+  g.textAlign = "center"; g.textBaseline = "alphabetic";
+  const step = [1, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200, 14400, 43200, 86400].find(s => (v.t1 - v.t0) / s <= 5) || 86400;
+  for (let s = Math.ceil(v.t0 / step) * step; s < v.t1; s += step){ const x = X(s); if (x < 20 || x > cw - 20) continue;
+    g.fillStyle = MU; g.fillText(step < 60 ? xgHms(s) : xgHms(s).slice(0, 5), x, h - 4); }
+  // линия входа кошелька
+  if (eMc){ const y = Math.round(Y(eMc)) + .5; g.strokeStyle = "rgba(52,211,153,.45)"; g.setLineDash([6, 4]); g.beginPath(); g.moveTo(0, y); g.lineTo(cw, y); g.stroke(); g.setLineDash([]); }
+  // свечи
+  const bw = Math.max(1, sec / (v.t1 - v.t0) * cw * 0.7);
+  for (const c of vis){ const x = X(c[0] + sec / 2), up = c[4] >= c[1];
+    g.strokeStyle = g.fillStyle = up ? UP : DN;
+    g.beginPath(); g.moveTo(Math.round(x) + .5, Y(c[2])); g.lineTo(Math.round(x) + .5, Y(c[3])); g.stroke();
+    const y1 = Y(Math.max(c[1], c[4])), y2 = Y(Math.min(c[1], c[4]));
+    g.fillRect(x - bw / 2, y1, bw, Math.max(1, y2 - y1)); }
+  // сделки кошелька: B — покупка, S — продажа
+  const evs = (t.ev || []).filter(e => e[0] >= v.t0 - sec && e[0] <= v.t1 + sec);
+  g.font = "700 10px 'JetBrains Mono', monospace"; g.textAlign = "left"; g.textBaseline = "middle";
+  for (const e of evs){
+    const buy = e[1] !== "sell", x = X(Math.floor(e[0] / sec) * sec + sec / 2), col = buy ? UP : DN;
+    const bar = b.find(c => c[0] <= e[0] && e[0] < c[0] + sec);
+    const y = Math.min(h - padB - 10, Math.max(padT + 8, bar ? (buy ? Y(bar[3]) + 14 : Y(bar[2]) - 14) : (buy ? h - padB - 10 : padT + 10)));
+    g.strokeStyle = buy ? "rgba(52,211,153,.35)" : "rgba(248,113,113,.35)"; g.beginPath(); g.moveTo(Math.round(x) + .5, padT); g.lineTo(Math.round(x) + .5, h - padB); g.stroke();
+    const lbl = (buy ? "B" : "S") + (e[3] ? " $" + Math.round(e[3]) : "");
+    const tw = g.measureText(lbl).width + 8, lx = Math.min(Math.max(x - tw / 2, 2), cw - tw - 2);
+    g.fillStyle = col; g.beginPath(); g.roundRect ? g.roundRect(lx, y - 8, tw, 16, 4) : g.rect(lx, y - 8, tw, 16); g.fill();
+    g.fillStyle = "#06120c"; g.fillText(lbl, lx + 4, y + .5);
+  }
+  // перекрестие и подсказка
+  if (XG.hoverX != null && XG.hoverX * w < cw){
+    const ts = v.t0 + XG.hoverX * w / cw * (v.t1 - v.t0), c = b.find(q => q[0] <= ts && ts < q[0] + sec);
+    g.strokeStyle = TX; g.globalAlpha = .35; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(Math.round(XG.hoverX * w) + .5, 0); g.lineTo(Math.round(XG.hoverX * w) + .5, h); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+    if (c){ const xr = t.mc && XG.unit === "mc" ? " · x" + (c[4] / t.mc).toFixed(2) + " от входа" : "";
+      tip.textContent = `${xgHms(c[0])} · O ${fmt(c[1])} H ${fmt(c[2])} L ${fmt(c[3])} C ${fmt(c[4])}${xr}`; tip.hidden = false; }
+    else tip.hidden = true;
+  } else tip.hidden = true;
+  xgMini();
+}
+function xgMini(){
+  const el = XG.el, cv = el.querySelector(".xg-mm canvas"), {g, w, h} = xgCanvas(cv), b = XG.bars, v = XG.view, t = XG.t;
+  if (!b.length || !v) return;
+  const lo0 = b[0][0], hi0 = b[b.length - 1][0] || lo0 + 1;
+  let lo = Infinity, hi = -Infinity; for (const c of b){ lo = Math.min(lo, c[4]); hi = Math.max(hi, c[4]); }
+  const X = ts => (ts - lo0) / Math.max(1, hi0 - lo0) * w, Y = p => 4 + (h - 8) * (1 - (p - lo) / Math.max(1e-12, hi - lo));
+  g.strokeStyle = xgCss("--mute", "#888"); g.globalAlpha = .7; g.lineWidth = 1; g.beginPath();
+  b.forEach((c, i) => i ? g.lineTo(X(c[0]), Y(c[4])) : g.moveTo(X(c[0]), Y(c[4]))); g.stroke(); g.globalAlpha = 1;
+  const acc = xgCss("--acc", "#2dd4bf"), x0 = Math.max(0, X(v.t0)), x1 = Math.min(w, X(v.t1));
+  g.fillStyle = acc; g.globalAlpha = .16; g.fillRect(x0, 1, Math.max(4, x1 - x0), h - 2); g.globalAlpha = 1;
+  g.strokeStyle = acc; g.strokeRect(x0 + .5, 1.5, Math.max(4, x1 - x0) - 1, h - 3);
+  for (const e of t.ev || []){ const x = X(e[0]); if (x < 0 || x > w) continue;
+    g.fillStyle = e[1] === "sell" ? xgCss("--bad", "#f87171") : "#34d399"; g.fillRect(Math.round(x) - 1, h / 2 - 5, 3, 10); }
+}
+function xgStats(){
+  const t = XG.t, el = XG.el, b1 = xgMinute(XG.sd, t);
+  const sells = (t.ev || []).filter(e => e[1] === "sell" && e[0] >= t.fb).map(e => e[0]);
+  let pk = null, pkT = null;
+  const src = XG.ticks[t.a] && XG.ticks[t.a].s && XG.ticks[t.a].s.length ? xgTicksBars(XG.ticks[t.a], t) : b1;
+  const end = sells.length ? Math.max(Math.max(...sells), t.fb + 600) : t.fb + 86400;
+  for (const c of src) if (c[0] >= t.fb && c[0] <= end && (pk == null || c[2] > pk)){ pk = c[2]; pkT = c[0]; }
+  const xpk = pk && t.mc && XG.unit === "mc" ? pk / t.mc : null;
+  el.querySelector(".xg-s").innerHTML = `<span>вход <b>${xgHms(t.fb)}</b></span><span>капа <b>${xgMc(t.mc)}</b></span><span>сумма <b>$${Math.round(t.usd || 0)}</b></span>`
+    + (xpk ? `<span class="g">пик x${xpk.toFixed(xpk >= 10 ? 0 : 1)} через ${xgDur(Math.max(0, pkT - t.fb))}</span>` : "")
+    + (sells.length ? `<span>продал через <b>${xgDur(Math.min(...sells) - t.fb)}</b></span>` : `<span>не продавал</span>`);
+}
+function xgRefresh(resetView){
+  const el = XG.el, t = XG.t, D = XG.D, tk = XG.ticks[t.a];
+  const hasSec = !!(tk && tk.s && tk.s.length);
+  el.querySelectorAll("[data-xgr]").forEach(bn => { const s = bn.dataset.xgr.endsWith("s");
+    bn.disabled = s && !hasSec; bn.classList.toggle("on", bn.dataset.xgr === XG.res);
+    bn.title = s && !hasSec ? (D.c === "elysium" ? (tk && tk.err ? tk.err : tk ? "секунд нет" : "загружаю…") : "секунды — только Elysium") : ""; });
+  const sec = xgBuild();
+  if (resetView || !XG.view) xgDefaultView(sec); else xgClamp();
+  el.querySelector(".xg-ld").textContent = D.c === "elysium" && !tk ? "загружаю секунды…" : tk && tk.err && XG.res.endsWith("s") ? tk.err : "";
+  el.querySelector(".xg-src").textContent = sec < 60 ? `по сделкам (нода, ${(tk && tk.n) || 0} свопов)` : "свечи GMGN";
+  xgStats(); xgDraw();
+}
+async function xgLoadTicks(t, D){
+  if (XG.ticks[t.a] || D.c !== "elysium" || !(P && P.sa && P.sk)) return;
+  XG.ticks[t.a] = null;
+  const sells = (t.ev || []).filter(e => e[1] === "sell" && e[0] >= t.fb).map(e => e[0]);
+  const end = Math.min(t.fb + 6 * 3600, Math.max(sells.length ? Math.max(...sells) : 0, t.fb + 900) + 300);
+  let r;
+  try {
+    const q = await fetch(`${P.sa}/api/ticks?k=${encodeURIComponent(P.sk)}&c=${D.c}&t=${encodeURIComponent(t.a)}&from=${Math.floor(t.fb - 300)}&to=${Math.ceil(end)}`, {cache: "no-store"});
+    r = q.ok ? await q.json() : {err: (await q.text()).slice(0, 80) || "ошибка " + q.status};
+  } catch (e){ r = {err: "нет связи с ботом"}; }
+  XG.ticks[t.a] = r;
+  if (XG.t && XG.t.a === t.a && XG.el && !XG.el.hidden){
+    if (r.s && r.s.length && XG.auto) XG.res = "1s";
+    xgRefresh(XG.auto);
+  }
+}
+function xgOpen(anchor, a){
+  const t = xgFind(a), D = xD(); if (!t || !D) return;
+  xgShow(anchor, t, D, ST.sd[D.api] || {});
+}
+function xgShow(anchor, t, D, sd){
+  const a = t.a, el = xgEnsure();
+  clearTimeout(XG.closeT);
+  const same = XG.t && XG.t.a === a && !el.hidden;
+  XG.t = t; XG.D = D; XG.sd = sd;
+  if (!same){
+    const tk = XG.ticks[a];
+    XG.auto = !tk;                                  // секунды ещё грузятся — переключимся на 1s сами
+    XG.res = tk && tk.s && tk.s.length ? "1s" : "1m";
+    XG.view = null; XG.hoverX = null;
+    el.querySelector(".xg-sym").textContent = t.sym || a.slice(0, 6);
+    el.querySelector(".xg-lp").textContent = xLp(t);
+    el.hidden = false;
+    xgPlace(anchor);
+    xgRefresh(true);
+    xgLoadTicks(t, D);
+  } else xgPlace(anchor);
+}
+function xgPlace(anchor){
+  const el = XG.el; if (!anchor || matchMedia("(hover: none)").matches) return;
+  const r = anchor.getBoundingClientRect(), W = el.offsetWidth, H = el.offsetHeight, vw = innerWidth, vh = innerHeight;
+  const tr = anchor.closest("tr"), rr = tr ? tr.getBoundingClientRect() : r;
+  let x = rr.right + 12 <= vw - W - 8 ? rr.right + 12 : r.right + 12;
+  if (x + W > vw - 8) x = Math.max(8, r.left - W - 12);
+  if (x < 8 || x + W > vw - 8) x = Math.max(8, Math.min(vw - W - 8, r.left));
+  let y = r.top - 40; if (x === Math.max(8, Math.min(vw - W - 8, r.left)) && (r.right > x && r.left < x + W)) y = r.bottom + 10;
+  y = Math.max(8, Math.min(vh - H - 8, y));
+  el.style.left = x + "px"; el.style.top = y + "px";
+  // масштаб окна на ПК (zoom): координаты fixed-элемента и замеры расходятся — подгоняем по факту
+  const got = el.getBoundingClientRect();
+  if (Math.abs(got.left - x) > 2 || Math.abs(got.top - y) > 2){ const kx = got.left / (x || 1), ky = got.top / (y || 1);
+    if (kx > 0.3) el.style.left = (x / kx) + "px"; if (ky > 0.3) el.style.top = (y / ky) + "px"; }
+}
+function xgClose(){ clearTimeout(XG.timer); clearTimeout(XG.closeT); if (XG.el) XG.el.hidden = true; XG.drag = null; }
+function xgCloseSoon(){ clearTimeout(XG.closeT); XG.closeT = setTimeout(xgClose, 350); }
+// наведение мыши (только там, где мышь есть)
+const XG_SEL = "a.x-tl[data-xtok], a[data-xltok]";
+function xgHoverOpen(a){ if (a.dataset.xltok) xlTokHover(a); else xgOpen(a, a.dataset.xtok); }
+document.addEventListener("mouseover", e => {
+  if ((screen !== "strat" && screen !== "xl") || !matchMedia("(hover: hover)").matches) return;
+  const a = e.target.closest && e.target.closest(XG_SEL);
+  if (!a) return;
+  clearTimeout(XG.closeT); clearTimeout(XG.timer);
+  XG.timer = setTimeout(() => xgHoverOpen(a), XG.el && !XG.el.hidden ? 120 : 280);
+});
+document.addEventListener("mouseout", e => {
+  if (!matchMedia("(hover: hover)").matches) return;   // на телефоне «мышиные» события после касания — не закрываем
+  const a = e.target.closest && e.target.closest(XG_SEL);
+  if (!a || (e.relatedTarget && a.contains(e.relatedTarget))) return;
+  clearTimeout(XG.timer);
+  if (XG.el && !XG.el.hidden && !(e.relatedTarget && XG.el.contains(e.relatedTarget))) xgCloseSoon();
+});
+// телефон: долгое нажатие на название токена
+document.addEventListener("touchstart", e => {
+  if (screen !== "strat" && screen !== "xl") return;
+  const a = e.target.closest && e.target.closest(XG_SEL);
+  if (!a) return;
+  clearTimeout(XG.lpress);
+  XG.lpress = setTimeout(() => { XG.suppress = Date.now(); xgHoverOpen(a); try { tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred("light"); } catch (er) {} }, 450);
+}, {passive: true});
+["touchend", "touchmove", "touchcancel"].forEach(n => document.addEventListener(n, () => clearTimeout(XG.lpress), {passive: true}));
+document.addEventListener("contextmenu", e => { if (e.target.closest && e.target.closest(XG_SEL) && Date.now() - XG.suppress < 1500) e.preventDefault(); });
+document.addEventListener("pointerdown", e => { if (XG.el && !XG.el.hidden && !XG.el.contains(e.target) && !(e.target.closest && e.target.closest(XG_SEL))) xgClose(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && XG.el && !XG.el.hidden) xgClose(); });
+window.addEventListener("resize", () => { if (XG.el && !XG.el.hidden) xgDraw(); });
+document.addEventListener("scroll", () => { if (XG.el && !XG.el.hidden && matchMedia("(hover: hover)").matches) xgClose(); }, true);
+// ===== Результаты парса в окне: тот же Excel умного фильтра (листы, заливки, форматы) + сортировка, переходы, график =====
+const XL = {items: null, loading: false, err: "", id: null, meta: null, names: [], sheets: {}, i: 0, sort: {}, busy: false};
+const xlLet = i => { let s = ""; i++; while (i){ const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = (i - m - 1) / 26; } return s; };
+async function xlList(){
+  if (!(P && P.sa && P.sk)){ XL.err = "Нужен сервер бота (STRAT_API_URL в .env)"; render(true); return; }
+  XL.loading = true; XL.err = ""; render(true);
+  try { const r = await fetch(`${P.sa}/api/xls?k=${encodeURIComponent(P.sk)}`, {cache: "no-store"}); XL.items = r.ok ? await r.json() : []; if (!r.ok) XL.err = "ошибка " + r.status; }
+  catch (e){ XL.err = "нет связи с ботом"; XL.items = XL.items || []; }
+  XL.loading = false; if (screen === "xl") render(true);
+}
+async function xlOpen(id, si){
+  XL.busy = true; if (id !== XL.id){ XL.id = id; XL.sheets = {}; XL.sort = {}; XL.names = []; }
+  render(true);
+  try {
+    if (!XL.sheets[si]){
+      const r = await fetch(`${P.sa}/api/xl?k=${encodeURIComponent(P.sk)}&id=${encodeURIComponent(id)}&s=${si}`, {cache: "no-store"});
+      if (!r.ok){ XL.err = (await r.text()).slice(0, 120) || "ошибка " + r.status; XL.busy = false; render(true); return; }
+      const d = await r.json(); XL.meta = d.meta; XL.names = d.names; XL.sheets[d.i] = d.sheet; si = d.i;
+    }
+    XL.i = si; XL.err = "";
+  } catch (e){ XL.err = "нет связи с ботом"; }
+  XL.busy = false; render(); const w = document.getElementById("xl-wrap"); if (w) w.scrollTo(0, 0);
+}
+function xlHeadRow(sh){   // заголовок таблицы — последняя строка с ≥8 жирными серыми ячейками (у досье сверху ещё шапка сводки)
+  let last = -1;
+  sh.rows.forEach((row, r) => { let n = 0; for (const c of row) if (c && c.b && c.f === "EDEDED") n++; if (n >= 8 && r + 1 < sh.rows.length) last = r; });
+  return last;
+}
+function xlHTML(){
+  let h = topHTML("Результаты парса", true);
+  if (!XL.id){
+    if (XL.err) h += `<div class="card"><div class="pc"><div class="sm" style="color:var(--bad)">${esc(XL.err)}</div></div></div>`;
+    if (XL.loading && !XL.items) return h + `<div class="sm" style="padding:16px">загружаю…</div>`;
+    const it = XL.items || [];
+    if (!it.length) return h + `<div class="card"><div class="pc"><div class="sm">Здесь появятся Excel-выгрузки умного фильтра — после следующего парса (новая версия бота). Старые файлы остаются в чате.</div></div></div>`;
+    const dt = ts => new Date(ts * 1000).toLocaleString("ru-RU", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}).replace(",", "");
+    return h + `<div class="list">` + it.map(x => `<button class="li" data-xlopen="${esc(x.id)}"><span class="ic">${svg("grid")}</span><span class="t"><b>${esc(x.title || "выгрузка")}</b><span>${dt(x.t)} · ${esc(String(x.chain || "").replace("elysium", "Elysium").replace("sol", "Solana").replace("bsc", "BNB"))} · кошельков ${x.n}</span></span><span class="chev">›</span></button>`).join("") + `</div>`;
+  }
+  const sh = XL.sheets[XL.i];
+  h += `<div class="xl-bar"><button class="x-link" data-xlback="1">← все выгрузки</button><b>${esc((XL.meta && XL.meta.title) || "")}</b><span class="sp"></span><span class="xl-h">клик по заголовку — сортировка · наведи на токен — график</span></div>`;
+  if (XL.err) h += `<div class="sm" style="color:var(--bad);padding:6px 4px">${esc(XL.err)}</div>`;
+  if (!sh) return h + `<div class="sm" style="padding:16px">загружаю…</div>`;
+  const w = sh.widths, hr = xlHeadRow(sh), fz = sh.freeze ? sh.freeze.match(/^([A-Z]+)(\d+)$/) : null;
+  const fzCol = fz ? fz[1].charCodeAt(0) - 65 : 0;
+  let rows = sh.rows.map((r, i) => ({r, i}));
+  const st = XL.sort[XL.i];
+  if (st && hr >= 0){
+    const head = rows.slice(0, hr + 1), body = rows.slice(hr + 1).filter(x => x.r.some(c => c));
+    body.sort((a, b) => { const A = a.r[st.c], B = b.r[st.c];
+      const av = A ? (A.n !== undefined ? A.n : A.d !== undefined ? A.d : A.t) : null, bv = B ? (B.n !== undefined ? B.n : B.d !== undefined ? B.d : B.t) : null;
+      if (av === null || av === "") return 1; if (bv === null || bv === "") return -1;
+      return (typeof av === "number" && typeof bv === "number" ? av - bv : String(av).localeCompare(String(bv), "ru")) * st.d; });
+    rows = head.concat(body);
+  }
+  const hdr = hr >= 0 ? sh.rows[hr].map(c => (c && c.t) || "") : [];
+  const tokCol = XL.i > 0 && hdr.length && /^Токен/.test(hdr[0]) ? 0 : -1;
+  let left = 34; const lefts = w.map(x => { const l = left; left += x; return l; });
+  let t = `<table class="xl" style="width:${left}px"><colgroup><col style="width:34px">${w.map(x => `<col style="width:${x}px">`).join("")}</colgroup><tr><th class="rn"></th>${w.map((_, c) => `<th>${xlLet(c)}</th>`).join("")}</tr>`;
+  for (const {r, i} of rows){
+    t += `<tr><td class="rn">${i + 1}</td>`;
+    for (let ci = 0; ci < w.length; ci++){
+      const c = r[ci], cls = [], sty = [];
+      if (c){ if (c.n !== undefined) cls.push("num"); if (c.a === "c") sty.push("text-align:center"); else if (c.a === "r") sty.push("text-align:right");
+        if (c.f) sty.push("background:#" + c.f); if (c.b) sty.push("font-weight:700"); if (c.i) sty.push("font-style:italic"); if (c.c) sty.push("color:#" + c.c); }
+      if (ci < fzCol){ cls.push("fz"); sty.push("left:" + lefts[ci] + "px"); }
+      const isHead = i === hr;
+      if (isHead) cls.push("srt");
+      let v = c ? esc(c.t) : "";
+      if (isHead && st && st.c === ci) v += st.d < 0 ? " ▼" : " ▲";
+      if (c && c.l){
+        const m = c.l.match(/^'?(.+?)'?!/);
+        if (m) v = `<span class="lk" data-xlsheet="${esc(m[1])}">${v}</span>`;
+        else { const tok = tokCol === ci && i > hr && /\/token\//.test(c.l);
+          v = `<a href="${esc(c.l)}" target="_blank" rel="noopener"${tok ? ` data-xltok="${i}"` : ""}>${v}</a>`; }
+      }
+      t += `<td class="${cls.join(" ")}" style="${sty.join(";")}"${isHead ? ` data-xlsort="${ci}"` : ""}>${v}</td>`;
+    }
+    t += `</tr>`;
+  }
+  t += `</table>`;
+  if (sh.more) t += `<div class="sm" style="padding:8px">… и ещё ${sh.more} строк — они есть в Excel-файле в чате</div>`;
+  const tabs = XL.names.map((n, i) => ({n, i})).filter(x => !/^#\d/.test(x.n) || x.i === XL.i);
+  return h + `<div class="xl-wrap" id="xl-wrap">${t}</div><div class="xl-tabs">${tabs.map(x => `<button class="${x.i === XL.i ? "on" : ""}" data-xltab="${x.i}">${esc(x.n)}</button>`).join("")}${XL.busy ? `<span class="sm" style="align-self:center;padding:0 8px">загружаю…</span>` : ""}</div>`;
+}
+// Наведение на токен в досье: строка Excel → данные для графика (вход, выход, капа), минутные свечи — с бота
+function xlTokHover(a){
+  const sh = XL.sheets[XL.i]; if (!sh) return;
+  const hr = xlHeadRow(sh), hdr = sh.rows[hr].map(c => (c && c.t) || ""), row = sh.rows[+a.dataset.xltok] || [];
+  const col = re => hdr.findIndex(h => re.test(h)), cell = re => { const i = col(re); return i >= 0 ? row[i] : null; };
+  const m = String(a.getAttribute("href")).match(/gmgn\.ai\/([a-z]+)\/token\/([^?/#]+)(?:\?maker=([^&]+))?/);
+  if (!m) return;
+  const chain = m[1], tok = m[2];
+  const fb = (cell(/^Первая покупка/) || {}).d, ls = (cell(/^Последняя продажа/) || {}).d;
+  if (!fb) return;
+  const mc = (cell(/^Капа 1-й покупки/) || cell(/^Капа входа/) || {}).n, usd = (cell(/^Первый вход/) || {}).n || (cell(/^Потрачено/) || {}).n;
+  const got = (cell(/^Получено/) || {}).n, sym = String((row[0] && row[0].t) || "").split(" | ")[0];
+  const lp = (cell(/^Лаунчпад/) || {}).t || "";
+  const ev = [[fb, "buy", 1, usd || 0]]; if (ls && ls > fb) ev.push([ls, "sell", 1, got || 0]);
+  const t = {a: tok, sym, fb, mc, usd, ev, lp, ls};
+  const sd = {candles: {}}, D = {c: chain};
+  xgShow(a, t, D, sd);
+  if (!(P && P.sa && P.sk)) return;
+  const to = Math.min(fb + 2 * 86400 - 600, Math.max(ls || 0, fb + 3600) + 1800);
+  fetch(`${P.sa}/api/candles?k=${encodeURIComponent(P.sk)}&c=${chain}&t=${encodeURIComponent(tok)}&from=${Math.floor(fb - 1800)}&to=${Math.ceil(to)}`, {cache: "no-store"})
+    .then(r => r.json()).then(d => {
+      const cs = d.m || []; sd.candles[tok] = cs;
+      let p0 = null; for (const c of cs){ if (c[0] <= fb) p0 = c[1]; else break; }
+      t.p0 = p0 || (cs[0] && cs[0][1]) || null;
+      if (XG.t === t && XG.el && !XG.el.hidden) xgRefresh(!XG.view || !XG.bars.length);
+    }).catch(() => {});
+}
+document.addEventListener("click", e => {
+  if (screen !== "xl") return;
+  const op = e.target.closest("[data-xlopen]"); if (op){ xlOpen(op.dataset.xlopen, 0); return; }
+  if (e.target.closest("[data-xlback]")){ XL.id = null; XL.sheets = {}; render(); xlList(); return; }
+  const tb = e.target.closest("[data-xltab]"); if (tb){ xlOpen(XL.id, +tb.dataset.xltab); return; }
+  const go = e.target.closest("[data-xlsheet]"); if (go){ const i = XL.names.indexOf(go.dataset.xlsheet); if (i >= 0) xlOpen(XL.id, i); return; }
+  const so = e.target.closest("[data-xlsort]"); if (so){ const c = +so.dataset.xlsort, cur = XL.sort[XL.i]; XL.sort[XL.i] = {c, d: cur && cur.c === c ? -cur.d : -1};
+    const w = document.getElementById("xl-wrap"), y = w ? [w.scrollLeft, w.scrollTop] : null; render(true);
+    const w2 = document.getElementById("xl-wrap"); if (w2 && y){ w2.scrollLeft = y[0]; w2.scrollTop = y[1]; } return; }
+  const tk = e.target.closest("a[data-xltok]"); if (tk && Date.now() - XG.suppress < 1500){ e.preventDefault(); return; }
+  if (tk && inTG && tg.openLink){ e.preventDefault(); try { tg.openLink(tk.href); } catch (er) { location.href = tk.href; } }
+});
 </script>
 </body>
 </html>
