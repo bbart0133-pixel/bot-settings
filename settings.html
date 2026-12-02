@@ -2642,7 +2642,8 @@ function xExCands(sd, P, E, keep){
 // Площадка токена в таблице сделок стратегии (ключ из бота: launchpad GMGN), запасной признак — адрес на …pump
 const XLP_NAMES = {"pump": "Pump.fun", "pump.fun": "Pump.fun", "pumpfun": "Pump.fun", "meteora_virtual_curve": "Meteora",
   "meteora": "Meteora", "dbc": "Meteora", "bags": "Bags", "letsbonk": "LetsBonk", "bonk": "LetsBonk", "raydium_launchlab": "Raydium LaunchLab",
-  "launchlab": "Raydium LaunchLab", "stonk": "Stonk", "flap": "Flap", "fourmeme": "four.meme"};
+  "launchlab": "Raydium LaunchLab", "ray_launchpad": "Raydium LaunchLab", "raydium": "Raydium LaunchLab", "moonshot": "Moonshot",
+  "believe": "Believe", "jupiter_studio": "Jupiter Studio", "boop": "Boop", "stonk": "Stonk", "flap": "Flap", "fourmeme": "four.meme"};
 let XLAST = [];   // сделки последней отрисованной таблицы — для кнопок площадок
 function xLp(t){ const k = String(t.lp || "").toLowerCase(); if (XLP_NAMES[k]) return XLP_NAMES[k];
   if (!k && /pump$/.test(t.a || "")) return "Pump.fun"; return k ? k : "другие"; }
@@ -2664,7 +2665,7 @@ function xTrades(D, o, color, P){
     <div class="x-chips" style="margin:0 0 8px;overflow-x:auto">${fl("all", "Все", all.length)}${fl("win", "Плюс", all.filter(x => x.roi > 0).length)}${fl("loss", "Минус", all.filter(x => x.roi <= 0).length)}${fl("new", "Новые", all.filter(x => x.test).length)}</div>
     ${P ? (() => { const g = {}; all.forEach(x => { const l = xLp(x.t); (g[l] = g[l] || []).push(x.t.a); }); const ks = Object.keys(g);
       return ks.length > 1 ? `<div class="x-chips" style="margin:0 0 8px;overflow-x:auto"><span class="x-m" style="align-self:center;flex:0 0 auto;font-size:12.5px">Площадки:</span>${ks.map(l => { const off = g[l].every(a => EX.has(a));
-        return `<button class="x-chip${off ? "" : " on"}" data-xlp="${esc(l)}" style="flex:0 0 auto;height:32px;padding:0 12px;font-size:13px"><span class="x-dot" style="background:${LP_COLOR[l] || "#8a8597"}"></span>${esc(l)} ${g[l].length}</button>`; }).join("")}</div>` : ""; })() : ""}
+        return `<button class="x-chip${off ? "" : " on"}" data-xlp="${esc(l)}" style="flex:0 0 auto;width:auto;white-space:nowrap;height:32px;padding:0 12px;font-size:13px"><span class="x-dot" style="background:${LP_COLOR[l] || "#8a8597"}"></span>${esc(l)} ${g[l].length}</button>`; }).join("")}</div>` : ""; })() : ""}
     ${xExBox(D, sd, P, all, EX, sum)}
     <div class="x-card x-tw"><table class="x-tb"><thead><tr><th class="x-st">Токен</th>${hd("date", "Вход")}${hd("age", "Возраст")}${hd("mc", "Капа")}${hd("usd", "Сумма")}${hd("pk", "Пик")}${hd("hold", "Холд")}${hd("roi", "Копия")}<th>Выход</th></tr></thead><tbody>`;
   const shown = xAll ? ok : ok.slice(0, 30);
@@ -2691,7 +2692,7 @@ function xExBox(D, sd, P, all, EX, sum){
   const names = [...new Set(E.map(x => x.t.sym))].slice(0, 4).join(", ") + (E.length > 4 ? "…" : "");
   let h = `<div class="x-card x-exb"><div class="x-exh"><b>Без ${esc(names)}</b><button class="x-link" data-xexclr="1">вернуть все</button></div>
     <div class="x-exr">итог <b class="${xCls(sum(keep))}">${xUsd(sum(keep))}</b> вместо ${xUsd(sum(all))} · ${keep.length} сд. · WR ${wr}%</div>
-    <div class="x-m" style="margin:8px 0 4px">Это если убрать их руками. Чтобы TradeWiz их сам не брал — одна настройка:</div>`;
+    <div class="x-m" style="margin:8px 0 4px">Это если убрать их руками. Чтобы копия их сама не брала — одна настройка:</div>`;
   ST.exC = xExCands(sd, P, E, keep);
   if (!ST.exC.length) h += `<div class="x-m">Одной настройкой их не отсечь: капа, возраст и сумма входа у них такие же, как у хороших сделок.</div>`;
   h += ST.exC.slice(0, 4).map((c, i) => `<div class="x-exc"><div><b>${esc(c.lbl)}</b> ${esc(c.val)}<div class="x-m">итог <b class="${xCls(c.tot)}">${xUsd(c.tot)}</b> · ${c.n} сд.${c.lost.length ? ` · уберёт ещё ${c.lost.length}: ${esc(c.lost.slice(0, 3).map(x => x.t.sym).join(", "))}${c.lost.length > 3 ? "…" : ""}` : " · больше ничего не убирает"}</div></div>
@@ -2862,7 +2863,7 @@ function stBt(D){
     ${(() => { const L = {}; (sd && sd.tokens || []).forEach(t => { const l = xLp(t); L[l] = (L[l] || 0) + 1; }); const ks = Object.keys(L);
       if (ks.length < 2) return ""; const X = new Set(B.lpx || []);
       return `<div class="x-sec" style="margin-top:12px">Площадки</div><div class="x-chips" style="flex-wrap:wrap">${ks.map(l =>
-        `<button class="x-chip${X.has(l) ? "" : " on"}" data-xlpb="${esc(l)}" style="height:34px;padding:0 12px;font-size:13px"><span class="x-dot" style="background:${LP_COLOR[l] || "#8a8597"}"></span>${esc(l)} ${L[l]}</button>`).join("")}</div>
+        `<button class="x-chip${X.has(l) ? "" : " on"}" data-xlpb="${esc(l)}" style="height:34px;padding:0 12px;font-size:13px;white-space:nowrap;flex:0 0 auto;width:auto"><span class="x-dot" style="background:${LP_COLOR[l] || "#8a8597"}"></span>${esc(l)} ${L[l]}</button>`).join("")}</div>
         <div class="x-note" style="margin:6px 2px 0">Выключенная площадка — сделки по её токенам не считаются; в ордер Blizz уйдёт без её пулов.</div>`; })()}
     <div class="x-card" style="padding:0;margin-top:8px"><button class="x-tg" data-xsw="o"><span>Только 1-я покупка (Buy Once)</span><span class="x-sw${B.o ? " on" : ""}"></span></button>
       <button class="x-tg" data-xsw="f"><span>Follow Sell — продавать за кошельком</span><span class="x-sw${B.f ? " on" : ""}"></span></button></div>
