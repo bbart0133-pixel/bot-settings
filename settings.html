@@ -634,13 +634,19 @@ body:has(#abar.on) .as-toast{bottom:calc(156px + env(safe-area-inset-bottom))}
 .xg-s{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 2px 8px;font:500 11.5px "JetBrains Mono",monospace;color:var(--dim)}
 .xg-s b{color:var(--text);font-weight:600}
 .xg-s .g{color:#34d399}
-.xg-cv{position:relative;width:100%;height:230px;border-radius:10px;background:var(--card2);overflow:hidden;cursor:crosshair}
+.xg-cv{position:relative;width:100%;height:var(--xgh,230px);border-radius:10px;background:var(--card2);overflow:hidden;cursor:crosshair}
 .xg-cv canvas,.xg-mm canvas{display:block;width:100%;height:100%}
-.xg-tip{position:absolute;left:8px;bottom:22px;pointer-events:none;font:500 10.5px "JetBrains Mono",monospace;color:var(--text);background:rgba(0,0,0,.55);border:1px solid var(--line);border-radius:6px;padding:3px 6px;white-space:nowrap}
-.xg-tip[hidden]{display:none}
+.xg-tip{height:16px;margin:0 2px 6px;font:500 11px "JetBrains Mono",monospace;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xg-tip.e{color:var(--mute)}
 .xg-ld{position:absolute;right:8px;bottom:6px;font:500 10.5px "JetBrains Mono",monospace;color:var(--mute)}
 .xg-mm{position:relative;height:28px;margin-top:8px;border-radius:7px;background:var(--card2);overflow:hidden;cursor:grab}
+.xg-tr{display:flex;flex-direction:column;margin-top:8px;max-height:150px;overflow-y:auto;border-top:1px solid var(--line2)}
+.xg-tr button{display:grid;grid-template-columns:22px 78px 1fr 1fr 1fr;align-items:center;gap:8px;height:28px;padding:0 6px;border:0;border-bottom:1px solid var(--line2);background:transparent;color:var(--hint);font:500 11.5px "JetBrains Mono",monospace;text-align:left;cursor:pointer}
+.xg-tr button:hover{background:var(--chip)}
+.xg-tr .k{font-weight:700;border-radius:4px;text-align:center;color:#06120c;font-size:10.5px;line-height:16px}
+.xg-tr b{color:var(--text);font-weight:600}
 .xg-f{display:flex;justify-content:space-between;gap:10px;margin-top:7px;font-size:11px;color:var(--mute)}
+.xg-pop.dock{left:auto;right:16px;top:84px;bottom:auto;height:auto;max-height:calc(100vh - 100px);overflow-y:auto;width:min(780px,calc(50vw - 24px));--xgh:340px}
 @media (hover:none){.xg-pop{left:10px!important;right:10px;bottom:10px;top:auto!important;width:auto}}
 @media (max-width:430px){.xg-lp{display:none}.xg-r{min-width:0;padding:0 5px}.xg-h{gap:5px}.xg-tip{font-size:9.5px}}
 /* ===== Результаты парса: Excel в окне ===== */
@@ -674,7 +680,7 @@ table.xl{border-collapse:separate;border-spacing:0;table-layout:fixed;font:12px/
 </div></div>
 <div class="sheet" id="sheet"><div class="sh glass" id="sh"></div></div>
 <script>
-const SCHEMA = [{"id": "search", "i": "🔎", "t": "Поиск", "groups": [{"t": "Где ищем", "rows": [{"t": "seg", "k": "m.chain", "l": "Сеть", "opts": "chains"}, {"t": "seg", "k": "m.period", "l": "Период", "opts": "periods"}]}, {"t": "Площадки Solana", "d": "работает только для сети SOL", "rows": [{"t": "toggle", "k": "sol_pumpfun", "l": "Pump.fun", "h": ""}, {"t": "seg", "k": "sol_meteora", "l": "Meteora", "h": "«без рагов»: без площадки-помойки и рагнутых, ранние покупатели после запуска пула", "opts": [[0, "выкл"], [1, "без рагов"], [2, "только etchy"]]}, {"t": "num", "k": "met_entry_mc", "l": "Meteora: капа входа до", "h": "ранние покупатели после запуска пула; 0 — общая «капа входа»", "u": "$", "e": "общая"}, {"t": "num", "k": "met_early_min", "l": "Meteora: окно", "h": "сколько минут после запуска пула брать покупателей", "u": "мин", "e": "60"}, {"t": "num", "k": "met_min_mc", "l": "Meteora: рагнут, если капа ниже", "h": "токен с капой сейчас ниже — не берём", "u": "$", "e": "нет"}]}, {"t": "Какие токены брать", "rows": [{"t": "range", "k": "min_token_market_cap", "k2": "max_token_market_cap", "l": "Капа токена", "h": "отсечь рагнутые и уже запампленные", "u": "$", "e": "нет"}, {"t": "num", "k": "max_entry_mc", "l": "Капа входа до", "h": "покупатели, зашедшие дешевле этой капы", "u": "$", "e": "нет"}, {"t": "range", "k": "min_bond_minutes", "k2": "max_bond_minutes", "l": "Bond", "h": "от создания токена до миграции", "u": "мин", "e": "нет"}, {"t": "num", "k": "max_tokens_per_chain", "l": "Токенов на сеть", "h": "0 = все найденные", "u": "", "e": "все"}]}]}, {"id": "filters", "i": "🧹", "t": "Фильтры", "groups": [{"t": "📈 Прибыль", "d": "насколько он прибыльный за период", "rows": [{"t": "range", "k": "min_pnl_usd", "k2": "max_pnl_usd", "l": "PnL", "h": "заработал за период, $", "u": "$", "e": "нет"}, {"t": "range", "k": "min_winrate_pct", "k2": "max_winrate_pct", "l": "Винрейт", "h": "доля прибыльных токенов", "u": "%", "e": "нет"}, {"t": "range", "k": "min_median_roi_pct", "k2": "max_median_roi_pct", "l": "Мед. ROI", "h": "обычная сделка в плюсе, а не только редкие иксы", "u": "%", "e": "нет"}, {"t": "num", "k": "min_pnl_pct", "l": "ROI от", "h": "прибыль к вложенному", "u": "%", "e": "нет"}, {"t": "num", "k": "min_x2_exit_pct", "l": "Выход ×2 от", "h": "как часто продаёт на x2+", "u": "%", "e": "нет"}]}, {"t": "🚀 Входы", "d": "рано ли он заходит: пик токена за 24 ч после его покупки. Считается по досье, нужен «ATH после входа» в Excel", "rows": [{"t": "num", "k": "min_entry_x_med", "l": "X от входа от", "h": "медиана по его токенам", "u": "x", "e": "нет"}, {"t": "num", "k": "min_entry_x2_pct", "l": "×2 от входа от", "h": "доля токенов, сделавших ×2 от его входа", "u": "%", "e": "нет"}]}, {"t": "🔁 Активность", "d": "сколько и как часто торгует", "rows": [{"t": "range", "k": "min_tokens_traded", "k2": "max_tokens_traded", "l": "Токенов за период", "h": "меньше — ничего не понять", "u": "", "e": "нет"}, {"t": "num", "k": "min_total_cost", "l": "Оборот от", "h": "сколько всего вложил", "u": "$", "e": "нет"}, {"t": "num", "k": "dust_usd", "l": "Пыль до", "h": "покупки меньше — не считать", "u": "$", "e": "нет"}, {"t": "num", "k": "min_trades", "l": "Сделок от", "h": "покупки + продажи (не токены!)", "u": "", "e": "нет"}]}, {"t": "👛 Кошелёк", "d": "сам кошелёк и размер его входов", "rows": [{"t": "num", "k": "min_wallet_age_days", "l": "Возраст от", "h": "первая сделка не моложе", "u": "дн", "e": "нет"}, {"t": "num", "k": "min_native_balance", "l": "Баланс от", "h": "SOL/BNB на кошельке", "u": "SOL", "e": "нет"}, {"t": "range", "k": "min_median_buy_usd", "k2": "max_median_buy_usd", "l": "Обычный вход", "h": "обычный размер входа", "u": "$", "e": "нет"}]}, {"t": "⏱ Стиль", "d": "как долго держит и продаёт ли", "rows": [{"t": "range", "k": "min_hold_min", "k2": "max_hold_min", "l": "Холд", "h": "до первой продажи", "u": "мин", "e": "нет"}, {"t": "num", "k": "max_no_sell_pct", "l": "Без продаж до", "h": "токены, которые так и не продал", "u": "%", "e": "нет"}]}, {"t": "🛡 Скам", "d": "девы, бандлы, раггеры, спам", "rows": [{"t": "toggle", "k": "drop_inconsistent", "l": "Анти-дев", "h": "прибыль у GMGN есть, а продаж нет"}, {"t": "toggle", "k": "exclude_ruggers", "l": "Раггеры", "h": "убирать раггеров из топа"}, {"t": "num", "k": "max_snipe_pct", "l": "Снайп/бандл до", "h": "вход в первые 3 с жизни токена", "u": "%", "e": "нет"}, {"t": "num", "k": "max_rug_token_pct", "l": "Раг-токенов до", "h": "токены, рухнувшие −90% после входа", "u": "%", "e": "нет"}, {"t": "num", "k": "max_not_bought_pct", "l": "Спам до", "h": "токены, которые он не покупал (аирдропы)", "u": "%", "e": "нет"}]}, {"t": "🎯 Мои условия", "d": "какие его сделки повторил бы копи-бот с твоими настройками", "rows": [{"t": "toggle", "k": "cc_enabled", "l": "Условия", "h": "оценивать по сделкам под твои условия"}, {"t": "num", "k": "cc_max_mc", "l": "Капа до", "h": "капа токена при его входе", "u": "$", "e": "любая"}, {"t": "num", "k": "cc_max_age_min", "l": "Возраст ток. до", "h": "возраст токена при его входе", "u": "мин", "e": "любой"}, {"t": "num", "k": "cc_min_buy_native", "l": "Покупка от", "h": "его покупка не меньше", "u": "SOL", "e": "любая"}, {"t": "toggle", "k": "cc_first_buy_only", "l": "Только 1-я", "h": "копировать только 1-ю покупку"}, {"t": "num", "k": "cc_min_trades", "l": "Мин. сделок", "h": "закрытых сделок под условия", "u": "", "e": "нет"}, {"t": "num", "k": "cc_min_share_pct", "l": "Доля под усл. от", "h": "какая доля его сделок подходит", "u": "%", "e": "нет"}]}, {"t": "📥 Сбор", "d": "откуда берём кошельки", "rows": [{"t": "toggle", "k": "token_count_by_gmgn", "l": "Токены", "h": "как считать токены на SOL", "on": "по GMGN", "off": "по истории"}]}]}, {"id": "strat", "i": "🧠", "t": "Стратегия", "groups": [{"t": "Где копирую", "d": "что умеет твой копи-бот — стратегия перебирает только то, что можно настроить", "rows": [{"t": "toggle", "k": "strat_timeouts", "l": "Таймауты", "h": "продажа через N мин — есть в TradeWiz, нет в GMGN. Для SOL/BNB; Elysium и Robinhood всегда считаются как GMGN", "on": "TradeWiz", "off": "GMGN"}]}, {"t": "Издержки копировщика", "d": "для «Поиск стратегии»: сколько теряет копия на каждой сделке", "rows": [{"t": "num", "k": "strat_slip_in_pct", "l": "Проскальзывание входа", "h": "копия покупает дороже кошелька", "u": "%", "e": "нет"}, {"t": "num", "k": "strat_slip_out_pct", "l": "Проскальзывание выхода", "h": "и продаёт дешевле", "u": "%", "e": "нет"}, {"t": "num", "k": "strat_fee_pct", "l": "Комиссия", "h": "комиссия бота за сделку", "u": "%", "e": "нет"}, {"t": "num", "k": "strat_max_slip_pct", "l": "Макс. проскальзывание", "h": "выше — копия не прошла бы", "u": "%", "e": "нет"}]}, {"t": "Покупка и газ · Solana", "d": "как в TradeWiz: на сколько покупаешь и сколько платишь за каждую транзакцию (покупка и каждая продажа)", "rows": [{"t": "num", "k": "strat_buy_sol", "l": "Сумма покупки", "h": "Buy Amount копии", "u": "SOL", "e": "$100"}, {"t": "num", "k": "strat_prio_sol", "l": "Priority Fee", "h": "за транзакцию", "u": "SOL", "e": "нет"}, {"t": "num", "k": "strat_tip_sol", "l": "Tip", "h": "Jito tip за транзакцию", "u": "SOL", "e": "нет"}]}, {"t": "Покупка и газ · BNB", "d": "то же для BSC", "rows": [{"t": "num", "k": "strat_buy_bnb", "l": "Сумма покупки", "h": "Buy Amount копии", "u": "BNB", "e": "$100"}, {"t": "num", "k": "strat_prio_bnb", "l": "Gas Fee", "h": "за транзакцию", "u": "BNB", "e": "нет"}, {"t": "num", "k": "strat_tip_bnb", "l": "Tip / Bribe", "h": "за транзакцию", "u": "BNB", "e": "нет"}]}, {"t": "Другие сети", "d": "Robinhood, Arc, Elysium", "rows": [{"t": "num", "k": "strat_gas_usd", "l": "Газ за транзакцию", "h": "в $, ставка — условные $100", "u": "$", "e": "нет"}]}]}, {"id": "excel", "i": "📊", "t": "Excel", "groups": [{"t": "Отчёт", "d": "больше досье и расчётов — подробнее, но дольше", "rows": [{"t": "num", "k": "excel_cards_max", "l": "Досье кошельков", "h": "по скольким кошелькам делать подробные листы", "u": "", "e": "нет", "quick": [0, 50, 100, 200, 300]}, {"t": "toggle", "k": "excel_ath", "l": "ATH после входа", "h": "пик цены за 24 ч после входа"}, {"t": "toggle", "k": "excel_token_age", "l": "Возраст токена", "h": "сколько жил токен при покупке"}]}]}, {"id": "presets", "i": "📦", "t": "Пресеты", "groups": []}];
+const SCHEMA = [{"id": "search", "i": "🔎", "t": "Поиск", "groups": [{"t": "Где ищем", "rows": [{"t": "seg", "k": "m.chain", "l": "Сеть", "opts": "chains"}, {"t": "seg", "k": "m.period", "l": "Период", "opts": "periods"}]}, {"t": "Площадки Solana", "d": "работает только для сети SOL", "rows": [{"t": "toggle", "k": "sol_pumpfun", "l": "Pump.fun", "h": ""}, {"t": "seg", "k": "sol_meteora", "l": "Meteora", "h": "«без рагов»: без площадки-помойки и рагнутых, ранние покупатели после запуска пула", "opts": [[0, "выкл"], [1, "без рагов"], [2, "только etchy"]]}, {"t": "num", "k": "met_entry_mc", "l": "Meteora: капа входа до", "h": "ранние покупатели после запуска пула; 0 — общая «капа входа»", "u": "$", "e": "общая"}, {"t": "num", "k": "met_early_min", "l": "Meteora: окно", "h": "сколько минут после запуска пула брать покупателей", "u": "мин", "e": "60"}, {"t": "num", "k": "met_min_mc", "l": "Meteora: рагнут, если капа ниже", "h": "токен с капой сейчас ниже — не берём", "u": "$", "e": "нет"}]}, {"t": "Какие токены брать", "rows": [{"t": "range", "k": "min_token_market_cap", "k2": "max_token_market_cap", "l": "Капа токена", "h": "отсечь рагнутые и уже запампленные", "u": "$", "e": "нет"}, {"t": "num", "k": "max_entry_mc", "l": "Капа входа до", "h": "покупатели, зашедшие дешевле этой капы", "u": "$", "e": "нет"}, {"t": "range", "k": "min_bond_minutes", "k2": "max_bond_minutes", "l": "Bond", "h": "от создания токена до миграции", "u": "мин", "e": "нет"}, {"t": "num", "k": "max_tokens_per_chain", "l": "Токенов на сеть", "h": "0 = все найденные", "u": "", "e": "все"}]}]}, {"id": "filters", "i": "🧹", "t": "Фильтры", "groups": [{"t": "📈 Прибыль", "d": "насколько он прибыльный за период", "rows": [{"t": "range", "k": "min_pnl_usd", "k2": "max_pnl_usd", "l": "PnL", "h": "заработал за период, $", "u": "$", "e": "нет"}, {"t": "range", "k": "min_winrate_pct", "k2": "max_winrate_pct", "l": "Винрейт", "h": "доля прибыльных токенов", "u": "%", "e": "нет"}, {"t": "range", "k": "min_median_roi_pct", "k2": "max_median_roi_pct", "l": "Мед. ROI", "h": "обычная сделка в плюсе, а не только редкие иксы", "u": "%", "e": "нет"}, {"t": "num", "k": "min_pnl_pct", "l": "ROI от", "h": "прибыль к вложенному", "u": "%", "e": "нет"}, {"t": "num", "k": "min_x2_exit_pct", "l": "Выход ×2 от", "h": "как часто продаёт на x2+", "u": "%", "e": "нет"}]}, {"t": "💥 Крупные выигрыши", "d": "есть ли у него иксы, а не только средний плюс — по его выходам, без пыли", "rows": [{"t": "num", "k": "min_bigwin_pct", "l": "Сделки с профитом от", "h": "что считать крупным выигрышем", "u": "%", "e": "выкл"}, {"t": "num", "k": "min_bigwin_n", "l": "Таких сделок от", "h": "сколько их должно быть", "u": "", "e": "1"}, {"t": "num", "k": "min_x2_n", "l": "Иксов ×2 от", "h": "токенов, проданных с ×2+", "u": "", "e": "нет"}, {"t": "num", "k": "min_x5_n", "l": "Иксов ×5 от", "h": "токенов, проданных с ×5+", "u": "", "e": "нет"}, {"t": "num", "k": "min_x10_n", "l": "Иксов ×10 от", "h": "токенов, проданных с ×10+", "u": "", "e": "нет"}]}, {"t": "🚀 Входы", "d": "рано ли он заходит: пик токена за 24 ч после его покупки. Считается по досье, нужен «ATH после входа» в Excel", "rows": [{"t": "num", "k": "min_entry_x_med", "l": "X от входа от", "h": "медиана по его токенам", "u": "x", "e": "нет"}, {"t": "num", "k": "min_entry_x2_pct", "l": "×2 от входа от", "h": "доля токенов, сделавших ×2 от его входа", "u": "%", "e": "нет"}]}, {"t": "🔁 Активность", "d": "сколько и как часто торгует", "rows": [{"t": "range", "k": "min_tokens_traded", "k2": "max_tokens_traded", "l": "Токенов за период", "h": "меньше — ничего не понять", "u": "", "e": "нет"}, {"t": "num", "k": "min_total_cost", "l": "Оборот от", "h": "сколько всего вложил", "u": "$", "e": "нет"}, {"t": "num", "k": "dust_usd", "l": "Пыль до", "h": "покупки меньше — не считать", "u": "$", "e": "нет"}, {"t": "num", "k": "min_trades", "l": "Сделок от", "h": "покупки + продажи (не токены!)", "u": "", "e": "нет"}]}, {"t": "👛 Кошелёк", "d": "сам кошелёк и размер его входов", "rows": [{"t": "num", "k": "min_wallet_age_days", "l": "Возраст от", "h": "первая сделка не моложе", "u": "дн", "e": "нет"}, {"t": "num", "k": "min_native_balance", "l": "Баланс от", "h": "SOL/BNB на кошельке", "u": "SOL", "e": "нет"}, {"t": "range", "k": "min_median_buy_usd", "k2": "max_median_buy_usd", "l": "Обычный вход", "h": "обычный размер входа", "u": "$", "e": "нет"}]}, {"t": "⏱ Стиль", "d": "как долго держит и продаёт ли", "rows": [{"t": "range", "k": "min_hold_min", "k2": "max_hold_min", "l": "Холд", "h": "до первой продажи", "u": "мин", "e": "нет"}, {"t": "num", "k": "max_no_sell_pct", "l": "Без продаж до", "h": "токены, которые так и не продал", "u": "%", "e": "нет"}, {"t": "seg", "k": "fast_trade_s", "l": "Быстрая сделка — до", "h": "от покупки до первой продажи", "opts": [[30, "30 с"], [60, "1 мин"], [300, "5 мин"]]}, {"t": "range", "k": "min_fast_pct", "k2": "max_fast_pct", "l": "Быстрых сделок", "h": "копия не успевает за быстрыми", "u": "%", "e": "нет"}]}, {"t": "🛡 Скам", "d": "девы, бандлы, раггеры, спам", "rows": [{"t": "toggle", "k": "drop_inconsistent", "l": "Анти-дев", "h": "прибыль у GMGN есть, а продаж нет"}, {"t": "toggle", "k": "exclude_ruggers", "l": "Раггеры", "h": "убирать раггеров из топа"}, {"t": "num", "k": "max_snipe_pct", "l": "Снайп/бандл до", "h": "вход в первые 3 с жизни токена", "u": "%", "e": "нет"}, {"t": "num", "k": "max_rug_token_pct", "l": "Раг-токенов до", "h": "токены, рухнувшие −90% после входа", "u": "%", "e": "нет"}, {"t": "num", "k": "max_not_bought_pct", "l": "Спам до", "h": "токены, которые он не покупал (аирдропы)", "u": "%", "e": "нет"}]}, {"t": "🎯 Мои условия", "d": "какие его сделки повторил бы копи-бот с твоими настройками", "rows": [{"t": "toggle", "k": "cc_enabled", "l": "Условия", "h": "оценивать по сделкам под твои условия"}, {"t": "num", "k": "cc_max_mc", "l": "Капа до", "h": "капа токена при его входе", "u": "$", "e": "любая"}, {"t": "num", "k": "cc_max_age_min", "l": "Возраст ток. до", "h": "возраст токена при его входе", "u": "мин", "e": "любой"}, {"t": "num", "k": "cc_min_buy_native", "l": "Покупка от", "h": "его покупка не меньше", "u": "SOL", "e": "любая"}, {"t": "toggle", "k": "cc_first_buy_only", "l": "Только 1-я", "h": "копировать только 1-ю покупку"}, {"t": "num", "k": "cc_min_trades", "l": "Мин. сделок", "h": "закрытых сделок под условия", "u": "", "e": "нет"}, {"t": "num", "k": "cc_min_share_pct", "l": "Доля под усл. от", "h": "какая доля его сделок подходит", "u": "%", "e": "нет"}]}, {"t": "📥 Сбор", "d": "откуда берём кошельки", "rows": [{"t": "toggle", "k": "token_count_by_gmgn", "l": "Токены", "h": "как считать токены на SOL", "on": "по GMGN", "off": "по истории"}]}]}, {"id": "strat", "i": "🧠", "t": "Стратегия", "groups": [{"t": "Где копирую", "d": "что умеет твой копи-бот — стратегия перебирает только то, что можно настроить", "rows": [{"t": "toggle", "k": "strat_timeouts", "l": "Таймауты", "h": "продажа через N мин — есть в TradeWiz, нет в GMGN. Для SOL/BNB; Elysium и Robinhood всегда считаются как GMGN", "on": "TradeWiz", "off": "GMGN"}]}, {"t": "Издержки копировщика", "d": "для «Поиск стратегии»: сколько теряет копия на каждой сделке", "rows": [{"t": "num", "k": "strat_slip_in_pct", "l": "Проскальзывание входа", "h": "копия покупает дороже кошелька", "u": "%", "e": "нет"}, {"t": "num", "k": "strat_slip_out_pct", "l": "Проскальзывание выхода", "h": "и продаёт дешевле", "u": "%", "e": "нет"}, {"t": "num", "k": "strat_fee_pct", "l": "Комиссия", "h": "комиссия бота за сделку", "u": "%", "e": "нет"}, {"t": "num", "k": "strat_max_slip_pct", "l": "Макс. проскальзывание", "h": "выше — копия не прошла бы", "u": "%", "e": "нет"}]}, {"t": "Покупка и газ · Solana", "d": "как в TradeWiz: на сколько покупаешь и сколько платишь за каждую транзакцию (покупка и каждая продажа)", "rows": [{"t": "num", "k": "strat_buy_sol", "l": "Сумма покупки", "h": "Buy Amount копии", "u": "SOL", "e": "$100"}, {"t": "num", "k": "strat_prio_sol", "l": "Priority Fee", "h": "за транзакцию", "u": "SOL", "e": "нет"}, {"t": "num", "k": "strat_tip_sol", "l": "Tip", "h": "Jito tip за транзакцию", "u": "SOL", "e": "нет"}]}, {"t": "Покупка и газ · BNB", "d": "то же для BSC", "rows": [{"t": "num", "k": "strat_buy_bnb", "l": "Сумма покупки", "h": "Buy Amount копии", "u": "BNB", "e": "$100"}, {"t": "num", "k": "strat_prio_bnb", "l": "Gas Fee", "h": "за транзакцию", "u": "BNB", "e": "нет"}, {"t": "num", "k": "strat_tip_bnb", "l": "Tip / Bribe", "h": "за транзакцию", "u": "BNB", "e": "нет"}]}, {"t": "Другие сети", "d": "Robinhood, Arc, Elysium", "rows": [{"t": "num", "k": "strat_gas_usd", "l": "Газ за транзакцию", "h": "в $, ставка — условные $100", "u": "$", "e": "нет"}]}]}, {"id": "excel", "i": "📊", "t": "Excel", "groups": [{"t": "Отчёт", "d": "больше досье и расчётов — подробнее, но дольше", "rows": [{"t": "num", "k": "excel_cards_max", "l": "Досье кошельков", "h": "по скольким кошелькам делать подробные листы", "u": "", "e": "нет", "quick": [0, 50, 100, 200, 300]}, {"t": "toggle", "k": "excel_ath", "l": "ATH после входа", "h": "пик цены за 24 ч после входа"}, {"t": "toggle", "k": "excel_token_age", "l": "Возраст токена", "h": "сколько жил токен при покупке"}]}]}, {"id": "presets", "i": "📦", "t": "Пресеты", "groups": []}];
 const tg = window.Telegram && window.Telegram.WebApp;
 const inTG = !!(tg && tg.platform && tg.platform !== "unknown");
 // Telegram на ПК не даёт мини-приложениям читать буфер — кнопку там не показываем, в поле подсказка Ctrl+V
@@ -1237,7 +1243,7 @@ document.addEventListener("click", e => {
     bootEmpty("Ты вышел на этом устройстве.<br><br>Войти снова — кнопка «🌐 Web App» в боте (или /web)."); }
 });
 // метка сборки: видно внизу «Ещё» и в консоли — сразу понятно, открылась ли новая версия, а не старая из кэша
-const BUILD = "03.12 · 00:30 · Excel в окне";
+const BUILD = "03.12 · 02:00 · график: сделки с капой";
 try { console.log("LUPA build", BUILD); } catch (e) {}
 function moreHTML(){ const z = zoomGet(); return topHTML("Ещё", true) + (WEBMODE ? `<div class="sec">Веб-версия</div><div class="card" style="margin-bottom:4px"><div class="pc"><button class="btn" data-weblogout="1" style="width:100%;height:44px">Выйти на этом устройстве</button><div class="sm">Браузер забудет вход. Снова войти — кнопка «🌐 Web App» в боте.</div></div></div>` : "") + (isPC() ? `<div class="sec">Размер текста на ПК</div><div class="card" style="margin-bottom:4px"><div class="row"><div class="rh"><div class="rl"><b>Весь интерфейс</b><span>только на компьютере — на телефоне всегда обычный</span></div></div>
     <div class="seg">${ZOOMS.map(([v, l]) => `<button data-zoom="${v}" class="${Math.abs(z - v) < .01 ? "on" : ""}">${l}</button>`).join("")}</div></div></div>` : "") + `<div class="dkg">` + MORE_GROUPS.map(g => `<div class="dgi">${groupHTML(g, "")}</div>`).join("") + `</div><div class="foot">сборка ${esc(BUILD)}</div>`; }
@@ -3381,6 +3387,7 @@ function xgMinute(sd, t){
   for (let i = 0; i < cs.length; i++){
     const c = cs[i], o = c[1], h = c[2], nx = cs[i + 1], cl = nx && nx[0] - c[0] <= 120 ? nx[1] : o;
     if (!(o > 0)) continue;
+    xgGap(out, c[0], 60);
     out.push([c[0], o * k, Math.max(h || o, o, cl) * k, Math.min(o, cl) * k, cl * k]);
   }
   XG.unit = XG.f ? "mc" : "x";
@@ -3404,7 +3411,21 @@ function xgTicksBars(tk, t){
   for (const b of s){ if (b[0] <= t.fb + 1) ref = b; else break; }
   ref = ref || s[0];
   const k = t.mc && ref[4] > 0 && (tk.u !== "mc" || !XG.f) ? t.mc / ref[4] : 1;
-  return s.map(b => [b[0], b[1] * k, b[2] * k, b[3] * k, b[4] * k]);
+  // свеча открывается по закрытию прошлой (сделки идут подряд), секунды без сделок — по прошлой цене: без разрывов
+  const out = [];
+  for (const b of s){
+    const pc = out.length ? out[out.length - 1][4] : b[1] * k;
+    xgGap(out, b[0], 1);
+    const o = out.length ? out[out.length - 1][4] : pc;
+    out.push([b[0], o, Math.max(o, b[2] * k), Math.min(o, b[3] * k), b[4] * k]);
+  }
+  return out;
+}
+// Пропуски (секунды/минуты без сделок) — ровные свечи по последней цене, не больше 6 ч подряд
+function xgGap(out, ts, step){
+  if (!out.length) return;
+  const last = out[out.length - 1], pc = last[4];
+  for (let x = last[0] + step, n = 0; x < ts && n < 21600; x += step, n++) out.push([x, pc, pc, pc, pc]);
 }
 function xgBuild(){
   const t = XG.t, sec = (XG_RES.find(r => r[0] === XG.res) || [0, 60])[1];
@@ -3418,9 +3439,9 @@ function xgDefaultView(sec){
   const t = XG.t, sells = (t.ev || []).filter(e => e[1] === "sell" && e[0] >= t.fb).map(e => e[0]);
   const end = sells.length ? Math.max(...sells) : t.fb + 40 * sec;
   const span = Math.max(60 * sec, Math.min((end - t.fb) * 1.6 + 20 * sec, 240 * sec));
-  let t0 = t.fb - span * 0.2, t1 = t0 + span;
+  let t0 = t.fb - Math.max(span * 0.15, 3 * sec), t1 = t0 + span;
   const b = XG.bars;
-  if (b.length){ const lo = b[0][0], hi = b[b.length - 1][0] + sec;
+  if (b.length){ const lo = Math.min(b[0][0], t.fb - 10 * sec), hi = Math.max(b[b.length - 1][0] + sec, t.fb + 10 * sec);
     if (t1 > hi){ t0 -= t1 - hi; t1 = hi; } if (t0 < lo){ t1 = Math.min(hi, t1 + (lo - t0)); t0 = lo; } }
   XG.view = {t0, t1};
 }
@@ -3432,17 +3453,21 @@ function xgEnsure(){
     ${XG_RES.map(r => `<button type="button" class="xg-r" data-xgr="${r[0]}">${r[0]}</button>`).join("")}
     <button type="button" class="xg-x" data-xgclose="1" aria-label="Закрыть">✕</button></div>
     <div class="xg-s"></div>
-    <div class="xg-cv"><canvas aria-hidden="true"></canvas><div class="xg-tip" hidden></div><div class="xg-ld"></div></div>
+    <div class="xg-tip"></div>
+    <div class="xg-cv"><canvas aria-hidden="true"></canvas><div class="xg-ld"></div></div>
     <div class="xg-mm"><canvas aria-hidden="true"></canvas></div>
+    <div class="xg-tr"></div>
     <div class="xg-f"><span>${matchMedia("(hover: none)").matches ? "двумя пальцами — масштаб · пальцем — время" : "колесо — масштаб · перетаскивание — время"}</span><span class="xg-src"></span></div>`;
   document.body.appendChild(el);
   XG.el = el;
   el.addEventListener("mouseenter", () => clearTimeout(XG.closeT));
-  el.addEventListener("mouseleave", () => { if (!XG.drag && matchMedia("(hover: hover)").matches) xgCloseSoon(); });
+  // закрывается крестиком, Esc или кликом мимо — не при уходе мыши (так можно спокойно смотреть и листать)
   el.addEventListener("click", e => {
     const r = e.target.closest("[data-xgr]");
     if (r && !r.disabled){ XG.res = r.dataset.xgr; xgRefresh(true); return; }
     if (e.target.closest("[data-xgclose]")) xgClose();
+    const ev = e.target.closest("[data-xgev]");
+    if (ev && XG.view){ const ts = +ev.dataset.xgev, sp = XG.view.t1 - XG.view.t0; XG.view = {t0: ts - sp * 0.3, t1: ts + sp * 0.7}; xgClamp(); xgDraw(); }
   });
   const cv = el.querySelector(".xg-cv"), mm = el.querySelector(".xg-mm");
   cv.addEventListener("wheel", e => { e.preventDefault(); const r = cv.getBoundingClientRect();
@@ -3471,7 +3496,7 @@ function xgEnsure(){
   cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
   cv.addEventListener("pointerleave", () => { XG.hoverX = null; xgDraw(); });
   const mmMove = e => { const r = mm.getBoundingClientRect(), b = XG.bars; if (!b.length) return;
-    const lo = b[0][0], hi = b[b.length - 1][0], sp = XG.view.t1 - XG.view.t0, tc = lo + (hi - lo) * Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    const [lo, hi] = XG.mmR || [b[0][0], b[b.length - 1][0]], sp = XG.view.t1 - XG.view.t0, tc = lo + (hi - lo) * Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
     XG.view = {t0: tc - sp / 2, t1: tc + sp / 2}; xgClamp(); xgDraw(); };
   mm.addEventListener("pointerdown", e => { mm.setPointerCapture(e.pointerId); XG.mmDrag = true; mmMove(e); });
   mm.addEventListener("pointermove", e => { if (XG.mmDrag) mmMove(e); });
@@ -3481,7 +3506,7 @@ function xgEnsure(){
 function xgClamp(){
   const b = XG.bars, sec = (XG_RES.find(r => r[0] === XG.res) || [0, 60])[1];
   if (!b.length || !XG.view) return;
-  const lo = b[0][0] - 5 * sec, hi = b[b.length - 1][0] + 6 * sec;
+  const lo = Math.min(b[0][0], XG.t.fb - 10 * sec) - 5 * sec, hi = Math.max(b[b.length - 1][0], XG.t.fb + 10 * sec) + 6 * sec;
   let {t0, t1} = XG.view, sp = Math.max(12 * sec, Math.min(t1 - t0, Math.max(hi - lo, 12 * sec)));
   if (t1 - t0 !== sp){ const c = (t0 + t1) / 2; t0 = c - sp / 2; t1 = c + sp / 2; }
   if (t0 < lo){ t1 += lo - t0; t0 = lo; } if (t1 > hi){ t0 -= t1 - hi; t1 = hi; }
@@ -3507,7 +3532,7 @@ function xgDraw(){
   const b = XG.bars, v = XG.view, sec = (XG_RES.find(r => r[0] === XG.res) || [0, 60])[1], t = XG.t;
   const UP = "#34d399", DN = xgCss("--bad", "#f87171"), GR = xgCss("--line2", "#1c1c1c"), MU = xgCss("--mute", "#888"), TX = xgCss("--text", "#eee");
   if (!b.length || !v){ g.fillStyle = MU; g.font = "500 12px Onest, sans-serif"; g.textAlign = "center";
-    g.fillText(XG.res.endsWith("s") ? "секундных данных нет" : "свечей по токену нет", w / 2, h / 2); tip.hidden = true; xgMini(); return; }
+    g.fillText(XG.res.endsWith("s") ? "секундных данных нет" : "свечей по токену нет", w / 2, h / 2); tip.textContent = ""; xgMini(); return; }
   const vis = b.filter(c => c[0] + sec > v.t0 && c[0] < v.t1);
   const padR = 56, padT = 18, padB = 18, cw = w - padR;
   let hi = -Infinity, lo = Infinity;
@@ -3520,9 +3545,16 @@ function xgDraw(){
   const fmt = p => XG.unit === "mc" ? xgMc(p) : "x" + (p / (t.p0 || t.cp || 1)).toFixed(2);
   // сетка и шкала справа
   g.font = "500 10px 'JetBrains Mono', monospace"; g.textAlign = "left"; g.textBaseline = "middle";
-  for (let i = 0; i <= 4; i++){ const p = lo + (hi - lo) * i / 4, y = Y(p);
+  // шкала круглыми шагами (1 / 2 / 2.5 / 5 × 10ⁿ), линий столько, сколько влезает по высоте (~каждые 36 px)
+  const want = Math.max(4, Math.min(12, Math.floor((h - padT - padB) / 36)));
+  const raw = (hi - lo) / want, mag = Math.pow(10, Math.floor(Math.log10(raw || 1)));
+  const stp = [1, 2, 2.5, 5, 10].map(m => m * mag).find(x => x >= raw) || 10 * mag;
+  const fmtT = p => { if (XG.unit !== "mc") return fmt(p);   // подписи с той точностью, какой шаг: $27.25K, а не $27.3K
+    const big = p >= 1e6 ? 1e6 : p >= 1e3 ? 1e3 : 1, d = Math.max(0, Math.min(3, Math.ceil(-Math.log10(stp / big) - 1e-9)));
+    return "$" + (p / big).toFixed(big === 1 ? 0 : d) + (big === 1e6 ? "M" : big === 1e3 ? "K" : ""); };
+  for (let p = Math.ceil(lo / stp) * stp; p <= hi; p += stp){ const y = Y(p);
     g.strokeStyle = GR; g.lineWidth = 1; g.setLineDash([3, 4]); g.beginPath(); g.moveTo(0, Math.round(y) + .5); g.lineTo(cw, Math.round(y) + .5); g.stroke(); g.setLineDash([]);
-    g.fillStyle = MU; g.fillText(fmt(p), cw + 6, y); }
+    g.fillStyle = MU; g.fillText(fmtT(p), cw + 6, y); }
   // время снизу
   g.textAlign = "center"; g.textBaseline = "alphabetic";
   const step = [1, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200, 14400, 43200, 86400].find(s => (v.t1 - v.t0) / s <= 5) || 86400;
@@ -3532,8 +3564,8 @@ function xgDraw(){
   if (eMc){ const y = Math.round(Y(eMc)) + .5; g.strokeStyle = "rgba(52,211,153,.45)"; g.setLineDash([6, 4]); g.beginPath(); g.moveTo(0, y); g.lineTo(cw, y); g.stroke(); g.setLineDash([]); }
   // свечи
   const bw = Math.max(1, sec / (v.t1 - v.t0) * cw * 0.7);
-  for (const c of vis){ const x = X(c[0] + sec / 2), up = c[4] >= c[1];
-    g.strokeStyle = g.fillStyle = up ? UP : DN;
+  for (const c of vis){ const x = X(c[0] + sec / 2), up = c[4] >= c[1], flat = c[2] === c[3];
+    g.strokeStyle = g.fillStyle = flat ? MU : up ? UP : DN;
     g.beginPath(); g.moveTo(Math.round(x) + .5, Y(c[2])); g.lineTo(Math.round(x) + .5, Y(c[3])); g.stroke();
     const y1 = Y(Math.max(c[1], c[4])), y2 = Y(Math.min(c[1], c[4]));
     g.fillRect(x - bw / 2, y1, bw, Math.max(1, y2 - y1)); }
@@ -3545,7 +3577,8 @@ function xgDraw(){
     const bar = b.find(c => c[0] <= e[0] && e[0] < c[0] + sec);
     const y = Math.min(h - padB - 10, Math.max(padT + 8, bar ? (buy ? Y(bar[3]) + 14 : Y(bar[2]) - 14) : (buy ? h - padB - 10 : padT + 10)));
     g.strokeStyle = buy ? "rgba(52,211,153,.35)" : "rgba(248,113,113,.35)"; g.beginPath(); g.moveTo(Math.round(x) + .5, padT); g.lineTo(Math.round(x) + .5, h - padB); g.stroke();
-    const lbl = (buy ? "B" : "S") + (e[3] ? " $" + Math.round(e[3]) : "");
+    const emc = (XG.evMc || {})[e[0] + e[1]];
+    const lbl = (buy ? "B" : "S") + (e[3] ? " $" + Math.round(e[3]) : "") + (emc ? " · " + xgMc(emc) : "");
     const tw = g.measureText(lbl).width + 8, lx = Math.min(Math.max(x - tw / 2, 2), cw - tw - 2);
     g.fillStyle = col; g.beginPath(); g.roundRect ? g.roundRect(lx, y - 8, tw, 16, 4) : g.rect(lx, y - 8, tw, 16); g.fill();
     g.fillStyle = "#06120c"; g.fillText(lbl, lx + 4, y + .5);
@@ -3555,24 +3588,50 @@ function xgDraw(){
     const ts = v.t0 + XG.hoverX * w / cw * (v.t1 - v.t0), c = b.find(q => q[0] <= ts && ts < q[0] + sec);
     g.strokeStyle = TX; g.globalAlpha = .35; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(Math.round(XG.hoverX * w) + .5, 0); g.lineTo(Math.round(XG.hoverX * w) + .5, h); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
     if (c){ const xr = t.mc && XG.unit === "mc" ? " · x" + (c[4] / t.mc).toFixed(2) + " от входа" : "";
-      tip.textContent = `${xgHms(c[0])} · O ${fmt(c[1])} H ${fmt(c[2])} L ${fmt(c[3])} C ${fmt(c[4])}${xr}`; tip.hidden = false; }
-    else tip.hidden = true;
-  } else tip.hidden = true;
+      tip.textContent = `${xgHms(c[0])} · O ${fmt(c[1])} H ${fmt(c[2])} L ${fmt(c[3])} C ${fmt(c[4])}${xr}`; tip.classList.remove("e"); }
+  } else { tip.textContent = "наведи на свечу — цена и икс от его входа"; tip.classList.add("e"); }
   xgMini();
 }
 function xgMini(){
   const el = XG.el, cv = el.querySelector(".xg-mm canvas"), {g, w, h} = xgCanvas(cv), b = XG.bars, v = XG.view, t = XG.t;
   if (!b.length || !v) return;
-  const lo0 = b[0][0], hi0 = b[b.length - 1][0] || lo0 + 1;
-  let lo = Infinity, hi = -Infinity; for (const c of b){ lo = Math.min(lo, c[4]); hi = Math.max(hi, c[4]); }
+  // полоса — не вся жизнь токена (там сделка была бы точкой), а час до покупки и 4 ч после его выхода
+  const lastEv = Math.max(t.fb, ...((t.ev || []).map(e => e[0])));
+  const lo0 = Math.min(v.t0, Math.max(b[0][0], t.fb - 3600)), hi0 = Math.max(v.t1, Math.min(b[b.length - 1][0], lastEv + 4 * 3600), lo0 + 60);
+  XG.mmR = [lo0, hi0];
+  const bb = b.filter(c => c[0] >= lo0 && c[0] <= hi0);
+  let lo = Infinity, hi = -Infinity; for (const c of (bb.length ? bb : b)){ lo = Math.min(lo, c[4]); hi = Math.max(hi, c[4]); }
   const X = ts => (ts - lo0) / Math.max(1, hi0 - lo0) * w, Y = p => 4 + (h - 8) * (1 - (p - lo) / Math.max(1e-12, hi - lo));
   g.strokeStyle = xgCss("--mute", "#888"); g.globalAlpha = .7; g.lineWidth = 1; g.beginPath();
-  b.forEach((c, i) => i ? g.lineTo(X(c[0]), Y(c[4])) : g.moveTo(X(c[0]), Y(c[4]))); g.stroke(); g.globalAlpha = 1;
+  (bb.length ? bb : b).forEach((c, i) => i ? g.lineTo(X(c[0]), Y(c[4])) : g.moveTo(X(c[0]), Y(c[4]))); g.stroke(); g.globalAlpha = 1;
   const acc = xgCss("--acc", "#2dd4bf"), x0 = Math.max(0, X(v.t0)), x1 = Math.min(w, X(v.t1));
   g.fillStyle = acc; g.globalAlpha = .16; g.fillRect(x0, 1, Math.max(4, x1 - x0), h - 2); g.globalAlpha = 1;
   g.strokeStyle = acc; g.strokeRect(x0 + .5, 1.5, Math.max(4, x1 - x0) - 1, h - 3);
   for (const e of t.ev || []){ const x = X(e[0]); if (x < 0 || x > w) continue;
     g.fillStyle = e[1] === "sell" ? xgCss("--bad", "#f87171") : "#34d399"; g.fillRect(Math.round(x) - 1, h / 2 - 5, 3, 10); }
+}
+// Капа в момент сделки: по секундным свечам, если есть, иначе по минутным (закрытие свечи, где была сделка)
+function xgMcAt(ts){
+  const t = XG.t, tk = XG.ticks[t.a];
+  const src = tk && tk.s && tk.s.length ? (XG.secBars || (XG.secBars = xgTicksBars(tk, t))) : (XG.minBars || (XG.minBars = xgMinute(XG.sd, t)));
+  let hit = null;
+  for (const c of src){ if (c[0] <= ts) hit = c; else break; }
+  if (hit && ts - hit[0] > 3600) hit = null;
+  if (XG.unit !== "mc") return null;
+  return hit ? hit[4] : null;
+}
+function xgTrades(){
+  const t = XG.t, el = XG.el, box = el.querySelector(".xg-tr");
+  const evs = (t.ev || []).filter(e => e[0] >= t.fb - 1).sort((a, b) => a[0] - b[0]);
+  XG.evMc = {};
+  box.innerHTML = evs.map((e, i) => {
+    const buy = e[1] !== "sell", mc = buy && i === 0 && t.mc ? t.mc : xgMcAt(e[0]);
+    XG.evMc[e[0] + e[1]] = mc;
+    const x = mc && t.mc && !buy ? ` · <span style="color:${mc >= t.mc ? "#34d399" : "var(--bad)"}">x${(mc / t.mc).toFixed(2)}</span>` : "";
+    return `<button type="button" data-xgev="${e[0]}"><span class="k" style="background:${buy ? "#34d399" : "var(--bad)"}">${buy ? "B" : "S"}</span><span>${xgHms(e[0])}</span>`
+      + `<span>${buy ? "купил" : "продал"} <b>$${Math.round(e[3] || 0)}</b></span><span>капа <b>${mc ? xgMc(mc) : "—"}</b>${x}</span>`
+      + `<span>${i ? "+" + xgDur(e[0] - t.fb) + " от входа" : "вход"}</span></button>`;
+  }).join("") || `<div class="sm" style="padding:6px">сделок в истории нет</div>`;
 }
 function xgStats(){
   const t = XG.t, el = XG.el, b1 = xgMinute(XG.sd, t);
@@ -3592,9 +3651,11 @@ function xgRefresh(resetView){
   el.querySelectorAll("[data-xgr]").forEach(bn => { const s = bn.dataset.xgr.endsWith("s");
     bn.disabled = s && !hasSec; bn.classList.toggle("on", bn.dataset.xgr === XG.res);
     bn.title = s && !hasSec ? (D.c === "elysium" ? (tk && tk.err ? tk.err : tk ? "секунд нет" : "загружаю…") : "секунды — только Elysium") : ""; });
+  XG.secBars = null; XG.minBars = null;
   const sec = xgBuild();
   if (resetView || !XG.view) xgDefaultView(sec); else xgClamp();
-  el.querySelector(".xg-ld").textContent = D.c === "elysium" && !tk ? "загружаю секунды…" : tk && tk.err && XG.res.endsWith("s") ? tk.err : "";
+  xgTrades();
+  el.querySelector(".xg-ld").textContent = D.c === "elysium" && !tk ? "загружаю секунды…" : tk && tk.err ? "секунд нет: " + tk.err : tk && tk.s && !tk.s.length ? "секунд нет: сделок не найдено" : "";
   el.querySelector(".xg-src").textContent = sec < 60 ? `по сделкам (нода, ${(tk && tk.n) || 0} свопов)` : "свечи GMGN";
   xgStats(); xgDraw();
 }
@@ -3605,9 +3666,11 @@ async function xgLoadTicks(t, D){
   const end = Math.min(t.fb + 6 * 3600, Math.max(sells.length ? Math.max(...sells) : 0, t.fb + 900) + 300);
   let r;
   try {
-    const q = await fetch(`${P.sa}/api/ticks?k=${encodeURIComponent(P.sk)}&c=${D.c}&t=${encodeURIComponent(t.a)}&from=${Math.floor(t.fb - 300)}&to=${Math.ceil(end)}`, {cache: "no-store"});
-    r = q.ok ? await q.json() : {err: (await q.text()).slice(0, 80) || "ошибка " + q.status};
-  } catch (e){ r = {err: "нет связи с ботом"}; }
+    const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 30000);
+    const q = await fetch(`${P.sa}/api/ticks?k=${encodeURIComponent(P.sk)}&c=${D.c}&t=${encodeURIComponent(t.a)}&from=${Math.floor(t.fb - 300)}&to=${Math.ceil(end)}`, {cache: "no-store", signal: ac.signal});
+    clearTimeout(tm);
+    r = q.ok ? await q.json() : {err: q.status === 404 ? "обнови бота (нет /api/ticks)" : ((await q.text()).slice(0, 80) || "ошибка " + q.status)};
+  } catch (e){ r = {err: e && e.name === "AbortError" ? "бот не ответил за 30 с" : "нет связи с ботом"}; }
   XG.ticks[t.a] = r;
   if (XG.t && XG.t.a === t.a && XG.el && !XG.el.hidden){
     if (r.s && r.s.length && XG.auto) XG.res = "1s";
@@ -3638,6 +3701,10 @@ function xgShow(anchor, t, D, sd){
 }
 function xgPlace(anchor){
   const el = XG.el; if (!anchor || matchMedia("(hover: none)").matches) return;
+  // широкий экран — панель справа (не закрывает таблицу и не прыгает за мышью)
+  const dock = innerWidth >= 1000;
+  el.classList.toggle("dock", dock);
+  if (dock){ el.style.left = ""; el.style.top = ""; return; }
   const r = anchor.getBoundingClientRect(), W = el.offsetWidth, H = el.offsetHeight, vw = innerWidth, vh = innerHeight;
   const tr = anchor.closest("tr"), rr = tr ? tr.getBoundingClientRect() : r;
   let x = rr.right + 12 <= vw - W - 8 ? rr.right + 12 : r.right + 12;
@@ -3667,8 +3734,7 @@ document.addEventListener("mouseout", e => {
   if (!matchMedia("(hover: hover)").matches) return;   // на телефоне «мышиные» события после касания — не закрываем
   const a = e.target.closest && e.target.closest(XG_SEL);
   if (!a || (e.relatedTarget && a.contains(e.relatedTarget))) return;
-  clearTimeout(XG.timer);
-  if (XG.el && !XG.el.hidden && !(e.relatedTarget && XG.el.contains(e.relatedTarget))) xgCloseSoon();
+  clearTimeout(XG.timer);   // ушёл с названия до открытия — не открываем; открытое окно остаётся
 });
 // телефон: долгое нажатие на название токена
 document.addEventListener("touchstart", e => {
@@ -3683,7 +3749,7 @@ document.addEventListener("contextmenu", e => { if (e.target.closest && e.target
 document.addEventListener("pointerdown", e => { if (XG.el && !XG.el.hidden && !XG.el.contains(e.target) && !(e.target.closest && e.target.closest(XG_SEL))) xgClose(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && XG.el && !XG.el.hidden) xgClose(); });
 window.addEventListener("resize", () => { if (XG.el && !XG.el.hidden) xgDraw(); });
-document.addEventListener("scroll", () => { if (XG.el && !XG.el.hidden && matchMedia("(hover: hover)").matches) xgClose(); }, true);
+document.addEventListener("scroll", () => { if (XG.el && !XG.el.hidden && !XG.el.classList.contains("dock") && matchMedia("(hover: hover)").matches) xgClose(); }, true);
 // ===== Результаты парса в окне: тот же Excel умного фильтра (листы, заливки, форматы) + сортировка, переходы, график =====
 const XL = {items: null, loading: false, err: "", id: null, meta: null, names: [], sheets: {}, i: 0, sort: {}, busy: false};
 const xlLet = i => { let s = ""; i++; while (i){ const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = (i - m - 1) / 26; } return s; };
