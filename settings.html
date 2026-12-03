@@ -687,6 +687,23 @@ table.xl{border-collapse:separate;border-spacing:0;table-layout:fixed;font:12px/
 .xl th.fz{z-index:4}
 .xl-fs{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);font:600 12.5px var(--hd);cursor:pointer}
 .xl-fs:hover{border-color:var(--acc);color:var(--acc)}
+.xl-thc{display:none}
+.xl-g .t b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:699px){
+  .xl-bar{flex-wrap:nowrap;gap:6px;margin-bottom:6px}
+  .xl-bar .sp,.xl-h,.xl-th,.xl-fsb{display:none!important}
+  .xl-thc{display:inline-flex}
+  .xl-bar .tx{display:none}
+  .xl-back{padding:0 9px}
+  .xl-bar .xl-fs{padding:0 10px;flex:0 0 auto}
+  .xl-tt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+  body.xlfull .app{padding:calc(8px + env(safe-area-inset-top)) 8px 0!important}
+  .xl-g .t span{white-space:normal}
+  .xl-g{gap:8px;padding:12px 10px}
+  .xl-g .ic{display:none}
+  .xl-p{padding-left:18px}
+  .xl-tabs button{padding:0 10px;font-size:11.5px}
+}
 .xl-sh{flex:0 0 auto;width:30px;height:30px;border-radius:999px;border:0;background:none;color:var(--hint);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .xl-sh:hover{color:var(--acc);background:rgba(255,255,255,.05)}
 .xl-imp{margin-left:auto;height:28px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);font:600 12px var(--hd);cursor:pointer}
@@ -715,8 +732,17 @@ body.xlopen{overflow:hidden}
 .xl-tabs button{height:24px;padding:0 12px;border:0;border-radius:6px 6px 0 0;background:var(--chip);color:var(--hint);font:500 12px var(--hd);cursor:pointer;white-space:nowrap;flex:0 0 auto}
 .xl-tabs button.on{background:#fff;color:#000}
 .xl-tabs{scrollbar-width:none;overscroll-behavior-x:contain}
-.xl-tabs::-webkit-scrollbar,.xl-wrap::-webkit-scrollbar{display:none;width:0;height:0}
-.xl-tabs,.xl-wrap{scrollbar-width:none;-ms-overflow-style:none}
+.xl-tabs::-webkit-scrollbar{display:none;width:0;height:0}
+.xl-tabs{scrollbar-width:none;-ms-overflow-style:none}
+/* аккуратные тонкие полосы прокрутки у таблицы — в цвет приложения */
+.xl-wrap::-webkit-scrollbar{width:8px;height:8px}
+.xl-wrap::-webkit-scrollbar-track{background:transparent}
+.xl-wrap::-webkit-scrollbar-corner{background:transparent}
+.xl-wrap::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
+.xl-wrap::-webkit-scrollbar-thumb:hover{background:var(--acc);background-clip:padding-box}
+.xl-wrap::-webkit-scrollbar-button{display:none;width:0;height:0}
+.xl-wrap:not(.xdk)::-webkit-scrollbar-thumb{background:rgba(0,0,0,.25);background-clip:padding-box}
+@supports not selector(::-webkit-scrollbar){.xl-wrap{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}}
 body[data-scr="xl"]{scrollbar-width:none}
 body[data-scr="xl"]::-webkit-scrollbar,html:has(body[data-scr="xl"])::-webkit-scrollbar{display:none}
 html:has(body[data-scr="xl"]){scrollbar-width:none}
@@ -1300,7 +1326,7 @@ document.addEventListener("click", e => {
     bootEmpty("Ты вышел на этом устройстве.<br><br>Войти снова — кнопка «🌐 Web App» в боте (или /web)."); }
 });
 // метка сборки: видно внизу «Ещё» и в консоли — сразу понятно, открылась ли новая версия, а не старая из кэша
-const BUILD = "03.12 · 21:35 · Excel: таскать мышью, стрелки";
+const BUILD = "04.12 · 00:15 · Excel: тонкие полосы прокрутки";
 try { console.log("LUPA build", BUILD); } catch (e) {}
 function moreHTML(){ const z = zoomGet(); return topHTML("Ещё", true) + (WEBMODE ? `<div class="sec">Веб-версия</div><div class="card" style="margin-bottom:4px"><div class="pc"><button class="btn" data-weblogout="1" style="width:100%;height:44px">Выйти на этом устройстве</button><div class="sm">Браузер забудет вход. Снова войти — кнопка «🌐 Web App» в боте.</div></div></div>` : "") + (isPC() ? `<div class="sec">Размер текста на ПК</div><div class="card" style="margin-bottom:4px"><div class="row"><div class="rh"><div class="rl"><b>Весь интерфейс</b><span>только на компьютере — на телефоне всегда обычный</span></div></div>
     <div class="seg">${ZOOMS.map(([v, l]) => `<button data-zoom="${v}" class="${Math.abs(z - v) < .01 ? "on" : ""}">${l}</button>`).join("")}</div></div></div>` : "") + `<div class="dkg">` + MORE_GROUPS.map(g => `<div class="dgi">${groupHTML(g, "")}</div>`).join("") + `</div><div class="foot">сборка ${esc(BUILD)}</div>`; }
@@ -1406,9 +1432,9 @@ function render(keepScroll){
   updateDock();
   if (keepScroll){ window.scrollTo(0, y); document.querySelectorAll(".x-tw").forEach((e, i) => { if (twx[i]) e.scrollLeft = twx[i]; }); }
   try { navTrack(y); } catch (e) {}
-  document.body.classList.toggle("xlfull", screen === "xl" && !!XL.id && !!XL.full);
+  document.body.classList.toggle("xlfull", screen === "xl" && !!XL.id && xlIsFull());
   document.body.classList.toggle("xlopen", screen === "xl" && !!XL.id);
-  if (screen === "xl"){ xlFit(); xlTabsFix(); }
+  if (screen === "xl"){ xlUnshift(); xlFit(); xlTabsFix(); }
 }
 // Таблица Excel — во всю высоту окна, вкладки листов над нижним меню (а не под ним)
 function xlFit(){
@@ -1421,7 +1447,7 @@ function xlFit(){
   const k = w.getBoundingClientRect().height / want;   // масштаб окна на ПК (zoom): высота в CSS-пикселях другая
   if (k > 0 && Math.abs(k - 1) > 0.02) w.style.height = Math.round(want / k) + "px";
 }
-window.addEventListener("resize", () => { if (screen === "xl") xlFit(); });
+window.addEventListener("resize", () => { if (screen !== "xl") return; if (XL.id && document.body.classList.contains("xlfull") !== xlIsFull()) render(true); else xlFit(); });
 // Назад / вперёд: боковые кнопки мыши (и Alt+← / Alt+→). Запоминаем, где был: вкладка + экран внутри «Стратегии»
 const NAV = {back: [], fwd: [], cur: null, busy: false};
 function navSnap(){ return {screen, v: ST.v, i: ST.i, m: ST.m, k: ST.k, bt: ST.bt, addr: ST.addr, per: ST.per}; }
@@ -3840,7 +3866,7 @@ function xlHeadRow(sh){   // заголовок таблицы — послед�
   return last;
 }
 function xlHTML(){
-  let h = XL.id && XL.full ? "" : topHTML("Результаты парса", true);
+  let h = XL.id && xlIsFull() ? "" : topHTML("Результаты парса", true);
   if (!XL.id){
     if (XL.err) h += `<div class="card"><div class="pc"><div class="sm" style="color:var(--bad)">${esc(XL.err)}</div></div></div>`;
     if (XL.loading && !XL.items) return h + `<div class="sm" style="padding:16px">загружаю…</div>`;
@@ -3849,7 +3875,7 @@ function xlHTML(){
     return h + xlListHTML(it);
   }
   const sh = XL.sheets[XL.i];
-  h += `<div class="xl-bar"><button class="xl-back" data-xlback="1"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Все выгрузки</button><b>${esc((XL.meta && XL.meta.title) || "")}</b><span class="sp"></span><span class="xl-h">клик по заголовку — сортировка · наведи на токен — график</span><button class="xl-fs" data-xlsharecur="1" title="Поделиться с другом"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>Поделиться</button><button class="xl-fs" data-xlfull="1" title="${XL.full ? "Выйти из полного экрана (Esc)" : "Во весь экран"}" aria-label="${XL.full ? "Выйти из полного экрана" : "Во весь экран"}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${XL.full ? `<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>` : `<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>`}</svg>${XL.full ? "Свернуть" : "Во весь экран"}</button><span class="xl-th" role="group" aria-label="Тема таблицы">${[["light", "Excel"], ["soft", "Мягкая"], ["ink", "Текст"], ["dark", "Заливка"]].map(([k, n]) => `<button class="${XL.theme === k ? "on" : ""}" data-xltheme="${k}">${n}</button>`).join("")}</span></div>`;
+  h += `<div class="xl-bar"><button class="xl-back" data-xlback="1"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span class="tx">Все выгрузки</span></button><b class="xl-tt">${esc((XL.meta && XL.meta.title) || "")}</b><span class="sp"></span><span class="xl-h">клик по заголовку — сортировка · наведи на токен — график</span><button class="xl-fs" data-xlsharecur="1" title="Поделиться с другом"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg><span class="tx">Поделиться</span></button><button class="xl-fs xl-fsb" data-xlfull="1" title="${XL.full ? "Выйти из полного экрана (Esc)" : "Во весь экран"}" aria-label="${XL.full ? "Выйти из полного экрана" : "Во весь экран"}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${XL.full ? `<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>` : `<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>`}</svg><span class="tx">${XL.full ? "Свернуть" : "Во весь экран"}</span></button><button class="xl-fs xl-thc" data-xlthcycle="1" title="Тема таблицы">${{light: "Excel", soft: "Мягкая", ink: "Текст", dark: "Заливка"}[XL.theme] || "Тема"}</button><span class="xl-th" role="group" aria-label="Тема таблицы">${[["light", "Excel"], ["soft", "Мягкая"], ["ink", "Текст"], ["dark", "Заливка"]].map(([k, n]) => `<button class="${XL.theme === k ? "on" : ""}" data-xltheme="${k}">${n}</button>`).join("")}</span></div>`;
   if (XL.err) h += `<div class="sm" style="color:var(--bad);padding:6px 4px">${esc(XL.err)}</div>`;
   if (!sh) return h + `<div class="sm" style="padding:16px">загружаю…</div>`;
   const hr = xlHeadRow(sh), w = xlWidths(sh, hr), fz = sh.freeze ? sh.freeze.match(/^([A-Z]+)(\d+)$/) : null;
@@ -4014,7 +4040,7 @@ function xlHeads(sh){ if (!sh._hd){ sh._hd = new Set(); sh.rows.forEach((row, r)
 function xlWrapOk(c, ri, hr){ return XL_HD.has(ri) || ri === hr || (ri < hr && c.n === undefined && c.d === undefined && !c.l && /[A-Za-zА-Яа-яЁё]{3}/.test(String(c.t)) && /\s/.test(String(c.t))); }
 function xlOv(row, ci, ri, hr){ return !XL_HD.has(ri) && ri !== hr && ci + 1 < row.length + 1 && xlEmpty(row[ci + 1]) && !(row[ci] && row[ci].n !== undefined); }
 function xlWidths(sh, hr){
-  xlHeads(sh); if (sh._w) return sh._w;
+  xlHeads(sh); const ph = innerWidth < 700; if (sh._w && sh._wph === ph) return sh._w;
   XL_CTX = XL_CTX || document.createElement("canvas").getContext("2d");
   const m = (t, b) => { XL_CTX.font = (b ? "700 " : "") + '12px Calibri,"Segoe UI",Arial,sans-serif'; return XL_CTX.measureText(t).width; };
   const out = sh.widths.map((ew, ci) => {
@@ -4026,10 +4052,11 @@ function xlWidths(sh, hr){
         for (let k = 1; k < words.length; k++){ const a = m(words.slice(0, k).join(" "), 1), b = m(words.slice(k).join(" "), 1); best = Math.min(best, Math.max(a, b)); }
         need = Math.max(need, best + 12); }
       else need = Math.max(need, m(t, !!c.b) + 12 + (c.l ? 2 : 0)); });
-    return Math.round(Math.min(ew, Math.max(40, need)));
+    return Math.round(Math.min(ew, ph ? 170 : 1e9, Math.max(40, need)));   // на телефоне — не шире 170 px (длинные адреса обрезаются «…»)
   });
-  sh._w = out; return out;
+  sh._w = out; sh._wph = ph; return out;
 }
+function xlIsFull(){ return !!XL.full || innerWidth < 700; }
 function xlFull(on){ XL.full = on; try { localStorage.setItem("xl_full", on ? "1" : "0"); } catch (e) {}
   const w = document.getElementById("xl-wrap"), y = w ? [w.scrollLeft, w.scrollTop] : null; render(); window.scrollTo(0, 0);
   const w2 = document.getElementById("xl-wrap"); if (w2 && y){ w2.scrollLeft = y[0]; w2.scrollTop = y[1]; } }
@@ -4043,6 +4070,8 @@ const XL_DRAG = {on: false, moved: false, x: 0, y: 0, l: 0, t: 0, el: null, unti
 document.addEventListener("mousedown", e => {
   if (e.button !== 0 || screen !== "xl") return;
   const w = e.target.closest("#xl-wrap"); if (!w) return;
+  if (e.target === w && (e.offsetX >= w.clientWidth || e.offsetY >= w.clientHeight)) return;   // нажали на полосу прокрутки — пусть браузер тащит её сам
+  e.preventDefault();   // без выделения текста и без «перетаскивания ссылки» браузером — иначе страница уезжает вбок
   Object.assign(XL_DRAG, {on: true, moved: false, x: e.clientX, y: e.clientY, l: w.scrollLeft, t: w.scrollTop, el: w});
 });
 document.addEventListener("mousemove", e => {
@@ -4054,7 +4083,11 @@ document.addEventListener("mousemove", e => {
   const k = d.el.getBoundingClientRect().width / (d.el.offsetWidth || 1) || 1;   // zoom на ПК
   d.el.scrollLeft = d.l - dx / k; d.el.scrollTop = d.t - dy / k; e.preventDefault();
 });
-document.addEventListener("mouseup", () => { const d = XL_DRAG; if (!d.on) return; d.on = false;
+document.addEventListener("dragstart", e => { if (screen === "xl" && e.target.closest && e.target.closest("#xl-wrap")) e.preventDefault(); });
+function xlUnshift(){   // если страница всё же уехала вбок/вниз (обёртки с overflow:hidden) — вернуть на место
+  for (const el of [document.scrollingElement, document.body, document.querySelector(".app")]) if (el && (el.scrollLeft || (el !== document.scrollingElement && el.scrollTop))){ el.scrollLeft = 0; if (el !== document.scrollingElement) el.scrollTop = 0; }
+}
+document.addEventListener("mouseup", () => { xlUnshift(); const d = XL_DRAG; if (!d.on) return; d.on = false;
   if (d.moved){ d.until = Date.now() + 250; d.el.classList.remove("grab"); } });
 document.addEventListener("click", e => { if (Date.now() < XL_DRAG.until && e.target.closest("#xl-wrap")){ e.preventDefault(); e.stopPropagation(); } }, true);
 document.addEventListener("keydown", e => {
@@ -4120,6 +4153,8 @@ document.addEventListener("click", e => {
   const cl = e.target.closest("[data-xlclose]"); if (cl){ if (cl.dataset.xlclose === "share") XL.share = ""; else { XL.imp = false; XL.impMsg = ""; } render(true); return; }
   const dk = e.target.closest("[data-xldone]"); if (dk){ e.stopPropagation(); xlMark(dk.dataset.xldone.split(","), dk.dataset.v === "1"); return; }
   if (e.target.closest("[data-xlfull]")){ xlFull(!XL.full); return; }
+  if (e.target.closest("[data-xlthcycle]")){ const o = ["dark", "soft", "ink", "light"]; XL.theme = o[(o.indexOf(XL.theme) + 1) % o.length]; try { localStorage.setItem("xl_theme", XL.theme); } catch (er) {}
+    const w = document.getElementById("xl-wrap"), y = w ? [w.scrollLeft, w.scrollTop] : null; render(true); const w2 = document.getElementById("xl-wrap"); if (w2 && y){ w2.scrollLeft = y[0]; w2.scrollTop = y[1]; } return; }
   const th = e.target.closest("[data-xltheme]"); if (th){ XL.theme = th.dataset.xltheme; try { localStorage.setItem("xl_theme", XL.theme); } catch (er) {}
     const w = document.getElementById("xl-wrap"), y = w ? [w.scrollLeft, w.scrollTop] : null; render(true);
     const w2 = document.getElementById("xl-wrap"); if (w2 && y){ w2.scrollLeft = y[0]; w2.scrollTop = y[1]; } return; }
