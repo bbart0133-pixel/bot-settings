@@ -688,6 +688,8 @@ table.xl{border-collapse:separate;border-spacing:0;table-layout:fixed;font:12px/
 body.xlfull .app{max-width:none!important;padding:10px 12px 0!important}
 body.xlfull .dock{display:none}
 body.xlfull{overflow:hidden}
+body.xlopen .app{padding-bottom:0!important}
+body.xlopen{overflow:hidden}
 .xl-th{display:inline-flex;padding:2px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
 .xl-th button{height:26px;padding:0 11px;border:0;border-radius:999px;background:none;color:var(--hint);font:600 12px var(--hd);cursor:pointer}
 .xl-th button.on{background:var(--chip);color:var(--text)}
@@ -702,7 +704,11 @@ body.xlfull{overflow:hidden}
 .xl-tabs button{height:24px;padding:0 12px;border:0;border-radius:6px 6px 0 0;background:var(--chip);color:var(--hint);font:500 12px var(--hd);cursor:pointer;white-space:nowrap;flex:0 0 auto}
 .xl-tabs button.on{background:#fff;color:#000}
 .xl-tabs{scrollbar-width:none;overscroll-behavior-x:contain}
-.xl-tabs::-webkit-scrollbar{display:none}
+.xl-tabs::-webkit-scrollbar,.xl-wrap::-webkit-scrollbar{display:none;width:0;height:0}
+.xl-tabs,.xl-wrap{scrollbar-width:none;-ms-overflow-style:none}
+body[data-scr="xl"]{scrollbar-width:none}
+body[data-scr="xl"]::-webkit-scrollbar,html:has(body[data-scr="xl"])::-webkit-scrollbar{display:none}
+html:has(body[data-scr="xl"]){scrollbar-width:none}
 .xl-tabs button.pk{background:var(--pk);color:#000}
 .xl-tabs button.pk.on{background:#fff;box-shadow:inset 0 -3px 0 var(--pk)}
 .xl-tabs button.pk:not(.on){opacity:.92}.xl-tabs button.pk:hover{opacity:1}
@@ -1283,7 +1289,7 @@ document.addEventListener("click", e => {
     bootEmpty("Ты вышел на этом устройстве.<br><br>Войти снова — кнопка «🌐 Web App» в боте (или /web)."); }
 });
 // метка сборки: видно внизу «Ещё» и в консоли — сразу понятно, открылась ли новая версия, а не старая из кэша
-const BUILD = "03.12 · 21:00 · Excel: цвет ATH — 8 ступеней";
+const BUILD = "03.12 · 21:05 · Excel: без полос прокрутки";
 try { console.log("LUPA build", BUILD); } catch (e) {}
 function moreHTML(){ const z = zoomGet(); return topHTML("Ещё", true) + (WEBMODE ? `<div class="sec">Веб-версия</div><div class="card" style="margin-bottom:4px"><div class="pc"><button class="btn" data-weblogout="1" style="width:100%;height:44px">Выйти на этом устройстве</button><div class="sm">Браузер забудет вход. Снова войти — кнопка «🌐 Web App» в боте.</div></div></div>` : "") + (isPC() ? `<div class="sec">Размер текста на ПК</div><div class="card" style="margin-bottom:4px"><div class="row"><div class="rh"><div class="rl"><b>Весь интерфейс</b><span>только на компьютере — на телефоне всегда обычный</span></div></div>
     <div class="seg">${ZOOMS.map(([v, l]) => `<button data-zoom="${v}" class="${Math.abs(z - v) < .01 ? "on" : ""}">${l}</button>`).join("")}</div></div></div>` : "") + `<div class="dkg">` + MORE_GROUPS.map(g => `<div class="dgi">${groupHTML(g, "")}</div>`).join("") + `</div><div class="foot">сборка ${esc(BUILD)}</div>`; }
@@ -1390,6 +1396,7 @@ function render(keepScroll){
   if (keepScroll){ window.scrollTo(0, y); document.querySelectorAll(".x-tw").forEach((e, i) => { if (twx[i]) e.scrollLeft = twx[i]; }); }
   try { navTrack(y); } catch (e) {}
   document.body.classList.toggle("xlfull", screen === "xl" && !!XL.id && !!XL.full);
+  document.body.classList.toggle("xlopen", screen === "xl" && !!XL.id);
   if (screen === "xl"){ xlFit(); xlTabsFix(); }
 }
 // Таблица Excel — во всю высоту окна, вкладки листов над нижним меню (а не под ним)
