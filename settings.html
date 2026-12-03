@@ -685,6 +685,15 @@ table.xl{border-collapse:separate;border-spacing:0;table-layout:fixed;font:12px/
 .xl th.fz{z-index:4}
 .xl-fs{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);font:600 12.5px var(--hd);cursor:pointer}
 .xl-fs:hover{border-color:var(--acc);color:var(--acc)}
+.xl-sh{flex:0 0 auto;width:30px;height:30px;border-radius:999px;border:0;background:none;color:var(--hint);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.xl-sh:hover{color:var(--acc);background:rgba(255,255,255,.05)}
+.xl-imp{margin-left:auto;height:28px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);font:600 12px var(--hd);cursor:pointer}
+.xl-imp:hover{border-color:var(--acc);color:var(--acc)}
+.xl-box{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px 14px;margin:0 0 12px}
+.xl-bt{font:600 13px var(--hd);color:var(--text);margin-bottom:8px}.xl-bt span{font-weight:400;color:var(--hint)}
+.xl-row{display:flex;gap:8px;align-items:center}
+.xl-in{flex:1;min-width:0;height:34px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--text);padding:0 10px;font:12.5px ui-monospace,Consolas,monospace}
+.xl-x{width:32px;height:32px;border-radius:999px;border:0;background:none;color:var(--hint);font-size:20px;cursor:pointer}
 body.xlfull .app{max-width:none!important;padding:10px 12px 0!important}
 body.xlfull .dock{display:none}
 body.xlfull{overflow:hidden}
@@ -1289,7 +1298,7 @@ document.addEventListener("click", e => {
     bootEmpty("Ты вышел на этом устройстве.<br><br>Войти снова — кнопка «🌐 Web App» в боте (или /web)."); }
 });
 // метка сборки: видно внизу «Ещё» и в консоли — сразу понятно, открылась ли новая версия, а не старая из кэша
-const BUILD = "03.12 · 21:05 · Excel: без полос прокрутки";
+const BUILD = "03.12 · 21:20 · Excel: поделиться / импорт по коду";
 try { console.log("LUPA build", BUILD); } catch (e) {}
 function moreHTML(){ const z = zoomGet(); return topHTML("Ещё", true) + (WEBMODE ? `<div class="sec">Веб-версия</div><div class="card" style="margin-bottom:4px"><div class="pc"><button class="btn" data-weblogout="1" style="width:100%;height:44px">Выйти на этом устройстве</button><div class="sm">Браузер забудет вход. Снова войти — кнопка «🌐 Web App» в боте.</div></div></div>` : "") + (isPC() ? `<div class="sec">Размер текста на ПК</div><div class="card" style="margin-bottom:4px"><div class="row"><div class="rh"><div class="rl"><b>Весь интерфейс</b><span>только на компьютере — на телефоне всегда обычный</span></div></div>
     <div class="seg">${ZOOMS.map(([v, l]) => `<button data-zoom="${v}" class="${Math.abs(z - v) < .01 ? "on" : ""}">${l}</button>`).join("")}</div></div></div>` : "") + `<div class="dkg">` + MORE_GROUPS.map(g => `<div class="dgi">${groupHTML(g, "")}</div>`).join("") + `</div><div class="foot">сборка ${esc(BUILD)}</div>`; }
@@ -3834,11 +3843,11 @@ function xlHTML(){
     if (XL.err) h += `<div class="card"><div class="pc"><div class="sm" style="color:var(--bad)">${esc(XL.err)}</div></div></div>`;
     if (XL.loading && !XL.items) return h + `<div class="sm" style="padding:16px">загружаю…</div>`;
     const it = XL.items || [];
-    if (!it.length) return h + `<div class="card"><div class="pc"><div class="sm">Здесь появятся Excel-выгрузки умного фильтра — после следующего парса (новая версия бота). Старые файлы остаются в чате.</div></div></div>`;
+    if (!it.length) return h + xlSharePanel() + `<div class="xl-sec"><span></span><button class="xl-imp" data-xlimpopen="1">Импорт по коду</button></div><div class="card"><div class="pc"><div class="sm">Здесь появятся Excel-выгрузки умного фильтра — после следующего парса (новая версия бота). Старые файлы остаются в чате.</div></div></div>`;
     return h + xlListHTML(it);
   }
   const sh = XL.sheets[XL.i];
-  h += `<div class="xl-bar"><button class="xl-back" data-xlback="1"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Все выгрузки</button><b>${esc((XL.meta && XL.meta.title) || "")}</b><span class="sp"></span><span class="xl-h">клик по заголовку — сортировка · наведи на токен — график</span><button class="xl-fs" data-xlfull="1" title="${XL.full ? "Выйти из полного экрана (Esc)" : "Во весь экран"}" aria-label="${XL.full ? "Выйти из полного экрана" : "Во весь экран"}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${XL.full ? `<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>` : `<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>`}</svg>${XL.full ? "Свернуть" : "Во весь экран"}</button><span class="xl-th" role="group" aria-label="Тема таблицы">${[["light", "Excel"], ["soft", "Мягкая"], ["ink", "Текст"], ["dark", "Заливка"]].map(([k, n]) => `<button class="${XL.theme === k ? "on" : ""}" data-xltheme="${k}">${n}</button>`).join("")}</span></div>`;
+  h += `<div class="xl-bar"><button class="xl-back" data-xlback="1"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Все выгрузки</button><b>${esc((XL.meta && XL.meta.title) || "")}</b><span class="sp"></span><span class="xl-h">клик по заголовку — сортировка · наведи на токен — график</span><button class="xl-fs" data-xlsharecur="1" title="Поделиться с другом"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>Поделиться</button><button class="xl-fs" data-xlfull="1" title="${XL.full ? "Выйти из полного экрана (Esc)" : "Во весь экран"}" aria-label="${XL.full ? "Выйти из полного экрана" : "Во весь экран"}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${XL.full ? `<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>` : `<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>`}</svg>${XL.full ? "Свернуть" : "Во весь экран"}</button><span class="xl-th" role="group" aria-label="Тема таблицы">${[["light", "Excel"], ["soft", "Мягкая"], ["ink", "Текст"], ["dark", "Заливка"]].map(([k, n]) => `<button class="${XL.theme === k ? "on" : ""}" data-xltheme="${k}">${n}</button>`).join("")}</span></div>`;
   if (XL.err) h += `<div class="sm" style="color:var(--bad);padding:6px 4px">${esc(XL.err)}</div>`;
   if (!sh) return h + `<div class="sm" style="padding:16px">загружаю…</div>`;
   const hr = xlHeadRow(sh), w = xlWidths(sh, hr), fz = sh.freeze ? sh.freeze.match(/^([A-Z]+)(\d+)$/) : null;
@@ -3906,6 +3915,35 @@ function xlGroups(items){
   for (const g of out){ g.parts.sort((a, b) => (a._n || 0) - (b._n || 0)); g.n = g.parts.reduce((s, p) => s + (p.n || 0), 0); g.nd = g.parts.filter(xlIsDone).length; g.done = g.nd === g.parts.length && g.parts.length >= g.M; }
   return out.sort((a, b) => b.t - a.t);
 }
+// ===== Поделиться / импорт: код = id выгрузок; друг с доступом к боту вставляет код — у него появляется копия =====
+const XL_PFX = "LUPA-XL:";
+function xlSharePanel(){
+  let h = "";
+  if (XL.share) h += `<div class="xl-box"><div class="xl-bt">Код для друга <span>— отправь ему, он вставит в «Импорт по коду»</span></div><div class="xl-row"><input class="xl-in" id="xl-code" readonly value="${esc(XL.share)}"><button class="xl-fs" data-xlcopy="1">Копировать</button><button class="xl-x" data-xlclose="share" aria-label="Закрыть">×</button></div></div>`;
+  if (XL.imp) h += `<div class="xl-box"><div class="xl-bt">Импорт по коду <span>— вставь код, который прислал друг</span></div><div class="xl-row"><input class="xl-in" id="xl-imp" placeholder="${XL_PFX}…" value="${esc(XL.impVal || "")}"><button class="xl-fs" data-xlimpgo="1"${XL.impBusy ? " disabled" : ""}>${XL.impBusy ? "Добавляю…" : "Добавить"}</button><button class="xl-x" data-xlclose="imp" aria-label="Закрыть">×</button></div>${XL.impMsg ? `<div class="sm" style="margin-top:6px">${esc(XL.impMsg)}</div>` : ""}</div>`;
+  return h;
+}
+async function xlCopy(t){ try { await navigator.clipboard.writeText(t); return true; } catch (e) { const i = document.getElementById("xl-code"); if (i){ i.select(); try { return document.execCommand("copy"); } catch (er) {} } return false; } }
+async function xlShare(ids){
+  XL.share = XL_PFX + ids.join(","); XL.imp = false;
+  if (XL.id){ XL.id = null; XL.sheets = {}; }
+  render(true); window.scrollTo(0, 0);
+  if (await xlCopy(XL.share)) xToast("Код скопирован — отправь другу", 2200);
+}
+async function xlImport(){
+  const v = ((document.getElementById("xl-imp") || {}).value || "").trim(); XL.impVal = v;
+  const code = v.replace(/^.*?:/, "");
+  if (!/[0-9a-f]{14}/i.test(code)){ XL.impMsg = "Это не похоже на код выгрузки"; render(true); return; }
+  XL.impBusy = true; XL.impMsg = ""; render(true);
+  try { const r = await fetch(`${P.sa}/api/xlimport?k=${encodeURIComponent(P.sk)}&code=${encodeURIComponent(code)}`, {cache: "no-store"});
+    if (r.status === 404){ XL.impMsg = "Бот ещё старый — обнови bot.py"; }
+    else if (!r.ok){ XL.impMsg = (await r.text()).slice(0, 120) || "ошибка " + r.status; }
+    else { const d = await r.json();
+      XL.impMsg = d.added ? `Добавлено: ${d.added}` + (d.missing ? ` · не найдено ${d.missing} (у друга уже удалились)` : "") : d.dup ? "Эта выгрузка уже есть у тебя" : "Не найдено — возможно, у друга она уже удалилась";
+      if (d.added){ XL.impVal = ""; xToast("Выгрузка друга добавлена", 2000); } }
+  } catch (e) { XL.impMsg = "нет связи с ботом"; }
+  XL.impBusy = false; await xlList();
+}
 function xlListHTML(items){
   const dt = ts => new Date(ts * 1000).toLocaleString("ru-RU", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}).replace(",", "");
   const ch = c => esc(String(c || "").replace("elysium", "Elysium").replace("sol", "Solana").replace("bsc", "BNB").replace("robinhood", "Robinhood"));
@@ -3913,16 +3951,17 @@ function xlListHTML(items){
   const row = g => {
     const multi = g.M > 1, opn = multi && XL.open[g.key], ids = g.parts.map(p => p.id);
     const miss = multi && g.parts.length < g.M ? ` · есть ${g.parts.length} из ${g.M} частей` : "";
-    const meta = `${dt(g.t)} · ${ch(g.chain)} · кошельков ${g.n}${multi ? ` · ${g.M} ${g.M < 5 ? "части" : "частей"}` : ""}${miss}`;
+    const meta = `${g.parts.some(p => p.src) ? "от друга · " : ""}${dt(g.t)} · ${ch(g.chain)} · кошельков ${g.n}${multi ? ` · ${g.M} ${g.M < 5 ? "части" : "частей"}` : ""}${miss}`;
     let r = `<div class="li xl-g${g.done ? " dn" : ""}" ${multi ? `data-xlgrp="${esc(g.key)}"` : `data-xlopen="${esc(g.parts[0].id)}"`}><span class="ic">${svg("grid")}</span><span class="t"><b>${esc(g.title)}</b><span>${meta}</span></span>`
       + (multi ? `<span class="xl-pg${g.nd ? " on" : ""}">${g.nd}/${g.parts.length}</span>` : "")
+      + `<button class="xl-sh" data-xlshare="${esc(ids.join(","))}" title="Поделиться с другом" aria-label="Поделиться с другом"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg></button>`
       + ck(ids, g.done, multi ? "разобрал весь парс" : "разобрал") + `<span class="chev"${opn ? ` style="transform:rotate(90deg)"` : ""}>›</span></div>`;
     if (opn) r += g.parts.map(p => { const d = xlIsDone(p);
       return `<div class="li xl-p${d ? " dn" : ""}" data-xlopen="${esc(p.id)}"><span class="t"><b>Часть ${p._n} из ${g.M}</b><span>${dt(p.t)} · кошельков ${p.n}</span></span>${ck([p.id], d, "разобрал эту часть")}<span class="chev">›</span></div>`; }).join("");
     return r;
   };
   const gs = xlGroups(items), nw = gs.filter(g => !g.done), dn = gs.filter(g => g.done);
-  let h = `<div class="xl-sec">Новые <span>${nw.length}</span></div>`;
+  let h = xlSharePanel() + `<div class="xl-sec">Новые <span>${nw.length}</span><button class="xl-imp" data-xlimpopen="1">Импорт по коду</button></div>`;
   h += nw.length ? `<div class="list">${nw.map(row).join("")}</div>` : `<div class="card"><div class="pc"><div class="sm">Всё разобрано 👌</div></div></div>`;
   if (dn.length){
     h += `<button class="xl-sec xl-tg" data-xlshowdone="1">Просмотренные <span>${dn.length}</span><i>${XL.showDone ? "скрыть" : "показать"}</i></button>`;
@@ -3968,10 +4007,12 @@ function xlInk(hex){ if (!(XL.theme !== "light")) return "#" + hex; const k = "c
 let XL_CTX = null;
 const xlEmpty = c => !c || c.t === "" || c.t == null;
 // переносить можно: заголовки и текстовые подписи сводки над таблицей токенов (числа и даты — нет)
-function xlWrapOk(c, ri, hr){ return ri === 0 || ri === hr || (ri < hr && c.n === undefined && c.d === undefined && !c.l && /[A-Za-zА-Яа-яЁё]{3}/.test(String(c.t)) && /\s/.test(String(c.t))); }
-function xlOv(row, ci, ri, hr){ return ri !== 0 && ri !== hr && ci + 1 < row.length + 1 && xlEmpty(row[ci + 1]) && !(row[ci] && row[ci].n !== undefined); }
+let XL_HD = new Set();   // строки-заголовки текущего листа (жирные серые ячейки) — им можно переноситься
+function xlHeads(sh){ if (!sh._hd){ sh._hd = new Set(); sh.rows.forEach((row, r) => { let n = 0; for (const c of row) if (c && c.b && c.f === "EDEDED") n++; if (n >= 5) sh._hd.add(r); }); } XL_HD = sh._hd; return XL_HD; }
+function xlWrapOk(c, ri, hr){ return XL_HD.has(ri) || ri === hr || (ri < hr && c.n === undefined && c.d === undefined && !c.l && /[A-Za-zА-Яа-яЁё]{3}/.test(String(c.t)) && /\s/.test(String(c.t))); }
+function xlOv(row, ci, ri, hr){ return !XL_HD.has(ri) && ri !== hr && ci + 1 < row.length + 1 && xlEmpty(row[ci + 1]) && !(row[ci] && row[ci].n !== undefined); }
 function xlWidths(sh, hr){
-  if (sh._w) return sh._w;
+  xlHeads(sh); if (sh._w) return sh._w;
   XL_CTX = XL_CTX || document.createElement("canvas").getContext("2d");
   const m = (t, b) => { XL_CTX.font = (b ? "700 " : "") + '12px Calibri,"Segoe UI",Arial,sans-serif'; return XL_CTX.measureText(t).width; };
   const out = sh.widths.map((ew, ci) => {
@@ -3990,10 +4031,11 @@ function xlWidths(sh, hr){
 function xlFull(on){ XL.full = on; try { localStorage.setItem("xl_full", on ? "1" : "0"); } catch (e) {}
   const w = document.getElementById("xl-wrap"), y = w ? [w.scrollLeft, w.scrollTop] : null; render(); window.scrollTo(0, 0);
   const w2 = document.getElementById("xl-wrap"); if (w2 && y){ w2.scrollLeft = y[0]; w2.scrollTop = y[1]; } }
-document.addEventListener("keydown", e => { if (e.key === "Escape" && screen === "xl" && XL.full && XL.id && !(typeof XG === "object" && XG.el && !XG.el.hidden)) xlFull(false); });
 // ATH капа за 24ч после входа — цвет по размеру (8 ступеней: от красного через оранжевый и жёлтый к зелёному)
 const XL_ATH = [[1e6, "63BE7B"], [3e5, "A9D08E"], [1e5, "C6EFCE"], [7e4, "E2EFDA"], [4e4, "FFEB9C"], [2e4, "F8CBAD"], [1e4, "FFC7CE"], [0, "FF9999"]];
 function xlAthFill(v){ for (const [t, f] of XL_ATH) if (v >= t) return f; return "FF9999"; }
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && e.target.id === "xl-imp"){ e.preventDefault(); xlImport(); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && screen === "xl" && XL.full && XL.id && !(typeof XG === "object" && XG.el && !XG.el.hidden)) xlFull(false); });
 // Пачки — как в Excel: цвет ячейки «Кошелёк» на листе «Топ» (ссылка ведёт на лист досье), подпись — колонка «Пачка»
 function xlPacks(){
   const sh = XL.sheets[0]; if (!sh) return XL.pk || {};
@@ -4042,6 +4084,12 @@ function xlTokHover(a){
 }
 document.addEventListener("click", e => {
   if (screen !== "xl") return;
+  const shb = e.target.closest("[data-xlshare]"); if (shb){ e.stopPropagation(); xlShare(shb.dataset.xlshare.split(",")); return; }
+  if (e.target.closest("[data-xlsharecur]")){ const g = xlGroups(XL.items || []).find(g => g.parts.some(p => p.id === XL.id)); xlShare(g ? g.parts.map(p => p.id) : [XL.id]); return; }
+  if (e.target.closest("[data-xlcopy]")){ xlCopy(XL.share).then(ok => xToast(ok ? "Код скопирован" : "Выдели код и скопируй вручную", 1800)); return; }
+  if (e.target.closest("[data-xlimpopen]")){ XL.imp = !XL.imp; XL.share = ""; XL.impMsg = ""; render(true); const i = document.getElementById("xl-imp"); if (i) i.focus(); return; }
+  if (e.target.closest("[data-xlimpgo]")){ xlImport(); return; }
+  const cl = e.target.closest("[data-xlclose]"); if (cl){ if (cl.dataset.xlclose === "share") XL.share = ""; else { XL.imp = false; XL.impMsg = ""; } render(true); return; }
   const dk = e.target.closest("[data-xldone]"); if (dk){ e.stopPropagation(); xlMark(dk.dataset.xldone.split(","), dk.dataset.v === "1"); return; }
   if (e.target.closest("[data-xlfull]")){ xlFull(!XL.full); return; }
   const th = e.target.closest("[data-xltheme]"); if (th){ XL.theme = th.dataset.xltheme; try { localStorage.setItem("xl_theme", XL.theme); } catch (er) {}
