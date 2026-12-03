@@ -668,6 +668,12 @@ table.xl{border-collapse:separate;border-spacing:0;table-layout:fixed;font:12px/
 .xl-tabs{display:flex;gap:2px;height:30px;align-items:flex-end;padding:0 6px;background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;overflow-x:auto}
 .xl-tabs button{height:24px;padding:0 12px;border:0;border-radius:6px 6px 0 0;background:var(--chip);color:var(--hint);font:500 12px var(--hd);cursor:pointer;white-space:nowrap;flex:0 0 auto}
 .xl-tabs button.on{background:#fff;color:#000}
+.xl-tabs{scrollbar-width:thin}
+.xl-tabs button.pk{background:var(--pk);color:#000}
+.xl-tabs button.pk.on{background:#fff;box-shadow:inset 0 -3px 0 var(--pk)}
+.xl-tabs button.pk:not(.on){opacity:.92}.xl-tabs button.pk:hover{opacity:1}
+.xl-tabs .sep{flex:0 0 1px;align-self:stretch;margin:5px 4px;background:var(--line)}
+@media (min-width:900px){body.wide[data-scr="xl"] .app{max-width:none}}
 </style>
 </head>
 <body>
@@ -1243,7 +1249,7 @@ document.addEventListener("click", e => {
     bootEmpty("Ты вышел на этом устройстве.<br><br>Войти снова — кнопка «🌐 Web App» в боте (или /web)."); }
 });
 // метка сборки: видно внизу «Ещё» и в консоли — сразу понятно, открылась ли новая версия, а не старая из кэша
-const BUILD = "03.12 · 02:00 · график: сделки с капой";
+const BUILD = "03.12 · 19:20 · Excel: все кошельки во вкладках, пачки цветом";
 try { console.log("LUPA build", BUILD); } catch (e) {}
 function moreHTML(){ const z = zoomGet(); return topHTML("Ещё", true) + (WEBMODE ? `<div class="sec">Веб-версия</div><div class="card" style="margin-bottom:4px"><div class="pc"><button class="btn" data-weblogout="1" style="width:100%;height:44px">Выйти на этом устройстве</button><div class="sm">Браузер забудет вход. Снова войти — кнопка «🌐 Web App» в боте.</div></div></div>` : "") + (isPC() ? `<div class="sec">Размер текста на ПК</div><div class="card" style="margin-bottom:4px"><div class="row"><div class="rh"><div class="rl"><b>Весь интерфейс</b><span>только на компьютере — на телефоне всегда обычный</span></div></div>
     <div class="seg">${ZOOMS.map(([v, l]) => `<button data-zoom="${v}" class="${Math.abs(z - v) < .01 ? "on" : ""}">${l}</button>`).join("")}</div></div></div>` : "") + `<div class="dkg">` + MORE_GROUPS.map(g => `<div class="dgi">${groupHTML(g, "")}</div>`).join("") + `</div><div class="foot">сборка ${esc(BUILD)}</div>`; }
@@ -1349,7 +1355,7 @@ function render(keepScroll){
   updateDock();
   if (keepScroll){ window.scrollTo(0, y); document.querySelectorAll(".x-tw").forEach((e, i) => { if (twx[i]) e.scrollLeft = twx[i]; }); }
   try { navTrack(y); } catch (e) {}
-  if (screen === "xl") xlFit();
+  if (screen === "xl"){ xlFit(); xlTabsFix(); }
 }
 // Таблица Excel — во всю высоту окна, вкладки листов над нижним меню (а не под ним)
 function xlFit(){
@@ -3761,7 +3767,7 @@ async function xlList(){
   XL.loading = false; if (screen === "xl") render(true);
 }
 async function xlOpen(id, si){
-  XL.busy = true; if (id !== XL.id){ XL.id = id; XL.sheets = {}; XL.sort = {}; XL.names = []; }
+  XL.busy = true; if (id !== XL.id){ XL.id = id; XL.sheets = {}; XL.sort = {}; XL.names = []; XL.tabX = 0; }
   render(true);
   try {
     if (!XL.sheets[si]){
@@ -3831,8 +3837,30 @@ function xlHTML(){
   }
   t += `</table>`;
   if (sh.more) t += `<div class="sm" style="padding:8px">… и ещё ${sh.more} строк — они есть в Excel-файле в чате</div>`;
-  const tabs = XL.names.map((n, i) => ({n, i})).filter(x => !/^#\d/.test(x.n) || x.i === XL.i);
-  return h + `<div class="xl-wrap" id="xl-wrap">${t}</div><div class="xl-tabs">${tabs.map(x => `<button class="${x.i === XL.i ? "on" : ""}" data-xltab="${x.i}">${esc(x.n)}</button>`).join("")}${XL.busy ? `<span class="sm" style="align-self:center;padding:0 8px">загружаю…</span>` : ""}</div>`;
+  const pk = xlPacks();
+  const tabs = XL.names.map((n, i) => ({n, i, w: /^#\d/.test(n)}));
+  const tb = x => { const p = pk[x.n];
+    return `<button class="${x.i === XL.i ? "on" : ""}${p ? " pk" : ""}"${p ? ` style="--pk:#${p.f}" title="${esc(p.l || "пачка")}"` : ""} data-xltab="${x.i}">${esc(x.n)}</button>`; };
+  return h + `<div class="xl-wrap" id="xl-wrap">${t}</div><div class="xl-tabs" id="xl-tabs">${tabs.filter(x => !x.w).map(tb).join("")}<span class="sep"></span>${tabs.filter(x => x.w).map(tb).join("")}${XL.busy ? `<span class="sm" style="align-self:center;padding:0 8px">загружаю…</span>` : ""}</div>`;
+}
+// Пачки — как в Excel: цвет ячейки «Кошелёк» на листе «Топ» (ссылка ведёт на лист досье), подпись — колонка «Пачка»
+function xlPacks(){
+  const sh = XL.sheets[0]; if (!sh) return XL.pk || {};
+  if (XL.pk && XL.pkId === XL.id) return XL.pk;
+  const out = {}, hr = xlHeadRow(sh), hdr = hr >= 0 ? sh.rows[hr].map(c => (c && c.t) || "") : [], pc = hdr.findIndex(x => /^Пачка/.test(x));
+  for (const row of sh.rows){ const c = row[0]; if (!c || !c.l || !c.f) continue;
+    const m = c.l.match(/^'?(.+?)'?!/); if (!m || !/^#\d/.test(m[1])) continue;
+    out[m[1]] = {f: c.f, l: pc >= 0 && row[pc] ? row[pc].t : ""}; }
+  XL.pk = out; XL.pkId = XL.id; return out;
+}
+function xlTabsFix(){   // активная вкладка — в зоне видимости, колесо мыши листает вкладки вбок
+  const bar = document.getElementById("xl-tabs"); if (!bar) return;
+  if (XL.tabX) bar.scrollLeft = XL.tabX;
+  const on = bar.querySelector("button.on");
+  if (on){ const b = bar.getBoundingClientRect(), r = on.getBoundingClientRect();
+    if (r.left < b.left + 20 || r.right > b.right - 20) bar.scrollLeft += (r.left - b.left) - b.width / 2 + r.width / 2; }
+  bar.onscroll = () => { XL.tabX = bar.scrollLeft; };
+  bar.onwheel = e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)){ bar.scrollLeft += e.deltaY; e.preventDefault(); } };
 }
 // Наведение на токен в досье: строка Excel → данные для графика (вход, выход, капа), минутные свечи — с бота
 function xlTokHover(a){
