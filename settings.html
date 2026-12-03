@@ -682,6 +682,12 @@ table.xl{border-collapse:separate;border-spacing:0;table-layout:fixed;font:12px/
 .xl td.fz{position:sticky;z-index:1}
 .xl td a,.xl td .lk{color:#0563c1;text-decoration:underline;cursor:pointer}
 .xl td.srt{cursor:pointer}
+.xl th.fz{z-index:4}
+.xl-fs{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);font:600 12.5px var(--hd);cursor:pointer}
+.xl-fs:hover{border-color:var(--acc);color:var(--acc)}
+body.xlfull .app{max-width:none!important;padding:10px 12px 0!important}
+body.xlfull .dock{display:none}
+body.xlfull{overflow:hidden}
 .xl-th{display:inline-flex;padding:2px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
 .xl-th button{height:26px;padding:0 11px;border:0;border-radius:999px;background:none;color:var(--hint);font:600 12px var(--hd);cursor:pointer}
 .xl-th button.on{background:var(--chip);color:var(--text)}
@@ -695,7 +701,8 @@ table.xl{border-collapse:separate;border-spacing:0;table-layout:fixed;font:12px/
 .xl-tabs{display:flex;gap:2px;height:30px;align-items:flex-end;padding:0 6px;background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;overflow-x:auto}
 .xl-tabs button{height:24px;padding:0 12px;border:0;border-radius:6px 6px 0 0;background:var(--chip);color:var(--hint);font:500 12px var(--hd);cursor:pointer;white-space:nowrap;flex:0 0 auto}
 .xl-tabs button.on{background:#fff;color:#000}
-.xl-tabs{scrollbar-width:thin}
+.xl-tabs{scrollbar-width:none;overscroll-behavior-x:contain}
+.xl-tabs::-webkit-scrollbar{display:none}
 .xl-tabs button.pk{background:var(--pk);color:#000}
 .xl-tabs button.pk.on{background:#fff;box-shadow:inset 0 -3px 0 var(--pk)}
 .xl-tabs button.pk:not(.on){opacity:.92}.xl-tabs button.pk:hover{opacity:1}
@@ -1276,7 +1283,7 @@ document.addEventListener("click", e => {
     bootEmpty("Ты вышел на этом устройстве.<br><br>Войти снова — кнопка «🌐 Web App» в боте (или /web)."); }
 });
 // метка сборки: видно внизу «Ещё» и в консоли — сразу понятно, открылась ли новая версия, а не старая из кэша
-const BUILD = "03.12 · 20:35 · Excel: тема «Заливка» по умолчанию";
+const BUILD = "03.12 · 21:00 · Excel: цвет ATH — 8 ступеней";
 try { console.log("LUPA build", BUILD); } catch (e) {}
 function moreHTML(){ const z = zoomGet(); return topHTML("Ещё", true) + (WEBMODE ? `<div class="sec">Веб-версия</div><div class="card" style="margin-bottom:4px"><div class="pc"><button class="btn" data-weblogout="1" style="width:100%;height:44px">Выйти на этом устройстве</button><div class="sm">Браузер забудет вход. Снова войти — кнопка «🌐 Web App» в боте.</div></div></div>` : "") + (isPC() ? `<div class="sec">Размер текста на ПК</div><div class="card" style="margin-bottom:4px"><div class="row"><div class="rh"><div class="rl"><b>Весь интерфейс</b><span>только на компьютере — на телефоне всегда обычный</span></div></div>
     <div class="seg">${ZOOMS.map(([v, l]) => `<button data-zoom="${v}" class="${Math.abs(z - v) < .01 ? "on" : ""}">${l}</button>`).join("")}</div></div></div>` : "") + `<div class="dkg">` + MORE_GROUPS.map(g => `<div class="dgi">${groupHTML(g, "")}</div>`).join("") + `</div><div class="foot">сборка ${esc(BUILD)}</div>`; }
@@ -1382,14 +1389,16 @@ function render(keepScroll){
   updateDock();
   if (keepScroll){ window.scrollTo(0, y); document.querySelectorAll(".x-tw").forEach((e, i) => { if (twx[i]) e.scrollLeft = twx[i]; }); }
   try { navTrack(y); } catch (e) {}
+  document.body.classList.toggle("xlfull", screen === "xl" && !!XL.id && !!XL.full);
   if (screen === "xl"){ xlFit(); xlTabsFix(); }
 }
 // Таблица Excel — во всю высоту окна, вкладки листов над нижним меню (а не под ним)
 function xlFit(){
   const w = document.getElementById("xl-wrap"); if (!w) return;
   const nav = document.getElementById("nav"), nr = nav ? nav.getBoundingClientRect() : null;
-  const bottom = nr && nr.height && nr.top > innerHeight / 2 ? nr.top : innerHeight;
-  const want = Math.max(300, bottom - w.getBoundingClientRect().top - 30 - 14);
+  const full = document.body.classList.contains("xlfull");
+  const bottom = !full && nr && nr.height && nr.top > innerHeight / 2 ? nr.top : innerHeight;
+  const want = Math.max(300, bottom - w.getBoundingClientRect().top - 30 - (full ? 8 : 14));
   w.style.height = want + "px";
   const k = w.getBoundingClientRect().height / want;   // масштаб окна на ПК (zoom): высота в CSS-пикселях другая
   if (k > 0 && Math.abs(k - 1) > 0.02) w.style.height = Math.round(want / k) + "px";
@@ -3785,7 +3794,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && XG.el && !
 window.addEventListener("resize", () => { if (XG.el && !XG.el.hidden) xgDraw(); });
 document.addEventListener("scroll", () => { if (XG.el && !XG.el.hidden && !XG.el.classList.contains("dock") && matchMedia("(hover: hover)").matches) xgClose(); }, true);
 // ===== Результаты парса в окне: тот же Excel умного фильтра (листы, заливки, форматы) + сортировка, переходы, график =====
-const XL = {theme: (() => { try { return localStorage.getItem("xl_theme") || "dark"; } catch (e) { return "dark"; } })(), open: {}, showDone: false, local: false, items: null, loading: false, err: "", id: null, meta: null, names: [], sheets: {}, i: 0, sort: {}, busy: false};
+const XL = {full: (() => { try { return localStorage.getItem("xl_full") === "1"; } catch (e) { return false; } })(), theme: (() => { try { return localStorage.getItem("xl_theme") || "dark"; } catch (e) { return "dark"; } })(), open: {}, showDone: false, local: false, items: null, loading: false, err: "", id: null, meta: null, names: [], sheets: {}, i: 0, sort: {}, busy: false};
 const xlLet = i => { let s = ""; i++; while (i){ const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = (i - m - 1) / 26; } return s; };
 async function xlList(){
   if (!(P && P.sa && P.sk)){ XL.err = "Нужен сервер бота (STRAT_API_URL в .env)"; render(true); return; }
@@ -3813,7 +3822,7 @@ function xlHeadRow(sh){   // заголовок таблицы — послед�
   return last;
 }
 function xlHTML(){
-  let h = topHTML("Результаты парса", true);
+  let h = XL.id && XL.full ? "" : topHTML("Результаты парса", true);
   if (!XL.id){
     if (XL.err) h += `<div class="card"><div class="pc"><div class="sm" style="color:var(--bad)">${esc(XL.err)}</div></div></div>`;
     if (XL.loading && !XL.items) return h + `<div class="sm" style="padding:16px">загружаю…</div>`;
@@ -3822,7 +3831,7 @@ function xlHTML(){
     return h + xlListHTML(it);
   }
   const sh = XL.sheets[XL.i];
-  h += `<div class="xl-bar"><button class="xl-back" data-xlback="1"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Все выгрузки</button><b>${esc((XL.meta && XL.meta.title) || "")}</b><span class="sp"></span><span class="xl-h">клик по заголовку — сортировка · наведи на токен — график</span><span class="xl-th" role="group" aria-label="Тема таблицы">${[["light", "Excel"], ["soft", "Мягкая"], ["ink", "Текст"], ["dark", "Заливка"]].map(([k, n]) => `<button class="${XL.theme === k ? "on" : ""}" data-xltheme="${k}">${n}</button>`).join("")}</span></div>`;
+  h += `<div class="xl-bar"><button class="xl-back" data-xlback="1"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Все выгрузки</button><b>${esc((XL.meta && XL.meta.title) || "")}</b><span class="sp"></span><span class="xl-h">клик по заголовку — сортировка · наведи на токен — график</span><button class="xl-fs" data-xlfull="1" title="${XL.full ? "Выйти из полного экрана (Esc)" : "Во весь экран"}" aria-label="${XL.full ? "Выйти из полного экрана" : "Во весь экран"}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${XL.full ? `<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>` : `<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>`}</svg>${XL.full ? "Свернуть" : "Во весь экран"}</button><span class="xl-th" role="group" aria-label="Тема таблицы">${[["light", "Excel"], ["soft", "Мягкая"], ["ink", "Текст"], ["dark", "Заливка"]].map(([k, n]) => `<button class="${XL.theme === k ? "on" : ""}" data-xltheme="${k}">${n}</button>`).join("")}</span></div>`;
   if (XL.err) h += `<div class="sm" style="color:var(--bad);padding:6px 4px">${esc(XL.err)}</div>`;
   if (!sh) return h + `<div class="sm" style="padding:16px">загружаю…</div>`;
   const hr = xlHeadRow(sh), w = xlWidths(sh, hr), fz = sh.freeze ? sh.freeze.match(/^([A-Z]+)(\d+)$/) : null;
@@ -3839,12 +3848,14 @@ function xlHTML(){
   }
   const hdr = hr >= 0 ? sh.rows[hr].map(c => (c && c.t) || "") : [];
   const tokCol = XL.i > 0 && hdr.length && /^Токен/.test(hdr[0]) ? 0 : -1;
+  const athCol = hdr.findIndex(x => /^ATH капа \(24/.test(x));
   let left = 34; const lefts = w.map(x => { const l = left; left += x; return l; });
-  let t = `<table class="xl" style="width:${left}px"><colgroup><col style="width:34px">${w.map(x => `<col style="width:${x}px">`).join("")}</colgroup><tr><th class="rn"></th>${w.map((_, c) => `<th>${xlLet(c)}</th>`).join("")}</tr>`;
+  let t = `<table class="xl" style="width:${left}px"><colgroup><col style="width:34px">${w.map(x => `<col style="width:${x}px">`).join("")}</colgroup><tr><th class="rn"></th>${w.map((_, c) => `<th${c < fzCol ? ` class="fz" style="left:${lefts[c]}px"` : ""}>${xlLet(c)}</th>`).join("")}</tr>`;
   for (const {r, i} of rows){
     t += `<tr><td class="rn">${i + 1}</td>`;
     for (let ci = 0; ci < w.length; ci++){
       const c = r[ci], cls = [], sty = [];
+      if (c && ci === athCol && i > hr && c.n !== undefined && !c.f) c.f = xlAthFill(c.n);
       if (c){ if (c.n !== undefined) cls.push("num"); if (c.a === "c") sty.push("text-align:center"); else if (c.a === "r") sty.push("text-align:right");
         if (c.f){ sty.push("background:" + (XL.theme === "ink" && (c.t === "" || c.t == null) ? (XL.theme = "soft", (() => { const v = xlFill(c.f); XL.theme = "ink"; return v; })()) : xlFill(c.f))); if ((XL.theme === "soft" || XL.theme === "ink") && !c.c){ const tk = xlTint(c.f); if (tk) sty.push("color:" + tk); } if (XL.theme === "ink" && ci === 0 && i > hr && hr >= 0) sty.push("box-shadow:inset 3px 0 0 #" + c.f); } if (c.b) sty.push("font-weight:700"); if (c.t !== "" && xlOv(r, ci, i, hr)) cls.push("ov"); else if (xlWrapOk(c, i, hr)) cls.push("wr"); if (c.i) sty.push("font-style:italic"); if (c.c) sty.push("color:" + xlInk(c.c)); }
       if (ci < fzCol){ cls.push("fz"); sty.push("left:" + lefts[ci] + "px"); }
@@ -3969,6 +3980,13 @@ function xlWidths(sh, hr){
   });
   sh._w = out; return out;
 }
+function xlFull(on){ XL.full = on; try { localStorage.setItem("xl_full", on ? "1" : "0"); } catch (e) {}
+  const w = document.getElementById("xl-wrap"), y = w ? [w.scrollLeft, w.scrollTop] : null; render(); window.scrollTo(0, 0);
+  const w2 = document.getElementById("xl-wrap"); if (w2 && y){ w2.scrollLeft = y[0]; w2.scrollTop = y[1]; } }
+document.addEventListener("keydown", e => { if (e.key === "Escape" && screen === "xl" && XL.full && XL.id && !(typeof XG === "object" && XG.el && !XG.el.hidden)) xlFull(false); });
+// ATH капа за 24ч после входа — цвет по размеру (8 ступеней: от красного через оранжевый и жёлтый к зелёному)
+const XL_ATH = [[1e6, "63BE7B"], [3e5, "A9D08E"], [1e5, "C6EFCE"], [7e4, "E2EFDA"], [4e4, "FFEB9C"], [2e4, "F8CBAD"], [1e4, "FFC7CE"], [0, "FF9999"]];
+function xlAthFill(v){ for (const [t, f] of XL_ATH) if (v >= t) return f; return "FF9999"; }
 // Пачки — как в Excel: цвет ячейки «Кошелёк» на листе «Топ» (ссылка ведёт на лист досье), подпись — колонка «Пачка»
 function xlPacks(){
   const sh = XL.sheets[0]; if (!sh) return XL.pk || {};
@@ -4018,6 +4036,7 @@ function xlTokHover(a){
 document.addEventListener("click", e => {
   if (screen !== "xl") return;
   const dk = e.target.closest("[data-xldone]"); if (dk){ e.stopPropagation(); xlMark(dk.dataset.xldone.split(","), dk.dataset.v === "1"); return; }
+  if (e.target.closest("[data-xlfull]")){ xlFull(!XL.full); return; }
   const th = e.target.closest("[data-xltheme]"); if (th){ XL.theme = th.dataset.xltheme; try { localStorage.setItem("xl_theme", XL.theme); } catch (er) {}
     const w = document.getElementById("xl-wrap"), y = w ? [w.scrollLeft, w.scrollTop] : null; render(true);
     const w2 = document.getElementById("xl-wrap"); if (w2 && y){ w2.scrollLeft = y[0]; w2.scrollTop = y[1]; } return; }
