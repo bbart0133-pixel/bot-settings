@@ -682,6 +682,8 @@ table.xl{border-collapse:separate;border-spacing:0;table-layout:fixed;font:12px/
 .xl td.fz{position:sticky;z-index:1}
 .xl td a,.xl td .lk{color:#0563c1;text-decoration:underline;cursor:pointer}
 .xl td.srt{cursor:pointer}
+.xl-wrap{cursor:grab}.xl-wrap.grab,.xl-wrap.grab *{cursor:grabbing!important;user-select:none}
+.xl-wrap a,.xl-wrap .lk,.xl-wrap td.srt{cursor:pointer}
 .xl th.fz{z-index:4}
 .xl-fs{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);font:600 12.5px var(--hd);cursor:pointer}
 .xl-fs:hover{border-color:var(--acc);color:var(--acc)}
@@ -695,19 +697,19 @@ table.xl{border-collapse:separate;border-spacing:0;table-layout:fixed;font:12px/
 .xl-in{flex:1;min-width:0;height:34px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--text);padding:0 10px;font:12.5px ui-monospace,Consolas,monospace}
 .xl-x{width:32px;height:32px;border-radius:999px;border:0;background:none;color:var(--hint);font-size:20px;cursor:pointer}
 body.xlfull .app{max-width:none!important;padding:10px 12px 0!important}
-body.xlfull .dock{display:none}
+body.xlfull .dock:not(.xg-pop){display:none}
 body.xlfull{overflow:hidden}
 body.xlopen .app{padding-bottom:0!important}
 body.xlopen{overflow:hidden}
 .xl-th{display:inline-flex;padding:2px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
 .xl-th button{height:26px;padding:0 11px;border:0;border-radius:999px;background:none;color:var(--hint);font:600 12px var(--hd);cursor:pointer}
 .xl-th button.on{background:var(--chip);color:var(--text)}
-.xl-wrap.dk{background:#0c1111}
-.dk .xl{color:#dfe5e5}
-.dk .xl td,.dk .xl th{background:#0c1111;border-color:#202a2a}
-.dk .xl th,.dk .xl th.rn,.dk .xl td.rn{background:#121a1a;color:#7f8b8b}
-.dk .xl td a,.dk .xl td .lk{color:#79b8ff}
-.dk .xl tr:hover td:not(.rn){filter:brightness(1.18)}
+.xl-wrap.xdk{background:#0c1111}
+.xdk .xl{color:#dfe5e5}
+.xdk .xl td,.xdk .xl th{background:#0c1111;border-color:#202a2a}
+.xdk .xl th,.xdk .xl th.rn,.xdk .xl td.rn{background:#121a1a;color:#7f8b8b}
+.xdk .xl td a,.xdk .xl td .lk{color:#79b8ff}
+.xdk .xl tr:hover td:not(.rn){filter:brightness(1.18)}
 .xl td.srt:hover{box-shadow:inset 0 0 0 2px var(--acc)}
 .xl-tabs{display:flex;gap:2px;height:30px;align-items:flex-end;padding:0 6px;background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;overflow-x:auto}
 .xl-tabs button{height:24px;padding:0 12px;border:0;border-radius:6px 6px 0 0;background:var(--chip);color:var(--hint);font:500 12px var(--hd);cursor:pointer;white-space:nowrap;flex:0 0 auto}
@@ -1298,7 +1300,7 @@ document.addEventListener("click", e => {
     bootEmpty("Ты вышел на этом устройстве.<br><br>Войти снова — кнопка «🌐 Web App» в боте (или /web)."); }
 });
 // метка сборки: видно внизу «Ещё» и в консоли — сразу понятно, открылась ли новая версия, а не старая из кэша
-const BUILD = "03.12 · 21:20 · Excel: поделиться / импорт по коду";
+const BUILD = "03.12 · 21:35 · Excel: таскать мышью, стрелки";
 try { console.log("LUPA build", BUILD); } catch (e) {}
 function moreHTML(){ const z = zoomGet(); return topHTML("Ещё", true) + (WEBMODE ? `<div class="sec">Веб-версия</div><div class="card" style="margin-bottom:4px"><div class="pc"><button class="btn" data-weblogout="1" style="width:100%;height:44px">Выйти на этом устройстве</button><div class="sm">Браузер забудет вход. Снова войти — кнопка «🌐 Web App» в боте.</div></div></div>` : "") + (isPC() ? `<div class="sec">Размер текста на ПК</div><div class="card" style="margin-bottom:4px"><div class="row"><div class="rh"><div class="rl"><b>Весь интерфейс</b><span>только на компьютере — на телефоне всегда обычный</span></div></div>
     <div class="seg">${ZOOMS.map(([v, l]) => `<button data-zoom="${v}" class="${Math.abs(z - v) < .01 ? "on" : ""}">${l}</button>`).join("")}</div></div></div>` : "") + `<div class="dkg">` + MORE_GROUPS.map(g => `<div class="dgi">${groupHTML(g, "")}</div>`).join("") + `</div><div class="foot">сборка ${esc(BUILD)}</div>`; }
@@ -3895,7 +3897,7 @@ function xlHTML(){
   const tabs = XL.names.map((n, i) => ({n, i, w: /^#\d/.test(n)}));
   const tb = x => { const p = pk[x.n];
     return `<button class="${x.i === XL.i ? "on" : ""}${p ? " pk" : ""}"${p ? ` style="--pk:#${p.f}" title="${esc(p.l || "пачка")}"` : ""} data-xltab="${x.i}">${esc(x.n)}</button>`; };
-  return h + `<div class="xl-wrap${(XL.theme !== "light") ? " dk" : ""}" id="xl-wrap">${t}</div><div class="xl-tabs" id="xl-tabs">${tabs.filter(x => !x.w).map(tb).join("")}<span class="sep"></span>${tabs.filter(x => x.w).map(tb).join("")}${XL.busy ? `<span class="sm" style="align-self:center;padding:0 8px">загружаю…</span>` : ""}</div>`;
+  return h + `<div class="xl-wrap${(XL.theme !== "light") ? " xdk" : ""}" id="xl-wrap">${t}</div><div class="xl-tabs" id="xl-tabs">${tabs.filter(x => !x.w).map(tb).join("")}<span class="sep"></span>${tabs.filter(x => x.w).map(tb).join("")}${XL.busy ? `<span class="sm" style="align-self:center;padding:0 8px">загружаю…</span>` : ""}</div>`;
 }
 // ===== Список выгрузок: части одного парса — одной строкой; ручная отметка «разобрал»; просмотренные — свёрнутым блоком =====
 const XL_LS = "xl_done_v1";
@@ -4036,6 +4038,32 @@ const XL_ATH = [[1e6, "63BE7B"], [3e5, "A9D08E"], [1e5, "C6EFCE"], [7e4, "E2EFDA
 function xlAthFill(v){ for (const [t, f] of XL_ATH) if (v >= t) return f; return "FF9999"; }
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && e.target.id === "xl-imp"){ e.preventDefault(); xlImport(); } });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && screen === "xl" && XL.full && XL.id && !(typeof XG === "object" && XG.el && !XG.el.hidden)) xlFull(false); });
+// Таблицу можно таскать мышью (зажал и тянешь в любую сторону) и листать стрелками на клавиатуре
+const XL_DRAG = {on: false, moved: false, x: 0, y: 0, l: 0, t: 0, el: null, until: 0};
+document.addEventListener("mousedown", e => {
+  if (e.button !== 0 || screen !== "xl") return;
+  const w = e.target.closest("#xl-wrap"); if (!w) return;
+  Object.assign(XL_DRAG, {on: true, moved: false, x: e.clientX, y: e.clientY, l: w.scrollLeft, t: w.scrollTop, el: w});
+});
+document.addEventListener("mousemove", e => {
+  const d = XL_DRAG; if (!d.on) return;
+  if (!(e.buttons & 1)){ d.on = false; return; }
+  const dx = e.clientX - d.x, dy = e.clientY - d.y;
+  if (!d.moved && Math.abs(dx) + Math.abs(dy) < 6) return;
+  if (!d.moved){ d.moved = true; d.el.classList.add("grab"); const sel = window.getSelection && window.getSelection(); if (sel) sel.removeAllRanges(); }
+  const k = d.el.getBoundingClientRect().width / (d.el.offsetWidth || 1) || 1;   // zoom на ПК
+  d.el.scrollLeft = d.l - dx / k; d.el.scrollTop = d.t - dy / k; e.preventDefault();
+});
+document.addEventListener("mouseup", () => { const d = XL_DRAG; if (!d.on) return; d.on = false;
+  if (d.moved){ d.until = Date.now() + 250; d.el.classList.remove("grab"); } });
+document.addEventListener("click", e => { if (Date.now() < XL_DRAG.until && e.target.closest("#xl-wrap")){ e.preventDefault(); e.stopPropagation(); } }, true);
+document.addEventListener("keydown", e => {
+  if (screen !== "xl" || !XL.id || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  const w = document.getElementById("xl-wrap"); if (!w) return;
+  const st = {ArrowLeft: [-120, 0], ArrowRight: [120, 0], ArrowUp: [0, -60], ArrowDown: [0, 60], PageDown: [0, w.clientHeight * 0.85], PageUp: [0, -w.clientHeight * 0.85], Home: [-1e6, 0], End: [1e6, 0]}[e.key];
+  if (!st) return; e.preventDefault(); w.scrollBy(st[0], st[1]);
+});
 // Пачки — как в Excel: цвет ячейки «Кошелёк» на листе «Топ» (ссылка ведёт на лист досье), подпись — колонка «Пачка»
 function xlPacks(){
   const sh = XL.sheets[0]; if (!sh) return XL.pk || {};
