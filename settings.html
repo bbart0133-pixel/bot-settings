@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8"><meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Настройки бота</title>
+<title>LUPA 028</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1413'/%3E%3Ccircle cx='27' cy='27' r='14' fill='none' stroke='%232dd4bf' stroke-width='6'/%3E%3Cpath d='M37.5 37.5L50 50' stroke='%232dd4bf' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M20 30l4-5 4 3 5-7' fill='none' stroke='%235eead4' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -720,7 +721,7 @@ table.xl{border-collapse:separate;border-spacing:0;table-layout:fixed;font:12px/
 .xl td.fz{position:sticky;z-index:1}
 .xl td a,.xl td .lk{color:#0563c1;text-decoration:underline;cursor:pointer}
 .xl td.srt{cursor:pointer}
-.xl-wrap{cursor:grab}.xl-wrap.grab,.xl-wrap.grab *{cursor:grabbing!important;user-select:none}
+.xl-wrap{cursor:grab}.xl-wrap.xl-grabbing,.xl-wrap.xl-grabbing *{cursor:grabbing!important;user-select:none}
 .xl-wrap a,.xl-wrap .lk,.xl-wrap td.srt{cursor:pointer}
 .xl th.fz{z-index:4}
 .xl-fs{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);font:600 12.5px var(--hd);cursor:pointer}
@@ -1364,7 +1365,7 @@ document.addEventListener("click", e => {
     bootEmpty("Ты вышел на этом устройстве.<br><br>Войти снова — кнопка «🌐 Web App» в боте (или /web)."); }
 });
 // метка сборки: видно внизу «Ещё» и в консоли — сразу понятно, открылась ли новая версия, а не старая из кэша
-const BUILD = "09.12 · 18:45 · фильтры «лучший день» и «быстрые выходы»";
+const BUILD = "09.12 · 20:25 · график токена — через 1,2 с задержки курсора";
 try { console.log("LUPA build", BUILD); } catch (e) {}
 function moreHTML(){ const z = zoomGet(); return topHTML("Ещё", true) + (WEBMODE ? `<div class="sec">Веб-версия</div><div class="card" style="margin-bottom:4px"><div class="pc"><button class="btn" data-weblogout="1" style="width:100%;height:44px">Выйти на этом устройстве</button><div class="sm">Браузер забудет вход. Снова войти — кнопка «🌐 Web App» в боте.</div></div></div>` : "") + (isPC() ? `<div class="sec">Размер текста на ПК</div><div class="card" style="margin-bottom:4px"><div class="row"><div class="rh"><div class="rl"><b>Весь интерфейс</b><span>только на компьютере — на телефоне всегда обычный</span></div></div>
     <div class="seg">${ZOOMS.map(([v, l]) => `<button data-zoom="${v}" class="${Math.abs(z - v) < .01 ? "on" : ""}">${l}</button>`).join("")}</div></div></div>` : "") + `<div class="dkg">` + MORE_GROUPS.map(g => `<div class="dgi">${groupHTML(g, "")}</div>`).join("") + `</div><div class="foot">сборка ${esc(BUILD)}</div>`; }
@@ -3849,18 +3850,36 @@ function xgCloseSoon(){ clearTimeout(XG.closeT); XG.closeT = setTimeout(xgClose,
 // наведение мыши (только там, где мышь есть)
 const XG_SEL = "a.x-tl[data-xtok], a[data-xltok]";
 function xgHoverOpen(a){ if (a.dataset.xltok) xlTokHover(a); else xgOpen(a, a.dataset.xtok); }
+// График — только если курсор ЗАДЕРЖАЛСЯ на названии (~1,2 с без движения): пролёт мимо, «ползание» по названию
+// и перетаскивание таблицы мышью его не открывают (раньше открывался через 0,28 с и закрывал таблицу при перетаскивании)
+const XG_REST_MS = 1200, XG_REST_OPEN_MS = 300;   // второе — когда окно графика уже открыто и переходишь к другому токену
+function xgArm(a, e){
+  clearTimeout(XG.timer);
+  if ((typeof XL_DRAG === "object" && XL_DRAG.on) || (e && e.buttons)) return;   // тащат таблицу / зажата кнопка
+  XG.armA = a; XG.armXY = e ? [e.clientX, e.clientY] : null;
+  XG.timer = setTimeout(() => { if (!(typeof XL_DRAG === "object" && XL_DRAG.on)) xgHoverOpen(a); },
+    XG.el && !XG.el.hidden ? XG_REST_OPEN_MS : XG_REST_MS);
+}
 document.addEventListener("mouseover", e => {
   if ((screen !== "strat" && screen !== "xl") || !matchMedia("(hover: hover)").matches) return;
   const a = e.target.closest && e.target.closest(XG_SEL);
   if (!a) return;
-  clearTimeout(XG.closeT); clearTimeout(XG.timer);
-  XG.timer = setTimeout(() => xgHoverOpen(a), XG.el && !XG.el.hidden ? 120 : 280);
+  clearTimeout(XG.closeT); xgArm(a, e);
 });
+document.addEventListener("mousemove", e => {   // курсор двигается по названию — отсчёт заново (нужна остановка)
+  if (!XG.armA || !matchMedia("(hover: hover)").matches) return;
+  if (e.buttons){ clearTimeout(XG.timer); XG.armA = null; return; }
+  const a = e.target.closest && e.target.closest(XG_SEL);
+  if (a !== XG.armA){ return; }
+  const p = XG.armXY; if (p && Math.abs(e.clientX - p[0]) + Math.abs(e.clientY - p[1]) < 4) return;
+  xgArm(a, e);
+});
+document.addEventListener("mousedown", () => { clearTimeout(XG.timer); XG.armA = null; }, true);
 document.addEventListener("mouseout", e => {
   if (!matchMedia("(hover: hover)").matches) return;   // на телефоне «мышиные» события после касания — не закрываем
   const a = e.target.closest && e.target.closest(XG_SEL);
   if (!a || (e.relatedTarget && a.contains(e.relatedTarget))) return;
-  clearTimeout(XG.timer);   // ушёл с названия до открытия — не открываем; открытое окно остаётся
+  clearTimeout(XG.timer); XG.armA = null;   // ушёл с названия до открытия — не открываем; открытое окно остаётся
 });
 // телефон: долгое нажатие на название токена
 document.addEventListener("touchstart", e => {
@@ -3979,7 +3998,7 @@ function xlGroups(items){
     if (!g || N === 1 || g.parts.some(p => p._n === N) || x.t - g.last > 6 * 3600){ g = {key: x.id, title: base, chain: x.chain, M, parts: [], t: x.t}; open[k] = g; out.push(g); }
     x._n = N; g.parts.push(x); g.last = x.t;
   }
-  for (const g of out){ g.parts.sort((a, b) => (a._n || 0) - (b._n || 0)); g.n = g.parts.reduce((s, p) => s + (p.n || 0), 0); g.nd = g.parts.filter(xlIsDone).length; g.done = g.nd === g.parts.length && g.parts.length >= g.M; }
+  for (const g of out){ g.parts.sort((a, b) => (a._n || 0) - (b._n || 0)); g.n = g.parts.reduce((s, p) => s + (p.n || 0), 0); g.nd = g.parts.filter(xlIsDone).length; g.done = g.parts.length > 0 && g.nd === g.parts.length; }   // разобрано всё, что есть: недостающая часть (не сохранилась) не держит парс в «новых»; придёт новая часть — вернётся в «новые»
   return out.sort((a, b) => b.t - a.t);
 }
 // ===== Поделиться / импорт: код = id выгрузок; друг с доступом к боту вставляет код — у него появляется копия =====
@@ -4118,7 +4137,7 @@ document.addEventListener("mousemove", e => {
   if (!(e.buttons & 1)){ d.on = false; return; }
   const dx = e.clientX - d.x, dy = e.clientY - d.y;
   if (!d.moved && Math.abs(dx) + Math.abs(dy) < 6) return;
-  if (!d.moved){ d.moved = true; d.el.classList.add("grab"); const sel = window.getSelection && window.getSelection(); if (sel) sel.removeAllRanges(); }
+  if (!d.moved){ d.moved = true; d.el.classList.add("xl-grabbing"); const sel = window.getSelection && window.getSelection(); if (sel) sel.removeAllRanges(); }
   const k = d.el.getBoundingClientRect().width / (d.el.offsetWidth || 1) || 1;   // zoom на ПК
   d.el.scrollLeft = d.l - dx / k; d.el.scrollTop = d.t - dy / k; e.preventDefault();
 });
@@ -4127,7 +4146,7 @@ function xlUnshift(){   // если страница всё же уехала в
   for (const el of [document.scrollingElement, document.body, document.querySelector(".app")]) if (el && (el.scrollLeft || (el !== document.scrollingElement && el.scrollTop))){ el.scrollLeft = 0; if (el !== document.scrollingElement) el.scrollTop = 0; }
 }
 document.addEventListener("mouseup", () => { xlUnshift(); const d = XL_DRAG; if (!d.on) return; d.on = false;
-  if (d.moved){ d.until = Date.now() + 250; d.el.classList.remove("grab"); } });
+  if (d.moved){ d.until = Date.now() + 250; d.el.classList.remove("xl-grabbing"); } });
 document.addEventListener("click", e => { if (Date.now() < XL_DRAG.until && e.target.closest("#xl-wrap")){ e.preventDefault(); e.stopPropagation(); } }, true);
 document.addEventListener("keydown", e => {
   if (screen !== "xl" || !XL.id || e.ctrlKey || e.metaKey || e.altKey) return;
