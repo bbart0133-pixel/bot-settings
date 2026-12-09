@@ -217,6 +217,8 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .abar.on{display:flex}
 .abar .cta{height:50px;white-space:nowrap;font-size:15px}
 .nav{height:62px;border-radius:22px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:560px;margin:0 auto;align-items:center;padding:5px}
+.nav.nav6{grid-template-columns:repeat(6,minmax(0,1fr))}
+.nav.nav6 button{font-size:9.5px;letter-spacing:-.1px}
 .nav button{position:relative;height:50px;border-radius:17px;border:0;background:none;color:var(--dim);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px}
 .nav button.on{background:var(--chip);color:var(--acc-l);font-weight:600}
 .nav .n{position:absolute;top:4px;right:calc(50% - 22px);min-width:17px;height:17px;border-radius:9px;padding:0 4px;background:var(--acc);color:var(--acc-ink);font-size:10.5px;font-weight:700;line-height:17px;text-align:center}
@@ -306,6 +308,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .wt-sub .x-dot{margin-left:11px}
 .x-btn.wt-go{height:32px;width:auto;padding:0 12px;border-radius:10px;font-size:12.5px}
 .wt-add{display:flex;gap:8px;margin:8px 0 0}
+
 .wt-add .ti{height:40px;font-size:13.5px}
 .wt-add .btn{height:40px;flex:none}
 .nav{border-radius:24px}
@@ -371,6 +374,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .x-it{display:grid!important;grid-template-columns:18px 1fr auto auto;gap:10px;align-items:center;padding:11px 2px!important;border-bottom:1px solid rgba(255,255,255,.08)!important;font-size:13.5px;width:100%}
 .x-it:last-child{border-bottom:0!important}
 .x-it.x-iw{grid-template-columns:30px 1fr auto auto}
+@media (max-width:600px){.x-it.ld-r{grid-template-columns:30px 1fr;align-items:start}.x-it.ld-r > span:empty{display:none}.x-it.ld-r .wt-go{grid-column:2;justify-self:start;margin-top:2px}}
 /* значок кошелька: узор 5×5 из адреса, цвет — тип стратегии */
 .x-idn{display:block;width:30px;height:30px;border-radius:8px;background:color-mix(in srgb,var(--ic) 12%,transparent);fill:var(--ic);shape-rendering:crispEdges}
 .x-m{font-size:12px;color:var(--dim)}
@@ -462,6 +466,7 @@ body.ext .dock{display:none!important}body.ext #app{padding-bottom:40px!importan
   .dk > .dr > .sec:first-child,.dk > .dl > .sec:first-child{margin-top:0}
   .dk > .dr > .tiles:first-child{margin-top:0}
   .dkf{grid-template-columns:240px minmax(0,1fr)}
+  .dkl{grid-template-columns:minmax(0,1.45fr) minmax(320px,1fr)}
   .dkf .subtabs{flex-direction:column;overflow:visible;margin:0;padding:0;position:sticky;top:12px}
   .dkf .subtabs .chip{text-align:left;justify-content:flex-start;height:44px;padding:0 14px}
   .dkf > .dr > .sec:first-child{margin-top:0}
@@ -842,6 +847,7 @@ const IC = {
   send: '<path d="M4 12l16-8-6 16-3-7z" stroke-linejoin="round"/><path d="M11 13l9-9" stroke-linecap="round"/>',
   refresh: '<path d="M20 11a8 8 0 0 0-14.5-4.5M4 13a8 8 0 0 0 14.5 4.5" stroke-linecap="round"/><path d="M5 3v4h4M19 21v-4h-4" stroke-linecap="round" stroke-linejoin="round"/>',
   paste: '<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1" stroke-linejoin="round"/><path d="M9 10h6M9 14h4" stroke-linecap="round"/>',
+  cap: '<path d="M3.5 15.5a7.5 7.5 0 0 1 15 0" stroke-linejoin="round"/><path d="M3.5 15.5h17.5c0 1.6-1.4 2.5-3 2.5H5.5a2 2 0 0 1-2-2v-.5z" stroke-linejoin="round"/><path d="M11 8V6.5" stroke-linecap="round"/>',
   users: '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6" stroke-linecap="round"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2 .7 3 2.8 3 6" stroke-linecap="round"/>',
 };
 // значок «внимание» вместо ⚠ и цветной квадратик-статус вместо ✅ 🟡 ⛔ ●
@@ -1291,6 +1297,93 @@ document.addEventListener("click", e => {
   const dl = e.target.closest("[data-wtdel]"); if (dl){ wtPost({act: "del", addr: dl.dataset.wtdel}); return; }
   const q = e.target.closest("[data-wtq]"); if (q){ screen = "strat"; stLoad(); qOpen(q.dataset.wtq, "sol", "30d", "list"); return; }
 });
+// ───────── «Лидеры» (дев, только владелец): за кем заходит копитрейдер + авто раз в сутки ─────────
+const LD = {d: null, loading: false, err: "", addr: "", days: 7, poll: 0};
+const ldPct = x => x === null || x === undefined ? "—" : Math.round(x * 100) + "%";
+const ldUsd = x => x === null || x === undefined ? "—" : (x < 0 ? "−$" : "$") + fmtN(Math.round(Math.abs(x)));
+const ldDur = s => s === null || s === undefined ? "—" : s < 90 ? Math.round(s) + " с" : s < 5400 ? Math.round(s / 60) + " мин" : (s / 3600).toFixed(1) + " ч";
+async function ldLoad(q){
+  if (!P.sa){ LD.err = "Нужен сервер бота (STRAT_API_URL в .env)"; render(true); return; }
+  LD.loading = true; LD.err = "";
+  try {
+    const r = await fetch(P.sa + "/api/leaders?k=" + encodeURIComponent(P.sk || "") + (q || ""), {cache: "no-store"});
+    if (r.status === 403) throw new Error("Только для владельца бота (или ключ устарел — открой окно заново)");
+    if (!r.ok) throw new Error(await r.text() || ("сервер ответил " + r.status));
+    LD.d = await r.json();
+  } catch (e) { LD.err = e.message || "нет связи с ботом"; }
+  LD.loading = false;
+  clearTimeout(LD.poll);
+  if (LD.d && (LD.d.state === "run" || (LD.d.auto && LD.d.auto.run))) LD.poll = setTimeout(() => { if (screen === "leaders") ldLoad(); }, 4000);
+  if (screen === "leaders") render(true);
+}
+const LD_COL = {"✅": "var(--x-acc)", "~": "var(--x-warn)", "↪": "var(--dim)", "✖": "var(--x-bad)", "?": "var(--dim)"};
+function ldRow(r){
+  const col = LD_COL[(r.verdict || "?")[0]] || "var(--dim)";
+  const m1 = [`впереди ${r.hits}×`, `повторил ${ldPct(r.follow)}`, r.lag_s != null ? `${(+r.lag_s).toFixed(1)} с` : "", r.same_slot ? `тот же блок ${ldPct(r.same_slot)}` : ""].filter(Boolean).join(" · ");
+  const m2 = [`${r.tokens} ток.`, `${r.active_days}/7 дн`, r.pnl7 != null ? `PnL ${ldUsd(r.pnl7)}` : "", r.bots || "", r.group || ""].filter(Boolean).join(" · ");
+  const m3 = [r.l_roi != null || r.c_roi != null ? `ROI он ${ldPct(r.l_roi)} / копия ${ldPct(r.c_roi)}` : "", r.l_hold != null ? `держит ${ldDur(r.l_hold)}` : ""].filter(Boolean).join(" · ");
+  return `<div class="x-it x-iw ld-r">${xIdent(r.address, col)}<div style="min-width:0">${xGmS(r.address, "sol")} <span class="x-m" style="color:${col}">${esc((r.verdict || "").replace(/^\S+\s/, ""))}</span>
+    <div class="x-m">${esc(m1)}</div><div class="x-m">${esc(m2)}</div>${m3 ? `<div class="x-m">${esc(m3)}</div>` : ""}</div><span></span>
+    ${(r.verdict || "")[0] === "✅" || (r.verdict || "")[0] === "~" ? `<button class="x-btn x-ghost wt-go" data-wtq="${esc(r.address)}">Стратегия</button>` : "<span></span>"}</div>`;
+}
+function leadersHTML(){
+  if (!LD.d && !LD.loading && !LD.err) setTimeout(ldLoad, 0);
+  const d = LD.d || {}, A = d.auto || {}, run = d.state === "run";
+  const rowH = (t, sub, right) => `<div class="rh"><div class="rl"><b>${esc(t)}</b>${sub ? `<span>${sub}</span>` : ""}</div>${right || ""}</div>`;
+  let h = topHTML("Dev Mode", "tab", 1) + `<div class="dk dkl"><div class="dl">`;
+  // ── ручной поиск
+  h += `<div class="sec">За кем заходит копитрейдер</div><div class="sdesc">Кто покупает тот же токен прямо перед ним — и чьи покупки он повторяет</div>
+    <div class="card"><div class="row">${rowH("Кошелёк копитрейдера", "до 5 адресов через пробел")}
+      <input class="ti" id="ldin" placeholder="адрес Solana" value="${esc(LD.addr)}" autocomplete="off" spellcheck="false" style="margin-top:10px"></div>
+    <div class="row">${rowH("Период", "сколько дней его покупок смотреть")}<div class="seg">${[3, 7, 14].map(v => `<button data-lddays="${v}" class="${LD.days === v ? "on" : ""}">${v === 3 ? "3 дня" : v + " дней"}</button>`).join("")}</div></div>
+    <div class="row"><button class="btn pri" data-ldgo="1" style="width:100%;height:44px"${run ? " disabled" : ""}>${run ? "Ищу…" : "Найти лидеров"}</button>
+      <div class="x-m" style="margin-top:8px">${run ? `<span class="spin">⠋</span> ${esc((d.addrs || []).map(xShort).join(", "))}: ${esc(d.msg || "")}`
+        : d.helius ? `Helius: сегодня ${fmtN(d.today || 0)} из ${fmtN(d.cap || 0)} кредитов` : "Helius не подключён — окно токена берётся из Solscan"}</div></div></div>`;
+  if (LD.err) h += `<div class="sdesc" style="margin:10px 4px;color:#ff6b6b">${esc(LD.err)}</div>`;
+  if (d.state === "err") h += `<div class="sdesc" style="margin:10px 4px;color:#ff6b6b">Упало: ${esc(d.err || "")}</div>`;
+  if (d.state === "done" && d.res){
+    const R = d.res, L = R.leaders || [];
+    const good = L.filter(r => "✅~".includes((r.verdict || "?")[0])), rest = L.filter(r => !good.includes(r));
+    h += `<div class="x"><div class="sec">Лидеры${good.length ? `<i>${good.length}</i>` : ""}</div><div class="sdesc">${esc((R.copiers || []).map(xShort).join(", "))} · ${R.days} дн · покупок ${R.n_buys} · кандидатов ${R.cands}${R.cap_hit ? " · " + esc(R.cap_hit) : ""}</div>`;
+    h += good.length ? `<div class="x-card x-list">${good.map(ldRow).join("")}</div>` : `<div class="x-card x-m">Явных лидеров нет — кандидаты не прошли обратную проверку.</div>`;
+    if (rest.length) h += `<div class="sec">Отсеяны<i>${rest.length}</i></div><div class="x-card x-list">${rest.map(ldRow).join("")}</div>`;
+    h += `<div class="sdesc" style="margin:8px 4px">Excel и txt с адресами — в чате с ботом.${WEBMODE ? ` <a href="${esc(P.sa + "/api/leaders?xlsx=1&k=" + encodeURIComponent(P.sk || ""))}" target="_blank" rel="noopener">Скачать Excel</a>` : ""}</div></div>`;
+  }
+  h += `</div><div class="dr">`;
+  // ── авто раз в сутки
+  h += `<div class="sec">Авто раз в сутки</div><div class="sdesc">Кто платил комиссию Blizz, Bloom, TradeWiz → лучшие по прибыли за 7 дней → их лидеры. Отчёт приходит в чат</div>
+    <div class="card"><div class="row">${rowH("Каждый день", A.on ? `в ${A.hour}:00 МСК` : "выключено", `<label class="sw"><input type="checkbox" data-ldsw="1"${A.on ? " checked" : ""} aria-label="Авто каждый день"><span></span></label>`)}</div>
+    <div class="row">${rowH("Копитрейдеров за раз", "≈2–3 тыс. кредитов Helius на каждого")}<div class="seg">${[3, 5, 8, 12].map(v => `<button data-ldn="${v}" class="${A.n === v ? "on" : ""}">${v}</button>`).join("")}</div></div>
+    <div class="row">${rowH("Время запуска", "по Москве")}<div class="seg">${[3, 6, 9, 12].map(v => `<button data-ldh="${v}" class="${A.hour === v ? "on" : ""}">${v}:00</button>`).join("")}</div></div>
+    <div class="row"><button class="btn" data-ldrun="1" style="width:100%;height:44px"${A.run ? " disabled" : ""}>${A.run ? "Идёт…" : "Запустить сейчас"}</button>
+      <div class="x-m" style="margin-top:8px">${A.run || A.msg ? (A.run ? '<span class="spin">⠋</span> ' : "") + esc(A.msg || "") : A.src ? "копитрейдеров ищу через " + esc(A.src) : "нужен ключ Solscan или Helius"}</div></div></div>`;
+  const last = A.last;
+  if (last && last.rows){
+    const rows = last.rows.slice().sort((a, b) => (b.new - a.new) || ((b.verdict[0] === "✅") - (a.verdict[0] === "✅")) || ((b.follow || 0) - (a.follow || 0)));
+    const nNew = rows.filter(r => r.new).length;
+    h += `<div class="x"><div class="sec">Последний прогон${nNew ? `<i>${nNew} новых</i>` : ""}</div><div class="sdesc">${new Date(last.t * 1000).toLocaleString("ru-RU", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"})} · копитрейдеров ${(last.copiers || []).length} · лидеров ${rows.length}</div>`;
+    h += rows.length ? `<div class="x-card x-list">${rows.map(r => `<div class="x-it x-iw ld-r">${xIdent(r.leader, LD_COL[r.verdict[0]] || "var(--dim)")}<div style="min-width:0">${xGmS(r.leader, "sol")} <span class="x-m" style="color:${LD_COL[r.verdict[0]] || "var(--dim)"}">${r.new ? "новый · " : ""}${esc(r.verdict.replace(/^\S+\s/, ""))}</span>
+      <div class="x-m">${esc(`за ним ${xShort(r.copier)} · ${r.bot} · PnL ${ldUsd(r.c_pnl)}`)}</div><div class="x-m">${esc(`впереди ${r.hits}× · повторил ${ldPct(r.follow)} · ${r.active_days}/7 дн`)}</div></div><span></span>
+      <button class="x-btn x-ghost wt-go" data-wtq="${esc(r.leader)}">Стратегия</button></div>`).join("")}</div>` : `<div class="x-card x-m">Лидеров не нашлось.</div>`;
+    if (WEBMODE) h += `<div class="sdesc" style="margin:8px 4px"><a href="${esc(P.sa + "/api/leaders?xlsx=auto&k=" + encodeURIComponent(P.sk || ""))}" target="_blank" rel="noopener">Скачать Excel</a></div>`;
+    h += `</div>`;
+  }
+  return h + `</div></div>`;
+}
+document.addEventListener("input", e => { if (e.target.id === "ldin") LD.addr = e.target.value.trim(); });
+document.addEventListener("change", e => { if (e.target.dataset && e.target.dataset.ldsw){ e.stopPropagation(); if (LD.d && LD.d.auto) LD.d.auto.on = e.target.checked; ldLoad("&auto=" + (e.target.checked ? 1 : 0)); } }, true);
+document.addEventListener("keydown", e => { if (e.target.id === "ldin" && e.key === "Enter"){ const b = document.querySelector("[data-ldgo]"); if (b) b.click(); } });
+document.addEventListener("click", e => {
+  const dd = e.target.closest("[data-lddays]"); if (dd){ LD.days = +dd.dataset.lddays; render(true); return; }
+  if (e.target.closest("[data-ldgo]")){
+    const m = (LD.addr || "").match(/[1-9A-HJ-NP-Za-km-z]{32,44}/g);
+    if (!m){ asToast("Вставь адрес Solana-кошелька", null, 2200, true); return; }
+    ldLoad("&days=" + LD.days + "&addr=" + encodeURIComponent(m.slice(0, 5).join(" "))); return;
+  }
+  const an = e.target.closest("[data-ldn]"); if (an){ ldLoad("&auto_n=" + an.dataset.ldn); return; }
+  const ah = e.target.closest("[data-ldh]"); if (ah){ ldLoad("&auto_hour=" + ah.dataset.ldh); return; }
+  if (e.target.closest("[data-ldrun]")){ if (LD.d && LD.d.auto) LD.d.auto.run = true; render(true); ldLoad("&auto_run=1"); return; }
+});
 // ───────── Новый пресет: «Создать пресет» → фильтры → «Сохранить». Пока создаёшь — автосохранение в текущий пресет
 // на паузе, все правки копятся и уходят в НОВЫЙ пресет одним запросом (старый не меняется).
 const NP = {on: false, name: "", err: ""};
@@ -1369,7 +1462,7 @@ document.addEventListener("click", e => {
     bootEmpty("Ты вышел на этом устройстве.<br><br>Войти снова — кнопка «🌐 Web App» в боте (или /web)."); }
 });
 // метка сборки: видно внизу «Ещё» и в консоли — сразу понятно, открылась ли новая версия, а не старая из кэша
-const BUILD = "09.12 · 20:40 · график токена на TradingView Lightweight Charts";
+const BUILD = "09.12 · 23:45 · Dev Mode: лидеры копитрейдеров";
 try { console.log("LUPA build", BUILD); } catch (e) {}
 function moreHTML(){ const z = zoomGet(); return topHTML("Ещё", true) + (WEBMODE ? `<div class="sec">Веб-версия</div><div class="card" style="margin-bottom:4px"><div class="pc"><button class="btn" data-weblogout="1" style="width:100%;height:44px">Выйти на этом устройстве</button><div class="sm">Браузер забудет вход. Снова войти — кнопка «🌐 Web App» в боте.</div></div></div>` : "") + (isPC() ? `<div class="sec">Размер текста на ПК</div><div class="card" style="margin-bottom:4px"><div class="row"><div class="rh"><div class="rl"><b>Весь интерфейс</b><span>только на компьютере — на телефоне всегда обычный</span></div></div>
     <div class="seg">${ZOOMS.map(([v, l]) => `<button data-zoom="${v}" class="${Math.abs(z - v) < .01 ? "on" : ""}">${l}</button>`).join("")}</div></div></div>` : "") + `<div class="dkg">` + MORE_GROUPS.map(g => `<div class="dgi">${groupHTML(g, "")}</div>`).join("") + `</div><div class="foot">сборка ${esc(BUILD)}</div>`; }
@@ -1406,6 +1499,8 @@ function presetsHTML(){
 function navHTML(){
   // «Фильтры» и «Пресеты» открываются с главной (плитка и строка) — в меню их нет; пока они открыты, горит «Главная»
   const it = [["home", "home", "Главная"], ["strat", "strat", "Стратегия"], ["watch", "eye", "Слежка"], ["onchain", "pulse", "Ончейн"], ["more", "more", "Ещё"]];
+  if (P && P.dv) it.splice(4, 0, ["leaders", "cap", "Dev"]);   // дев-режим — только у владельца
+  const nv = document.getElementById("nav"); if (nv) nv.classList.toggle("nav6", it.length > 5);
   return it.map(([s, i, l]) => { const n = s === "home" ? scrCount("home") + scrCount("filters") + scrCount("presets") : scrCount(s);
     const on = screen === s || (s === "home" && (screen === "filters" || screen === "presets"));
     return `<button class="${on ? "on" : ""}" data-go="${s}">${svg(i, 20)}${l}${n ? `<span class="n">${n}</span>` : ""}</button>`; }).join("");
@@ -1467,7 +1562,7 @@ function render(keepScroll){
   document.body.classList.add("wide"); document.body.dataset.scr = screen;
   applyTheme();
   const y = window.scrollY, twx = [...document.querySelectorAll(".x-tw")].map(e => e.scrollLeft);
-  const html = screen === "xl" ? xlHTML() : screen === "strat" ? stratHTML() : screen === "onchain" ? onchainHTML() : screen === "filters" ? filtersHTML() : screen === "more" ? moreHTML() : screen === "presets" ? presetsHTML() : screen === "watch" ? watchHTML() : homeHTML();
+  const html = screen === "xl" ? xlHTML() : screen === "strat" ? stratHTML() : screen === "onchain" ? onchainHTML() : screen === "filters" ? filtersHTML() : screen === "more" ? moreHTML() : screen === "presets" ? presetsHTML() : screen === "watch" ? watchHTML() : screen === "leaders" ? leadersHTML() : homeHTML();
   document.getElementById("app").innerHTML = html;
   fitHollow();
   try { xEqDraw(); } catch (e) {}
@@ -1656,6 +1751,7 @@ function go(s, to){
   if (s === "xl" && typeof XL === "object"){ XL.id = null; XL.sheets = {}; XL.err = ""; }   // из меню — всегда к списку выгрузок
   screen = s; render(); window.scrollTo(0, 0);
   if (s === "watch" && typeof wtLoad === "function" && !WT.loading) wtLoad();
+  if (s === "leaders" && !LD.loading) ldLoad();
   if (s === "xl" && typeof xlList === "function") xlList();
   if (to){ const el = document.querySelector(`[data-row="${to}"]`); if (el) el.scrollIntoView({block: "center"}); }
 }
