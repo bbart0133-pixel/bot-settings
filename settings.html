@@ -1339,6 +1339,7 @@ function leadersHTML(){
     <div class="row"><button class="btn pri" data-ldgo="1" style="width:100%;height:44px"${run ? " disabled" : ""}>${run ? "Ищу…" : "Найти лидеров"}</button>
       <div class="x-m" style="margin-top:8px">${run ? `<span class="spin">⠋</span> ${esc((d.addrs || []).map(xShort).join(", "))}: ${esc(d.msg || "")}`
         : d.helius ? `Helius: сегодня ${fmtN(d.today || 0)} из ${fmtN(d.cap || 0)} кредитов` : "Helius не подключён — окно токена берётся из Solscan"}</div></div></div>`;
+  h += `<div class="list" style="margin-top:12px"><button class="li" data-go="xl" data-to="lead"><span class="ic">${svg("grid")}</span><span class="t"><b>Таблицы лидеров</b><span>Excel каждого поиска прямо здесь · наведи на токен — график</span></span><span class="chev">›</span></button></div>`;
   if (LD.err) h += `<div class="sdesc" style="margin:10px 4px;color:#ff6b6b">${esc(LD.err)}</div>`;
   if (d.state === "err") h += `<div class="sdesc" style="margin:10px 4px;color:#ff6b6b">Упало: ${esc(d.err || "")}</div>`;
   if (d.state === "done" && d.res){
@@ -1462,7 +1463,7 @@ document.addEventListener("click", e => {
     bootEmpty("Ты вышел на этом устройстве.<br><br>Войти снова — кнопка «🌐 Web App» в боте (или /web)."); }
 });
 // метка сборки: видно внизу «Ещё» и в консоли — сразу понятно, открылась ли новая версия, а не старая из кэша
-const BUILD = "09.12 · 23:45 · Dev Mode: лидеры копитрейдеров";
+const BUILD = "10.12 · 00:30 · Dev Mode: таблицы лидеров в окне";
 try { console.log("LUPA build", BUILD); } catch (e) {}
 function moreHTML(){ const z = zoomGet(); return topHTML("Ещё", true) + (WEBMODE ? `<div class="sec">Веб-версия</div><div class="card" style="margin-bottom:4px"><div class="pc"><button class="btn" data-weblogout="1" style="width:100%;height:44px">Выйти на этом устройстве</button><div class="sm">Браузер забудет вход. Снова войти — кнопка «🌐 Web App» в боте.</div></div></div>` : "") + (isPC() ? `<div class="sec">Размер текста на ПК</div><div class="card" style="margin-bottom:4px"><div class="row"><div class="rh"><div class="rl"><b>Весь интерфейс</b><span>только на компьютере — на телефоне всегда обычный</span></div></div>
     <div class="seg">${ZOOMS.map(([v, l]) => `<button data-zoom="${v}" class="${Math.abs(z - v) < .01 ? "on" : ""}">${l}</button>`).join("")}</div></div></div>` : "") + `<div class="dkg">` + MORE_GROUPS.map(g => `<div class="dgi">${groupHTML(g, "")}</div>`).join("") + `</div><div class="foot">сборка ${esc(BUILD)}</div>`; }
@@ -1502,7 +1503,7 @@ function navHTML(){
   if (P && P.dv) it.splice(4, 0, ["leaders", "cap", "Dev"]);   // дев-режим — только у владельца
   const nv = document.getElementById("nav"); if (nv) nv.classList.toggle("nav6", it.length > 5);
   return it.map(([s, i, l]) => { const n = s === "home" ? scrCount("home") + scrCount("filters") + scrCount("presets") : scrCount(s);
-    const on = screen === s || (s === "home" && (screen === "filters" || screen === "presets"));
+    const on = screen === s || (s === "home" && (screen === "filters" || screen === "presets" || (screen === "xl" && XL.kind !== "lead"))) || (s === "leaders" && screen === "xl" && XL.kind === "lead");
     return `<button class="${on ? "on" : ""}" data-go="${s}">${svg(i, 20)}${l}${n ? `<span class="n">${n}</span>` : ""}</button>`; }).join("");
 }
 const THEME_OF = {sol: "sol", bsc: "bsc", robinhood: "rh", arc: "arc", elysium: "ely"};
@@ -1512,7 +1513,7 @@ function ensureOc(){
 function applyTheme(){
   if (screen === "onchain") ensureOc();
   const sc = screen === "strat" && typeof xD === "function" && xD() && ST.v !== "list" ? xD().c : null;
-  const t = THEME_OF[screen === "onchain" ? ocChain : sc || cur["m.chain"]] || "def";
+  const t = screen === "leaders" || (screen === "xl" && XL.kind === "lead") ? "def" : THEME_OF[screen === "onchain" ? ocChain : sc || cur["m.chain"]] || "def";   // Dev Mode — всегда тиффани с чёрным
   if (document.documentElement.dataset.theme === t) return;
   document.documentElement.dataset.theme = t;
   bgFx(t);
@@ -1748,7 +1749,7 @@ function pickPreset(name){
   render(true);
 }
 function go(s, to){
-  if (s === "xl" && typeof XL === "object"){ XL.id = null; XL.sheets = {}; XL.err = ""; }   // из меню — всегда к списку выгрузок
+  if (s === "xl" && typeof XL === "object"){ const k = to === "lead" ? "lead" : ""; if (k !== (XL.kind || "")) XL.items = null; XL.kind = k; XL.id = null; XL.sheets = {}; XL.err = ""; if (k) to = ""; }   // из меню — всегда к списку выгрузок; to="lead" — таблицы лидеров (Dev)
   screen = s; render(); window.scrollTo(0, 0);
   if (s === "watch" && typeof wtLoad === "function" && !WT.loading) wtLoad();
   if (s === "leaders" && !LD.loading) ldLoad();
@@ -4110,7 +4111,7 @@ const xlLet = i => { let s = ""; i++; while (i){ const m = (i - 1) % 26; s = Str
 async function xlList(){
   if (!(P && P.sa && P.sk)){ XL.err = "Нужен сервер бота (STRAT_API_URL в .env)"; render(true); return; }
   XL.loading = true; XL.err = ""; render(true);
-  try { const r = await fetch(`${P.sa}/api/xls?k=${encodeURIComponent(P.sk)}`, {cache: "no-store"}); XL.items = r.ok ? await r.json() : []; if (!r.ok) XL.err = "ошибка " + r.status; }
+  try { const r = await fetch(`${P.sa}/api/xls?k=${encodeURIComponent(P.sk)}${XL.kind ? "&kind=" + XL.kind : ""}`, {cache: "no-store"}); XL.items = r.ok ? await r.json() : []; if (!r.ok) XL.err = "ошибка " + r.status; }
   catch (e){ XL.err = "нет связи с ботом"; XL.items = XL.items || []; }
   XL.loading = false; if (screen === "xl") render(true);
 }
@@ -4119,7 +4120,7 @@ async function xlOpen(id, si){
   render(true);
   try {
     if (!XL.sheets[si]){
-      const r = await fetch(`${P.sa}/api/xl?k=${encodeURIComponent(P.sk)}&id=${encodeURIComponent(id)}&s=${si}`, {cache: "no-store"});
+      const r = await fetch(`${P.sa}/api/xl?k=${encodeURIComponent(P.sk)}&id=${encodeURIComponent(id)}&s=${si}${XL.kind ? "&kind=" + XL.kind : ""}`, {cache: "no-store"});
       if (!r.ok){ XL.err = (await r.text()).slice(0, 120) || "ошибка " + r.status; XL.busy = false; render(true); return; }
       const d = await r.json(); XL.meta = d.meta; XL.names = d.names; XL.sheets[d.i] = d.sheet; si = d.i;
     }
@@ -4133,16 +4134,19 @@ function xlHeadRow(sh){   // заголовок таблицы — послед�
   return last;
 }
 function xlHTML(){
-  let h = XL.id && xlIsFull() ? "" : topHTML("Результаты парса", true);
+  const lead = XL.kind === "lead";
+  let h = XL.id && xlIsFull() ? "" : topHTML(lead ? "Таблицы лидеров" : "Результаты парса", true, lead ? 1 : 0);
+  if (lead) h = h.replace('data-go="home"', 'data-go="leaders"');   // назад — в Dev Mode
   if (!XL.id){
     if (XL.err) h += `<div class="card"><div class="pc"><div class="sm" style="color:var(--bad)">${esc(XL.err)}</div></div></div>`;
     if (XL.loading && !XL.items) return h + `<div class="sm" style="padding:16px">загружаю…</div>`;
     const it = XL.items || [];
+    if (!it.length && lead) return h + `<div class="card"><div class="pc"><div class="sm">Здесь появятся таблицы поиска лидеров — после первого поиска (вручную или авто).</div></div></div>`;
     if (!it.length) return h + xlSharePanel() + `<div class="xl-sec"><span></span><button class="xl-imp" data-xlimpopen="1">Импорт по коду</button></div><div class="card"><div class="pc"><div class="sm">Здесь появятся Excel-выгрузки умного фильтра — после следующего парса (новая версия бота). Старые файлы остаются в чате.</div></div></div>`;
     return h + xlListHTML(it);
   }
   const sh = XL.sheets[XL.i];
-  h += `<div class="xl-bar"><button class="xl-back" data-xlback="1"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span class="tx">Все выгрузки</span></button><b class="xl-tt">${esc((XL.meta && XL.meta.title) || "")}</b><span class="sp"></span><span class="xl-h">клик по заголовку — сортировка · наведи на токен — график</span><button class="xl-fs" data-xlsharecur="1" title="Поделиться с другом"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg><span class="tx">Поделиться</span></button><button class="xl-fs xl-fsb" data-xlfull="1" title="${XL.full ? "Выйти из полного экрана (Esc)" : "Во весь экран"}" aria-label="${XL.full ? "Выйти из полного экрана" : "Во весь экран"}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${XL.full ? `<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>` : `<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>`}</svg><span class="tx">${XL.full ? "Свернуть" : "Во весь экран"}</span></button><button class="xl-fs xl-thc" data-xlthcycle="1" title="Тема таблицы">${{light: "Excel", soft: "Мягкая", ink: "Текст", dark: "Заливка"}[XL.theme] || "Тема"}</button><span class="xl-th" role="group" aria-label="Тема таблицы">${[["light", "Excel"], ["soft", "Мягкая"], ["ink", "Текст"], ["dark", "Заливка"]].map(([k, n]) => `<button class="${XL.theme === k ? "on" : ""}" data-xltheme="${k}">${n}</button>`).join("")}</span></div>`;
+  h += `<div class="xl-bar"><button class="xl-back" data-xlback="1"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span class="tx">${lead ? "Все таблицы" : "Все выгрузки"}</span></button><b class="xl-tt">${esc((XL.meta && XL.meta.title) || "")}</b><span class="sp"></span><span class="xl-h">клик по заголовку — сортировка · наведи на токен — график</span>${lead ? "" : `<button class="xl-fs" data-xlsharecur="1" title="Поделиться с другом"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg><span class="tx">Поделиться</span></button>`}<button class="xl-fs xl-fsb" data-xlfull="1" title="${XL.full ? "Выйти из полного экрана (Esc)" : "Во весь экран"}" aria-label="${XL.full ? "Выйти из полного экрана" : "Во весь экран"}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${XL.full ? `<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>` : `<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>`}</svg><span class="tx">${XL.full ? "Свернуть" : "Во весь экран"}</span></button><button class="xl-fs xl-thc" data-xlthcycle="1" title="Тема таблицы">${{light: "Excel", soft: "Мягкая", ink: "Текст", dark: "Заливка"}[XL.theme] || "Тема"}</button><span class="xl-th" role="group" aria-label="Тема таблицы">${[["light", "Excel"], ["soft", "Мягкая"], ["ink", "Текст"], ["dark", "Заливка"]].map(([k, n]) => `<button class="${XL.theme === k ? "on" : ""}" data-xltheme="${k}">${n}</button>`).join("")}</span></div>`;
   if (XL.err) h += `<div class="sm" style="color:var(--bad);padding:6px 4px">${esc(XL.err)}</div>`;
   if (!sh) return h + `<div class="sm" style="padding:16px">загружаю…</div>`;
   const hr = xlHeadRow(sh), w = xlWidths(sh, hr), fz = sh.freeze ? sh.freeze.match(/^([A-Z]+)(\d+)$/) : null;
@@ -4246,17 +4250,18 @@ function xlListHTML(items){
   const row = g => {
     const multi = g.M > 1, opn = multi && XL.open[g.key], ids = g.parts.map(p => p.id);
     const miss = multi && g.parts.length < g.M ? ` · есть ${g.parts.length} из ${g.M} частей` : "";
-    const meta = `${g.parts.some(p => p.src) ? "от друга · " : ""}${dt(g.t)} · ${ch(g.chain)} · кошельков ${g.n}${multi ? ` · ${g.M} ${g.M < 5 ? "части" : "частей"}` : ""}${miss}`;
+    const meta = XL.kind === "lead" ? `${dt(g.t)} · ${String(g.title).startsWith("leaders_auto") ? "авто · " : ""}лидеров и кандидатов ${g.n}` : `${g.parts.some(p => p.src) ? "от друга · " : ""}${dt(g.t)} · ${ch(g.chain)} · кошельков ${g.n}${multi ? ` · ${g.M} ${g.M < 5 ? "части" : "частей"}` : ""}${miss}`;
     let r = `<div class="li xl-g${g.done ? " dn" : ""}" ${multi ? `data-xlgrp="${esc(g.key)}"` : `data-xlopen="${esc(g.parts[0].id)}"`}><span class="ic">${svg("grid")}</span><span class="t"><b>${esc(g.title)}</b><span>${meta}</span></span>`
       + (multi ? `<span class="xl-pg${g.nd ? " on" : ""}">${g.nd}/${g.parts.length}</span>` : "")
-      + `<button class="xl-sh" data-xlshare="${esc(ids.join(","))}" title="Поделиться с другом" aria-label="Поделиться с другом"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg></button>`
+      + (XL.kind === "lead" ? "" : `<button class="xl-sh" data-xlshare="${esc(ids.join(","))}" title="Поделиться с другом" aria-label="Поделиться с другом"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg></button>`)
       + ck(ids, g.done, multi ? "разобрал весь парс" : "разобрал") + `<span class="chev"${opn ? ` style="transform:rotate(90deg)"` : ""}>›</span></div>`;
     if (opn) r += g.parts.map(p => { const d = xlIsDone(p);
       return `<div class="li xl-p${d ? " dn" : ""}" data-xlopen="${esc(p.id)}"><span class="t"><b>Часть ${p._n} из ${g.M}</b><span>${dt(p.t)} · кошельков ${p.n}</span></span>${ck([p.id], d, "разобрал эту часть")}<span class="chev">›</span></div>`; }).join("");
     return r;
   };
   const gs = xlGroups(items), nw = gs.filter(g => !g.done), dn = gs.filter(g => g.done);
-  let h = xlSharePanel() + `<div class="xl-sec">Новые <span>${nw.length}</span><button class="xl-imp" data-xlimpopen="1">Импорт по коду</button></div>`;
+  let h = XL.kind === "lead" ? `<div class="xl-sec">Новые <span>${nw.length}</span></div>`
+    : xlSharePanel() + `<div class="xl-sec">Новые <span>${nw.length}</span><button class="xl-imp" data-xlimpopen="1">Импорт по коду</button></div>`;
   h += nw.length ? `<div class="list">${nw.map(row).join("")}</div>` : `<div class="card"><div class="pc"><div class="sm">Всё разобрано 👌</div></div></div>`;
   if (dn.length){
     h += `<button class="xl-sec xl-tg" data-xlshowdone="1">Просмотренные <span>${dn.length}</span><i>${XL.showDone ? "скрыть" : "показать"}</i></button>`;
@@ -4271,7 +4276,7 @@ async function xlMark(ids, v){
   const loc = xlLocal(); for (const id of ids){ if (v) loc[id] = 1; else delete loc[id]; }
   try { localStorage.setItem(XL_LS, JSON.stringify(loc)); } catch (e) {}
   render(true);
-  try { const r = await fetch(`${P.sa}/api/xlmark?k=${encodeURIComponent(P.sk)}&id=${encodeURIComponent(ids.join(","))}&v=${v ? 1 : 0}`, {cache: "no-store"});
+  try { const r = await fetch(`${P.sa}/api/xlmark?k=${encodeURIComponent(P.sk)}&id=${encodeURIComponent(ids.join(","))}&v=${v ? 1 : 0}${XL.kind ? "&kind=" + XL.kind : ""}`, {cache: "no-store"});
     XL.local = !r.ok; if (r.ok) try { localStorage.setItem("xl_srv_ok", "1"); } catch (e) {} } catch (e) { XL.local = true; }
   if (screen === "xl" && !XL.id) render(true);
 }
