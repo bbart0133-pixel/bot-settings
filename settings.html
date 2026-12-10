@@ -1467,7 +1467,7 @@ document.addEventListener("click", e => {
     bootEmpty("Ты вышел на этом устройстве.<br><br>Войти снова — кнопка «🌐 Web App» в боте (или /web)."); }
 });
 // метка сборки: видно внизу «Ещё» и в консоли — сразу понятно, открылась ли новая версия, а не старая из кэша
-const BUILD = "11.12 · 01:30 · таблица лидера, секунды Birdeye (Solana)";
+const BUILD = "11.12 · 01:50 · тир-лист лидеров: Топ + лист на лидера";
 try { console.log("LUPA build", BUILD); } catch (e) {}
 function moreHTML(){ const z = zoomGet(); return topHTML("Ещё", true) + (WEBMODE ? `<div class="sec">Веб-версия</div><div class="card" style="margin-bottom:4px"><div class="pc"><button class="btn" data-weblogout="1" style="width:100%;height:44px">Выйти на этом устройстве</button><div class="sm">Браузер забудет вход. Снова войти — кнопка «🌐 Web App» в боте.</div></div></div>` : "") + (isPC() ? `<div class="sec">Размер текста на ПК</div><div class="card" style="margin-bottom:4px"><div class="row"><div class="rh"><div class="rl"><b>Весь интерфейс</b><span>только на компьютере — на телефоне всегда обычный</span></div></div>
     <div class="seg">${ZOOMS.map(([v, l]) => `<button data-zoom="${v}" class="${Math.abs(z - v) < .01 ? "on" : ""}">${l}</button>`).join("")}</div></div></div>` : "") + `<div class="dkg">` + MORE_GROUPS.map(g => `<div class="dgi">${groupHTML(g, "")}</div>`).join("") + `</div><div class="foot">сборка ${esc(BUILD)}</div>`; }
@@ -3903,10 +3903,10 @@ function xgLwDraw(){
     lw.vs.setData(hasV ? b.map(c => ({time: c[0] + XG_TZ, value: c[5] || 0, color: xgHexA(c[4] >= c[1] ? UP : DN, 0.35)})) : []);
     const first = b.length ? b[0][0] : 0, last = b.length ? b[b.length - 1][0] + sec : 0;
     const LC = xgCss("--acc-xl", "#e5e7eb");
-    lw.cs.setMarkers((t.ev || []).concat((t.lev || []).map(e => [e[0], e[1], 0, 0, 1])).filter(e => e[0] >= first && e[0] < last).sort((x, y) => x[0] - y[0]).map(e => {
+    lw.cs.setMarkers((t.ev || []).concat((t.lev || []).map(e => [e[0], e[1], 0, 0, 1, e[2] || "Л"])).filter(e => e[0] >= first && e[0] < last).sort((x, y) => x[0] - y[0]).map(e => {
       const buy = e[1] !== "sell", emc = (XG.evMc || {})[e[0] + e[1]];
       if (e[4]) return {time: Math.floor(e[0] / sec) * sec + XG_TZ, position: buy ? "aboveBar" : "belowBar", color: LC, shape: "circle",
-        text: buy ? "Л купил" : "Л продал"};
+        text: e[5] === "К" ? (buy ? "копия купила" : "копия продала") : (buy ? "Л купил" : "Л продал")};
       return {time: Math.floor(e[0] / sec) * sec + XG_TZ, position: buy ? "belowBar" : "aboveBar", color: buy ? UP : DN,
         shape: buy ? "arrowUp" : "arrowDown",
         text: (buy ? "B" : "S") + (e[3] ? " $" + Math.round(e[3]) : "") + (!buy && emc && t.mc ? " · x" + (emc / t.mc).toFixed(1) : "")}; }));
@@ -4223,7 +4223,7 @@ function xlHTML(){
   const hdr = hr >= 0 ? sh.rows[hr].map(c => (c && c.t) || "") : [];
   const tokCol = (XL.i > 0 || XL.kind === "lead") && hdr.length && /^Токен/.test(hdr[0]) ? 0 : -1;
   // Таблицы лидеров: у адреса лидера — галочка «в мой список» и ▸ «история и копитрейдеры»
-  const leadCol = XL.kind === "lead" && hdr.length && /^(Лидер|Кошелёк)$/.test(hdr[0]) ? 0 : -1;
+  const leadCol = XL.kind === "lead" && hdr.length && /^(Лидер|Кошелёк)/.test(hdr[0]) ? 0 : -1;
   const copCol = leadCol === 0 ? hdr.findIndex(x => /^Копитрейдер$/.test(x)) : -1;
   const lpk = xlPicks();
   const athCol = hdr.findIndex(x => /^ATH капа \(24/.test(x));
@@ -4243,7 +4243,9 @@ function xlHTML(){
       if (isHead && st && st.c === ci) v += st.d < 0 ? " ▼" : " ▲";
       if (c && c.l){
         const m = c.l.match(/^'?(.+?)'?!/);
-        if (m) v = `<span class="lk" data-xlsheet="${esc(m[1])}">${v}</span>`;
+        if (m){ v = `<span class="lk" data-xlsheet="${esc(m[1])}">${v}</span>`;   // тир-лист лидеров: адрес ведёт на его лист, ☐ — забрать себе
+          const la = leadCol === ci && i > hr && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(String(c.t || "")) ? String(c.t) : null;
+          if (la) v = `<span class="xl-pk${lpk.has(la) ? " on" : ""}" data-xlpick="${la}" title="в мой список">${lpk.has(la) ? "☑" : "☐"}</span>${v}`; }
         else { const tok = tokCol === ci && i > hr && /\/token\//.test(c.l);
           v = `<a href="${esc(c.l)}" target="_blank" rel="noopener"${tok ? ` data-xltok="${i}"` : ""}>${v}</a>`;
           const la = leadCol === ci && i > hr ? (c.l.match(/gmgn\.ai\/sol\/address\/([1-9A-HJ-NP-Za-km-z]{32,44})/) || [])[1] : null;
@@ -4441,7 +4443,7 @@ document.addEventListener("keydown", e => {
 function xlPacks(){
   const sh = XL.sheets[0]; if (!sh) return XL.pk || {};
   if (XL.pk && XL.pkId === XL.id) return XL.pk;
-  const out = {}, hr = xlHeadRow(sh), hdr = hr >= 0 ? sh.rows[hr].map(c => (c && c.t) || "") : [], pc = hdr.findIndex(x => /^Пачка/.test(x));
+  const out = {}, hr = xlHeadRow(sh), hdr = hr >= 0 ? sh.rows[hr].map(c => (c && c.t) || "") : [], pc = hdr.findIndex(x => /^(Пачка|Вердикт)/.test(x));
   for (const row of sh.rows){ const c = row[0]; if (!c || !c.l || !c.f) continue;
     const m = c.l.match(/^'?(.+?)'?!/); if (!m || !/^#\d/.test(m[1])) continue;
     out[m[1]] = {f: c.f, l: pc >= 0 && row[pc] ? row[pc].t : ""}; }
@@ -4473,6 +4475,8 @@ function xlTokHover(a){
   const t = {a: tok, sym, fb, mc, usd, ev, lp, ls};
   const lb = (cell(/^Лидер купил/) || {}).d, lsl = (cell(/^Лидер продал/) || {}).d;   // таблица лидера: его вход/выход на графике
   if (lb) t.lev = [[lb, "buy"]].concat(lsl && lsl > lb ? [[lsl, "sell"]] : []);
+  const kb = (cell(/^Копия купила/) || {}).d, ks = (cell(/^Копия продала/) || {}).d;   // лист лидера: вход/выход копии
+  if (kb) t.lev = (t.lev || []).concat([[kb, "buy", "К"]], ks && ks > kb ? [[ks, "sell", "К"]] : []);
   const sd = {candles: {}}, D = {c: chain};
   const wantFull = !Array.isArray(XG.ohlc[tok]);
   if (wantFull && P && P.sa && P.sk) XG.ohlc[tok] = null;   // полные свечи придут этим же запросом
