@@ -776,6 +776,10 @@ body.xlopen{overflow:hidden}
 .xdk .xl td a,.xdk .xl td .lk{color:#79b8ff}
 .xdk .xl tr:hover td:not(.rn){filter:brightness(1.18)}
 .xl td.srt:hover{box-shadow:inset 0 0 0 2px var(--acc)}
+.xl-pk,.xl-ld{display:inline-block;min-width:16px;margin-right:4px;cursor:pointer;color:var(--acc);font-weight:700;text-align:center;user-select:none}
+.xl-pk.on{color:var(--acc)}.xl-ld{padding:0 3px;border-radius:4px;background:rgba(var(--rgb),.15)}
+.xl-pkb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px;font-size:12.5px;color:var(--hint)}
+.xl-pkb b{color:var(--text)}.xl-fs.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
 .xl-tabs{display:flex;gap:2px;height:30px;align-items:flex-end;padding:0 6px;background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;overflow-x:auto}
 .xl-tabs button{height:24px;padding:0 12px;border:0;border-radius:6px 6px 0 0;background:var(--chip);color:var(--hint);font:500 12px var(--hd);cursor:pointer;white-space:nowrap;flex:0 0 auto}
 .xl-tabs button.on{background:#fff;color:#000}
@@ -1463,7 +1467,7 @@ document.addEventListener("click", e => {
     bootEmpty("Ты вышел на этом устройстве.<br><br>Войти снова — кнопка «🌐 Web App» в боте (или /web)."); }
 });
 // метка сборки: видно внизу «Ещё» и в консоли — сразу понятно, открылась ли новая версия, а не старая из кэша
-const BUILD = "10.12 · 01:00 · Dev Mode: авто — только Blizz";
+const BUILD = "11.12 · 01:30 · таблица лидера, секунды Birdeye (Solana)";
 try { console.log("LUPA build", BUILD); } catch (e) {}
 function moreHTML(){ const z = zoomGet(); return topHTML("Ещё", true) + (WEBMODE ? `<div class="sec">Веб-версия</div><div class="card" style="margin-bottom:4px"><div class="pc"><button class="btn" data-weblogout="1" style="width:100%;height:44px">Выйти на этом устройстве</button><div class="sm">Браузер забудет вход. Снова войти — кнопка «🌐 Web App» в боте.</div></div></div>` : "") + (isPC() ? `<div class="sec">Размер текста на ПК</div><div class="card" style="margin-bottom:4px"><div class="row"><div class="rh"><div class="rl"><b>Весь интерфейс</b><span>только на компьютере — на телефоне всегда обычный</span></div></div>
     <div class="seg">${ZOOMS.map(([v, l]) => `<button data-zoom="${v}" class="${Math.abs(z - v) < .01 ? "on" : ""}">${l}</button>`).join("")}</div></div></div>` : "") + `<div class="dkg">` + MORE_GROUPS.map(g => `<div class="dgi">${groupHTML(g, "")}</div>`).join("") + `</div><div class="foot">сборка ${esc(BUILD)}</div>`; }
@@ -3640,7 +3644,9 @@ function xgMinute(sd, t){
     xgGap(out, c[0], 60);
     out.push([c[0], o * k, Math.max(h || o, o, cl) * k, Math.min(o, cl) * k, cl * k]);
   }
-  XG.unit = XG.f ? "mc" : "x";
+  // минутных свечей нет, а секундные есть (Birdeye/нода) — они уже в капе кошелька: шкала всё равно капа
+  const tk0 = XG.ticks[t.a];
+  XG.unit = XG.f || (t.mc && tk0 && tk0.s && tk0.s.length) ? "mc" : "x";
   return out;
 }
 function xgAgg(bars, sec){
@@ -3665,7 +3671,8 @@ function xgTicksBars(tk, t){
   const out = [];
   for (const b of s){
     const pc = out.length ? out[out.length - 1][4] : b[1] * k;
-    xgGap(out, b[0], 1);
+    // Birdeye: два окна (вход и выход) — разрыв между ними не заливаем ровной ценой
+    if (!(tk.gap && out.length && b[0] - out[out.length - 1][0] > 600)) xgGap(out, b[0], 1);
     const o = out.length ? out[out.length - 1][4] : pc;
     out.push([b[0], o, Math.max(o, b[2] * k), Math.min(o, b[3] * k), b[4] * k]);
   }
@@ -3895,8 +3902,11 @@ function xgLwDraw(){
     const hasV = b.some(c => c[5] > 0);
     lw.vs.setData(hasV ? b.map(c => ({time: c[0] + XG_TZ, value: c[5] || 0, color: xgHexA(c[4] >= c[1] ? UP : DN, 0.35)})) : []);
     const first = b.length ? b[0][0] : 0, last = b.length ? b[b.length - 1][0] + sec : 0;
-    lw.cs.setMarkers((t.ev || []).filter(e => e[0] >= first && e[0] < last).sort((x, y) => x[0] - y[0]).map(e => {
+    const LC = xgCss("--acc-xl", "#e5e7eb");
+    lw.cs.setMarkers((t.ev || []).concat((t.lev || []).map(e => [e[0], e[1], 0, 0, 1])).filter(e => e[0] >= first && e[0] < last).sort((x, y) => x[0] - y[0]).map(e => {
       const buy = e[1] !== "sell", emc = (XG.evMc || {})[e[0] + e[1]];
+      if (e[4]) return {time: Math.floor(e[0] / sec) * sec + XG_TZ, position: buy ? "aboveBar" : "belowBar", color: LC, shape: "circle",
+        text: buy ? "Л купил" : "Л продал"};
       return {time: Math.floor(e[0] / sec) * sec + XG_TZ, position: buy ? "belowBar" : "aboveBar", color: buy ? UP : DN,
         shape: buy ? "arrowUp" : "arrowDown",
         text: (buy ? "B" : "S") + (e[3] ? " $" + Math.round(e[3]) : "") + (!buy && emc && t.mc ? " · x" + (emc / t.mc).toFixed(1) : "")}; }));
@@ -3984,25 +3994,30 @@ function xgRefresh(resetView){
   const hasSec = !!(tk && tk.s && tk.s.length);
   el.querySelectorAll("[data-xgr]").forEach(bn => { const s = bn.dataset.xgr.endsWith("s");
     bn.disabled = s && !hasSec; bn.classList.toggle("on", bn.dataset.xgr === XG.res);
-    bn.title = s && !hasSec ? (D.c === "elysium" ? (tk && tk.err ? tk.err : tk ? "секунд нет" : "загружаю…") : "секунды — только Elysium") : ""; });
+    bn.title = s && !hasSec ? (xgSecOk(D) ? (tk && tk.err ? tk.err : tk ? "секунд нет" : "загружаю…") : "секунды — только Elysium и Solana") : ""; });
   XG.secBars = null; XG.minBars = null;
   if (resetView) XG.lwReset = true;
   const sec = xgBuild();
   if (resetView || !XG.view) xgDefaultView(sec); else xgClamp();
   xgTrades();
-  el.querySelector(".xg-ld").textContent = sec >= 60 && XG.ohlc[t.a] === null && !XG.bars.length ? "загружаю свечи…" : D.c === "elysium" && !tk ? "загружаю секунды…" : tk && tk.err ? "секунд нет: " + tk.err : tk && tk.s && !tk.s.length ? "секунд нет: сделок не найдено" : "";
-  el.querySelector(".xg-src").textContent = sec < 60 ? `по сделкам (нода, ${(tk && tk.n) || 0} свопов)` : "свечи GMGN";
+  el.querySelector(".xg-ld").textContent = sec >= 60 && XG.ohlc[t.a] === null && !XG.bars.length ? "загружаю свечи…" : xgSecOk(D) && !tk ? "загружаю секунды…" : tk && tk.err ? "секунд нет: " + tk.err : tk && tk.s && !tk.s.length ? "секунд нет: сделок не найдено" : "";
+  el.querySelector(".xg-src").textContent = sec < 60 ? (tk && tk.src === "birdeye" ? "секунды Birdeye" : `по сделкам (нода, ${(tk && tk.n) || 0} свопов)`) : "свечи GMGN";
   xgStats(); xgDraw();
 }
+const xgSecOk = D => !!D && (D.c === "elysium" || D.c === "sol");   // где есть секундные свечи
 async function xgLoadTicks(t, D){
-  if (XG.ticks[t.a] || D.c !== "elysium" || !(P && P.sa && P.sk)) return;
+  if (XG.ticks[t.a] || !xgSecOk(D) || !(P && P.sa && P.sk)) return;
   XG.ticks[t.a] = null;
   const sells = (t.ev || []).filter(e => e[1] === "sell" && e[0] >= t.fb).map(e => e[0]);
   const end = Math.min(t.fb + 6 * 3600, Math.max(sells.length ? Math.max(...sells) : 0, t.fb + 900) + 300);
   let r;
   try {
     const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 30000);
-    const q = await fetch(`${P.sa}/api/ticks?k=${encodeURIComponent(P.sk)}&c=${D.c}&t=${encodeURIComponent(t.a)}&from=${Math.floor(t.fb - 300)}&to=${Math.ceil(end)}`, {cache: "no-store", signal: ac.signal});
+    // Solana — секунды Birdeye: бот сам берёт ~16 мин от входа и ±5 мин вокруг выхода (x), с кэшем
+    const xs = sells.length ? Math.max(...sells) : 0;
+    const url = D.c === "sol" ? `${P.sa}/api/ticks?k=${encodeURIComponent(P.sk)}&c=sol&t=${encodeURIComponent(t.a)}&fb=${Math.floor(t.fb)}&x=${Math.floor(xs)}`
+      : `${P.sa}/api/ticks?k=${encodeURIComponent(P.sk)}&c=${D.c}&t=${encodeURIComponent(t.a)}&from=${Math.floor(t.fb - 300)}&to=${Math.ceil(end)}`;
+    const q = await fetch(url, {cache: "no-store", signal: ac.signal});
     clearTimeout(tm);
     r = q.ok ? await q.json() : {err: q.status === 404 ? "обнови бота (нет /api/ticks)" : ((await q.text()).slice(0, 80) || "ошибка " + q.status)};
   } catch (e){ r = {err: e && e.name === "AbortError" ? "бот не ответил за 30 с" : "нет связи с ботом"}; }
@@ -4115,6 +4130,50 @@ async function xlList(){
   catch (e){ XL.err = "нет связи с ботом"; XL.items = XL.items || []; }
   XL.loading = false; if (screen === "xl") render(true);
 }
+// ===== Таблицы лидеров: «в мой список» (галочки) и таблица лидера по клику ▸ =====
+function xlPicks(){
+  if (!XL.picks){ try { XL.picks = new Set(JSON.parse(localStorage.getItem("lead_picks") || "[]")); } catch (e){ XL.picks = new Set(); } }
+  return XL.picks;
+}
+function xlPicksSave(){ try { localStorage.setItem("lead_picks", JSON.stringify([...xlPicks()].slice(-500))); } catch (e){} }
+function xlPickBar(){
+  const n = xlPicks().size, m = XL.leadMsg ? `<span class="sm">${esc(XL.leadMsg)}</span>` : "";
+  if (!n) return m ? `<div class="xl-pkb">${m}</div>` : "";
+  return `<div class="xl-pkb"><b>В мой список: ${n}</b><button type="button" class="xl-fs on" data-xlpk="filter">Прогнать через фильтр</button>`
+    + `<button type="button" class="xl-fs" data-xlpk="txt">txt в чат</button><button type="button" class="xl-fs" data-xlpk="watch">В слежку</button>`
+    + `<button type="button" class="xl-fs" data-xlpk="clear">Снять все</button>${m}</div>`;
+}
+async function xlPickGo(act){
+  const addrs = [...xlPicks()];
+  if (!addrs.length) return;
+  if (act === "clear"){ XL.picks = new Set(); xlPicksSave(); render(true); return; }
+  if (act === "watch"){
+    let ok = 0;
+    for (const a of addrs.slice(0, 30)){
+      try { const r = await fetch(P.sa + "/api/moved?k=" + encodeURIComponent(P.sk || ""), {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({act: "add", addr: a})});
+        if (r.ok && (await r.json()).ok) ok++; } catch (e){}
+    }
+    xToast(`В слежку добавлено: ${ok}` + (addrs.length > 30 ? " (не больше 30)" : ""), 2200); return;
+  }
+  try {
+    const r = await fetch(P.sa + "/api/leadpick?k=" + encodeURIComponent(P.sk || ""), {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({act, addrs})});
+    const d = r.ok ? await r.json() : {ok: 0, err: r.status === 404 ? "обнови бота" : "ошибка " + r.status};
+    xToast(d.ok ? (act === "filter" ? `Отправил ${d.n} в бота — в чате выбери фильтр` : `txt с ${d.n} адресами — в чате`) : (d.err || "не получилось"), 2600);
+  } catch (e){ xToast("нет связи с ботом", 2000); }
+}
+async function xlLeadOpen(a, cop, fresh){
+  XL.leadMsg = "таблица лидера: начинаю…"; render(true);
+  for (let n = 0; n < 200; n++){
+    let d;
+    try { const r = await fetch(`${P.sa}/api/leadtable?k=${encodeURIComponent(P.sk)}&a=${encodeURIComponent(a)}&c=${encodeURIComponent(cop || "")}${fresh && !n ? "&fresh=1" : ""}`, {cache: "no-store"});
+      d = r.ok ? await r.json() : {state: "err", msg: r.status === 404 ? "обнови бота (нет таблицы лидера)" : "ошибка " + r.status}; }
+    catch (e){ d = {state: "err", msg: "нет связи с ботом"}; }
+    if (d.state === "done" && d.id){ XL.leadMsg = ""; XL.items = null; xlOpen(d.id, 0); return; }
+    if (d.state !== "run"){ XL.leadMsg = "таблица лидера: " + (d.msg || "не получилось"); render(true); return; }
+    XL.leadMsg = `таблица лидера ${a.slice(0, 4)}…: ${d.msg || "собираю…"}`; render(true);
+    await new Promise(res => setTimeout(res, 2500));
+  }
+}
 async function xlOpen(id, si){
   XL.busy = true; if (id !== XL.id){ XL.id = id; XL.sheets = {}; XL.sort = {}; XL.names = []; XL.tabX = 0; }
   render(true);
@@ -4162,7 +4221,11 @@ function xlHTML(){
     rows = head.concat(body);
   }
   const hdr = hr >= 0 ? sh.rows[hr].map(c => (c && c.t) || "") : [];
-  const tokCol = XL.i > 0 && hdr.length && /^Токен/.test(hdr[0]) ? 0 : -1;
+  const tokCol = (XL.i > 0 || XL.kind === "lead") && hdr.length && /^Токен/.test(hdr[0]) ? 0 : -1;
+  // Таблицы лидеров: у адреса лидера — галочка «в мой список» и ▸ «история и копитрейдеры»
+  const leadCol = XL.kind === "lead" && hdr.length && /^(Лидер|Кошелёк)$/.test(hdr[0]) ? 0 : -1;
+  const copCol = leadCol === 0 ? hdr.findIndex(x => /^Копитрейдер$/.test(x)) : -1;
+  const lpk = xlPicks();
   const athCol = hdr.findIndex(x => /^ATH капа \(24/.test(x));
   let left = 34; const lefts = w.map(x => { const l = left; left += x; return l; });
   let t = `<table class="xl" style="width:${left}px"><colgroup><col style="width:34px">${w.map(x => `<col style="width:${x}px">`).join("")}</colgroup><tr><th class="rn"></th>${w.map((_, c) => `<th${c < fzCol ? ` class="fz" style="left:${lefts[c]}px"` : ""}>${xlLet(c)}</th>`).join("")}</tr>`;
@@ -4182,7 +4245,11 @@ function xlHTML(){
         const m = c.l.match(/^'?(.+?)'?!/);
         if (m) v = `<span class="lk" data-xlsheet="${esc(m[1])}">${v}</span>`;
         else { const tok = tokCol === ci && i > hr && /\/token\//.test(c.l);
-          v = `<a href="${esc(c.l)}" target="_blank" rel="noopener"${tok ? ` data-xltok="${i}"` : ""}>${v}</a>`; }
+          v = `<a href="${esc(c.l)}" target="_blank" rel="noopener"${tok ? ` data-xltok="${i}"` : ""}>${v}</a>`;
+          const la = leadCol === ci && i > hr ? (c.l.match(/gmgn\.ai\/sol\/address\/([1-9A-HJ-NP-Za-km-z]{32,44})/) || [])[1] : null;
+          if (la){ const cop = copCol >= 0 && r[copCol] ? String(r[copCol].t || "") : "";
+            v = `<span class="xl-pk${lpk.has(la) ? " on" : ""}" data-xlpick="${la}" title="в мой список">${lpk.has(la) ? "☑" : "☐"}</span>`
+              + `<span class="xl-ld" data-xllead="${la}" data-xlc="${esc(cop)}" title="вся история лидера и его копитрейдеры">▸</span>${v}`; } }
       }
       t += `<td class="${cls.join(" ")}" style="${sty.join(";")}"${isHead ? ` data-xlsort="${ci}"` : ""}>${v}</td>`;
     }
@@ -4194,6 +4261,7 @@ function xlHTML(){
   const tabs = XL.names.map((n, i) => ({n, i, w: /^#\d/.test(n)}));
   const tb = x => { const p = pk[x.n];
     return `<button class="${x.i === XL.i ? "on" : ""}${p ? " pk" : ""}"${p ? ` style="--pk:#${p.f}" title="${esc(p.l || "пачка")}"` : ""} data-xltab="${x.i}">${esc(x.n)}</button>`; };
+  if (XL.kind === "lead") h += xlPickBar();
   return h + `<div class="xl-wrap${(XL.theme !== "light") ? " xdk" : ""}" id="xl-wrap">${t}</div><div class="xl-tabs" id="xl-tabs">${tabs.filter(x => !x.w).map(tb).join("")}<span class="sep"></span>${tabs.filter(x => x.w).map(tb).join("")}${XL.busy ? `<span class="sm" style="align-self:center;padding:0 8px">загружаю…</span>` : ""}</div>`;
 }
 // ===== Список выгрузок: части одного парса — одной строкой; ручная отметка «разобрал»; просмотренные — свёрнутым блоком =====
@@ -4403,6 +4471,8 @@ function xlTokHover(a){
   const lp = (cell(/^Лаунчпад/) || {}).t || "";
   const ev = [[fb, "buy", 1, usd || 0]]; if (ls && ls > fb) ev.push([ls, "sell", 1, got || 0]);
   const t = {a: tok, sym, fb, mc, usd, ev, lp, ls};
+  const lb = (cell(/^Лидер купил/) || {}).d, lsl = (cell(/^Лидер продал/) || {}).d;   // таблица лидера: его вход/выход на графике
+  if (lb) t.lev = [[lb, "buy"]].concat(lsl && lsl > lb ? [[lsl, "sell"]] : []);
   const sd = {candles: {}}, D = {c: chain};
   const wantFull = !Array.isArray(XG.ohlc[tok]);
   if (wantFull && P && P.sa && P.sk) XG.ohlc[tok] = null;   // полные свечи придут этим же запросом
@@ -4426,6 +4496,11 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-xlimpopen]")){ XL.imp = !XL.imp; XL.share = ""; XL.impMsg = ""; render(true); const i = document.getElementById("xl-imp"); if (i) i.focus(); return; }
   if (e.target.closest("[data-xlimpgo]")){ xlImport(); return; }
   const cl = e.target.closest("[data-xlclose]"); if (cl){ if (cl.dataset.xlclose === "share") XL.share = ""; else { XL.imp = false; XL.impMsg = ""; } render(true); return; }
+  const pkk = e.target.closest("[data-xlpick]"); if (pkk){ e.preventDefault(); e.stopPropagation(); const a = pkk.dataset.xlpick, s_ = xlPicks();
+    s_.has(a) ? s_.delete(a) : s_.add(a); xlPicksSave(); const w = document.getElementById("xl-wrap"), y = w ? [w.scrollLeft, w.scrollTop] : null; render(true);
+    const w2 = document.getElementById("xl-wrap"); if (w2 && y){ w2.scrollLeft = y[0]; w2.scrollTop = y[1]; } return; }
+  const ldk = e.target.closest("[data-xllead]"); if (ldk){ e.preventDefault(); e.stopPropagation(); xlLeadOpen(ldk.dataset.xllead, ldk.dataset.xlc, e.shiftKey); return; }
+  const pka = e.target.closest("[data-xlpk]"); if (pka){ xlPickGo(pka.dataset.xlpk); return; }
   const dk = e.target.closest("[data-xldone]"); if (dk){ e.stopPropagation(); xlMark(dk.dataset.xldone.split(","), dk.dataset.v === "1"); return; }
   if (e.target.closest("[data-xlfull]")){ xlFull(!XL.full); return; }
   if (e.target.closest("[data-xlthcycle]")){ const o = ["dark", "soft", "ink", "light"]; XL.theme = o[(o.indexOf(XL.theme) + 1) % o.length]; try { localStorage.setItem("xl_theme", XL.theme); } catch (er) {}
