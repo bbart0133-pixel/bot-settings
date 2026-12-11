@@ -94,6 +94,21 @@
 .sb-a{grid-column:1/-1;display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
 .sb-m{height:6px;border-radius:99px;background:var(--card2);margin-top:8px;overflow:hidden}.sb-m span{display:block;height:100%;background:var(--acc)}
 .sb-f{display:grid;gap:8px}.sb-f .ti{color-scheme:dark}
+/* Dev — кнопки разделов */
+.dvt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:2px 0 12px;position:sticky;top:0;z-index:5;padding:6px 0;background:var(--bg)}
+.dvt button{position:relative;display:grid;justify-items:center;gap:4px;padding:10px 4px 9px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--dim);font:600 12.5px var(--hd);cursor:pointer;min-height:60px}
+.dvt button.on{background:rgba(var(--rgb),.14);border-color:rgba(var(--rgb),.55);color:var(--acc-l)}
+.dvt button:focus-visible{outline:2px solid var(--acc-l);outline-offset:2px}
+.dvt i{position:absolute;top:6px;right:8px;font-style:normal;font-size:11px;min-width:17px;height:17px;line-height:17px;border-radius:9px;padding:0 4px;color:var(--acc-l)}
+.dvt i.w{background:var(--warn);color:#241a00;font-weight:700}
+/* Ещё — папки */
+.mfd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:900px){.mfd{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.mf{display:grid;gap:8px;align-content:start;text-align:left;padding:14px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;cursor:pointer;min-height:122px}
+.mf:hover{border-color:rgba(var(--rgb),.45)}.mf:focus-visible{outline:2px solid var(--acc-l);outline-offset:2px}
+.mf .t{display:grid;gap:3px}.mf .t b{font-size:15px;line-height:1.2}.mf .t span{color:var(--mute);font-size:12.5px;line-height:1.3}
+.mfb{display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 14px 0 9px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);font:600 13px var(--hd);cursor:pointer;margin:0 0 6px}
+.mft{font-size:20px;font-weight:700;margin:4px 4px 2px}
 /* Dev → «Тема интерфейса» */
 .ut{display:flex;width:100%;gap:12px;align-items:center;text-align:left;background:none;border:0;border-bottom:1px solid var(--line2);color:var(--text);font:inherit;padding:13px 16px;cursor:pointer;min-height:56px}
 .ut:last-child{border-bottom:0}.ut:focus-visible{outline:2px solid var(--acc-l);outline-offset:-2px}
@@ -356,32 +371,40 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .wt-add .btn{height:40px;flex:none}
 .wt-add textarea.ti{height:auto;min-height:64px;padding:9px 12px;resize:vertical;font:500 13px/1.4 var(--hd)}
 .wt-seg{display:flex;gap:4px;padding:3px;border-radius:13px;border:1px solid var(--x-line);background:rgba(255,255,255,.03);margin:6px 0 10px}
-.wt-seg button{flex:1;height:34px;border:0;border-radius:10px;background:none;color:var(--hint);font:600 13px var(--hd)}
+.wt-seg button{flex:1;height:34px;border:0;border-radius:10px;background:none;color:var(--hint);font:600 13px var(--hd);display:flex!important;align-items:center;justify-content:center!important;text-align:center!important;padding:0 4px!important}
 .wt-seg button.on{background:rgba(255,255,255,.08);color:var(--text)}
 .wt-seg i{font-style:normal;color:var(--acc-l);margin-left:4px}
 .wt-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 9px}
-.wt-chips button{height:30px;border-radius:999px;border:1px solid var(--x-line)!important;background:none;color:var(--hint);font:600 12.5px var(--hd);padding:0 11px}
-.wt-chips button.on{border-color:rgba(var(--rgb),.55)!important;color:var(--acc-l);background:rgba(var(--rgb),.1)}
+.wt-chips button{display:inline-flex!important;align-items:center;justify-content:center!important;height:30px;border-radius:999px;border:1px solid var(--x-line)!important;background:none!important;color:var(--hint)!important;font:600 12.5px var(--hd)!important;padding:0 12px!important;box-shadow:none!important}
+.wt-chips button.on{border-color:rgba(var(--rgb),.55)!important;color:var(--acc-l)!important;background:rgba(var(--rgb),.1)!important}
 .wt-f{margin-bottom:9px;padding:13px 14px}
 .wt-f.wt-star{box-shadow:inset 3px 0 0 var(--x-warn)!important}
-.wt-fh{display:flex;align-items:center;gap:8px;font-size:15px}
+.wt-fh{display:flex;align-items:center;gap:8px;font-size:15px;min-height:24px}
 .wt-ago{margin-left:auto}
 .wt-pill{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap}
 .wt-pill.g{color:var(--acc-l);background:rgba(var(--rgb),.14)}.wt-pill.y{color:var(--x-warn);background:rgba(245,196,81,.13)}.wt-pill.n{color:var(--hint);background:rgba(255,255,255,.07);font-weight:600}
-.wt-from{font-size:13px;color:var(--hint);margin:6px 0 2px}
+.wt-from{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:13px;color:var(--hint);margin:8px 0 3px}
 .wt-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
 .wt-stats div{border:1px solid var(--x-line);border-radius:11px;padding:6px 8px;background:rgba(0,0,0,.18)}
 .wt-stats small{display:block;color:var(--dim);font-size:10.5px}.wt-stats b{font-size:13.5px}
 .wt-up{color:var(--acc-l)}.wt-dn{color:var(--x-bad)}
-.wt-act{display:flex;gap:6px;margin-top:10px}.wt-act .wt-go{flex:1;height:36px}
-.wt-pri{border:0!important;border-radius:11px;background:var(--acc)!important;color:var(--acc-ink)!important;font:700 13px var(--hd)!important}
+.wt-act{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px 40px;gap:8px;margin-top:12px}
+.wt-b{display:flex!important;align-items:center;justify-content:center!important;text-align:center!important;gap:6px;height:40px;padding:0 12px!important;border-radius:12px;border:1px solid var(--x-line)!important;background:rgba(255,255,255,.035)!important;color:var(--text)!important;font:600 13.5px var(--hd)!important;white-space:nowrap;width:100%;cursor:pointer;box-shadow:none!important}
+.wt-b:hover{background:rgba(255,255,255,.07)!important}
+.wt-b.wt-pri{background:var(--acc)!important;border-color:var(--acc)!important;color:var(--acc-ink)!important;font-weight:700!important}
+.wt-b.wt-pri:hover{filter:brightness(1.07)}
+.wt-b.wt-ic{padding:0!important;font-size:16px!important}.wt-b.wt-ic.on{color:var(--x-warn)!important;border-color:rgba(245,196,81,.5)!important}
+.wt-b.wt-sm{height:34px;width:auto;font-size:12.5px!important}
+.wt-b:focus-visible{outline:2px solid var(--acc-l);outline-offset:2px}
+.wt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:10px;align-items:start}
+.wt-grid .wt-f{margin:0}
 .x-btn.wt-ic{flex:none;width:38px;height:36px;padding:0;font-size:15px}.x-btn.wt-ic.on{color:var(--x-warn)}
 .wt-row{cursor:pointer}.wt-row>span:nth-child(3){text-align:right;font-size:12.5px;line-height:1.25}.wt-chev{color:var(--dim)}
 .wt-tg{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 2px;border-bottom:1px solid rgba(255,255,255,.08);font-size:13.5px}
 .wt-tg:last-child{border:0}
-.wt-sw{flex:none;width:40px;height:24px;border-radius:12px;border:0;background:rgba(255,255,255,.14);position:relative}
+.wt-sw{flex:none;width:42px;height:24px;border-radius:12px;border:0!important;background:rgba(255,255,255,.16)!important;position:relative;padding:0!important;box-shadow:none!important}
 .wt-sw::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:var(--dim);transition:left .15s}
-.wt-sw.on{background:var(--acc)}.wt-sw.on::after{left:19px;background:var(--acc-ink,#04201c)}
+.wt-sw.on{background:var(--acc)!important}.wt-sw.on::after{left:21px;background:var(--acc-ink,#04201c)}
 .wt-pnl{display:flex;align-items:center;gap:2px;color:var(--hint)}.wt-pnl input{width:70px;height:32px;border-radius:9px;border:1px solid var(--x-line);background:rgba(255,255,255,.04);color:var(--text);font:600 13px var(--hd);text-align:right;padding:0 8px}
 @media(prefers-reduced-motion:reduce){.wt-sw::after{transition:none}}
 .nav{border-radius:24px}
@@ -1361,7 +1384,7 @@ function wtRow(a, w){
 // куда ушли деньги / кто продолжил
 function wtSubs(a, w){
   const c = (w.cands || []).slice(0, 3).map(c => `<div class="x-it wt-sub"><span class="x-dot" style="background:${c.sc >= 4 ? "var(--x-acc)" : "var(--x-warn)"}"></span>
-    <div>→ ${xGmS(c.a, "sol")}<div class="x-m">${esc([(c.path || []).length ? "через " + c.path.map(wtShort).join(" → ") : c.how === "совпадение сделок" ? "по совпадению сделок" : "напрямую", c.sol ? wtSol(c.sol) : "", c.co ? "совпало " + c.co + " из " + c.cof : "", c.nw ? "новый кошелёк" : "старый кошелёк"].filter(Boolean).join(" · "))}</div></div>
+    <div>${xGmS(c.a, "sol")}<div class="x-m">${esc([(c.path || []).length ? "через " + c.path.map(wtShort).join(" → ") : c.how === "совпадение сделок" ? "по совпадению сделок" : "напрямую", c.sol ? wtSol(c.sol) : "", c.co ? "совпало " + c.co + " из " + c.cof : "", c.nw ? "новый кошелёк" : "старый кошелёк"].filter(Boolean).join(" · "))}</div></div>
     <span></span><span></span></div>`).join("");
   const p = (w.parked || []).slice(0, 2).map(x => `<div class="x-it wt-sub"><span class="x-dot" style="background:var(--dim)"></span>
     <div>деньги на ${xGmS(x.a, "sol")}<div class="x-m">${esc(wtSol(x.sol))} · жду, куда пойдут</div></div><span></span><span></span></div>`).join("");
@@ -1371,20 +1394,19 @@ function wtSubs(a, w){
 }
 function wtFind(a, f){
   const s = f.s || {}, d = WT.d;
-  const nmF = f.f ? wtNm(f.f, d.w[f.f]) : "";
   const age = f.nw ? (f.cr ? "кошельку " + wtAgo(f.cr) : "новый кошелёк") : "старый кошелёк";
   const money = f.how === "совпадение сделок" || !f.sol ? "деньгами не связан" : "пришло " + wtSol(f.sol) + (f.hops ? " через " + f.hops + (f.hops === 1 ? " прокладку" : " прокладки") : " напрямую");
   const why = [f.co ? f.co + " из " + f.cof + " сделок в том же блоке" : "", money, f.farm ? "похоже на ферму" : ""].filter(Boolean).join(" · ");
   const st = (lbl, v, cls) => `<div><small>${lbl}</small><b class="${cls || ""}">${v}</b></div>`;
   return `<div class="x-card wt-f${f.star ? " wt-star" : ""}">
     <div class="wt-fh">${!f.seen ? `<span class="x-dot" style="background:var(--x-acc)" title="ещё не смотрел"></span>` : ""}${xGmS(a, "sol")}
-      <span class="wt-pill ${f.sc >= 4 ? "g" : "y"}">${f.sc >= 4 ? "точно он" : "возможно"}</span><span class="x-m wt-ago">${wtAgo(f.t)}</span></div>
-    ${f.f ? `<div class="wt-from">продолжение ${xGmS(f.f, "sol")}${nmF ? ` <span class="x-m">· ${esc(nmF)}</span>` : ""} · <span class="wt-pill n">${esc(age)}</span></div>` : ""}
+      <span class="wt-pill ${f.sc >= 4 ? "g" : "y"}">${f.sc >= 4 ? "точно он" : "возможно"}</span><span class="x-m wt-ago">${wtAgo(f.t)} назад</span></div>
+    ${f.f ? `<div class="wt-from">продолжение ${xGmS(f.f, "sol")}<span class="wt-pill n">${esc(age)}</span></div>` : ""}
     <div class="x-m">${esc(why)}</div>
     <div class="wt-stats">${st("PnL 7д", wtUsd(s.pnl), s.pnl == null ? "" : s.pnl >= 0 ? "wt-up" : "wt-dn")}${st("Винрейт", s.wr == null ? "—" : Math.round(s.wr * 100) + "%")}${st("Токенов", s.tk || "—")}${st("Вход", s.inn ? "$" + fmtN(s.inn) : "—")}</div>
-    <div class="wt-act"><button class="wt-go wt-pri" data-wtq="${esc(a)}">Стратегия</button><button class="x-btn x-ghost wt-go" data-wtfl="${esc(a)}">Фильтр</button>
-      <button class="x-btn x-ghost wt-ic${f.star ? " on" : ""}" data-wtstar="${esc(a)}" aria-label="${f.star ? "Убрать из избранного" : "В избранное"}">${f.star ? "★" : "☆"}</button>
-      <button class="x-btn x-ghost wt-ic" data-wthide="${esc(a)}" aria-label="Скрыть">✕</button></div></div>`;
+    <div class="wt-act"><button class="wt-b wt-pri" data-wtq="${esc(a)}">Стратегия</button><button class="wt-b" data-wtfl="${esc(a)}">Фильтр</button>
+      <button class="wt-b wt-ic${f.star ? " on" : ""}" data-wtstar="${esc(a)}" aria-label="${f.star ? "Убрать из избранного" : "В избранное"}">${f.star ? "★" : "☆"}</button>
+      <button class="wt-b wt-ic" data-wthide="${esc(a)}" aria-label="Скрыть">✕</button></div></div>`;
 }
 function wtAlerts(){
   const al = WT.d.al || {};
@@ -1413,7 +1435,7 @@ function watchHTML(){
   const T = WT.tab;
   let b = `<div class="wt-seg"><button data-wttab="f" class="${T === "f" ? "on" : ""}">Находки<i>${vis.length || ""}</i></button><button data-wttab="w" class="${T === "w" ? "on" : ""}">Кошельки<i>${all.length || ""}</i></button><button data-wttab="h" class="${T === "h" ? "on" : ""}">Скрытые<i>${hid.length || ""}</i></button></div>`;
   if (T === "f"){
-    b += vis.length ? vis.map(([a, f]) => wtFind(a, f)).join("")
+    b += vis.length ? `<div class="wt-grid">${vis.map(([a, f]) => wtFind(a, f)).join("")}</div>`
       : `<div class="x-card x-m" style="text-align:center;padding:22px 14px">${all.length ? "Находок пока нет. Когда кто-то из твоих кошельков переедет, новый адрес появится здесь." : "Пусто. Кошелёк появится здесь, когда отправишь стратегию «В Blizz» или добавишь его кнопкой +."}</div>`;
   } else if (T === "w"){
     const cnt = k => all.filter(a => k === "all" || (k === "mine" ? (d.w[a] || {}).extra || (d.extra || []).includes(a) : wtKind(a, d.w[a]) === k)).length;
@@ -1425,7 +1447,7 @@ function watchHTML(){
     b += list.length ? `<div class="x-card x-list">${list.map(a => wtRow(a, d.w[a])).join("")}</div>` : `<div class="x-card x-m">Пусто.</div>`;
     b += wtAlerts();
   } else {
-    b += hid.length ? `<div class="x-card x-list">${hid.map(([a, f]) => `<div class="x-it x-iw">${xIdent(a, "var(--dim)")}<div style="min-width:0">${xGmS(a, "sol")}<div class="x-m">${f.f ? "от " + esc(wtShort(f.f)) : ""}${f.s && f.s.pnl != null ? " · PnL " + esc(wtUsd(f.s.pnl)) : ""}</div></div><span></span><button class="x-btn x-ghost wt-go" data-wtun="${esc(a)}">Вернуть</button></div>`).join("")}</div>`
+    b += hid.length ? `<div class="x-card x-list">${hid.map(([a, f]) => `<div class="x-it x-iw">${xIdent(a, "var(--dim)")}<div style="min-width:0">${xGmS(a, "sol")}<div class="x-m">${f.f ? "от " + esc(wtShort(f.f)) : ""}${f.s && f.s.pnl != null ? " · PnL " + esc(wtUsd(f.s.pnl)) : ""}</div></div><span></span><button class="wt-b wt-sm" data-wtun="${esc(a)}">Вернуть</button></div>`).join("")}</div>`
       : `<div class="x-card x-m" style="text-align:center;padding:22px 14px">Скрытых нет. Нажми ✕ на находке — она уйдёт сюда, и бот про неё больше не напишет.</div>`;
   }
   if (!d.ok) b += `<div class="x-m" style="margin:10px 4px;color:var(--x-bad)">Нет Triton/Solscan в .env — переводы не видно.</div>`;
@@ -1462,7 +1484,7 @@ document.addEventListener("click", e => {
   const o = e.target.closest("[data-wto]"); if (o){ WT.open = WT.open === o.dataset.wto ? "" : o.dataset.wto; render(true); return; }
 });
 // ───────── «Лидеры» (дев, только владелец): за кем заходит копитрейдер + авто раз в сутки ─────────
-const LD = {d: null, loading: false, err: "", addr: "", days: 7, poll: 0};
+const LD = {d: null, loading: false, err: "", addr: "", days: 7, poll: 0, tab: (() => { try { const v = localStorage.getItem("dev_tab"); return v === "subs" ? "subs" : "lead"; } catch (e) { return "lead"; } })()};   // tab — раздел Dev: lead / auto / subs
 const ldPct = x => x === null || x === undefined ? "—" : Math.round(x * 100) + "%";
 const ldUsd = x => x === null || x === undefined ? "—" : (x < 0 ? "−$" : "$") + fmtN(Math.round(Math.abs(x)));
 const ldDur = s => s === null || s === undefined ? "—" : s < 90 ? Math.round(s) + " с" : s < 5400 ? Math.round(s / 60) + " мин" : (s / 3600).toFixed(1) + " ч";
@@ -1579,7 +1601,11 @@ function leadersHTML(){
   if (!LD.d && !LD.loading && !LD.err) setTimeout(ldLoad, 0);
   const d = LD.d || {}, A = d.auto || {}, run = d.state === "run";
   const rowH = (t, sub, right) => `<div class="rh"><div class="rl"><b>${esc(t)}</b>${sub ? `<span>${sub}</span>` : ""}</div>${right || ""}</div>`;
-  let h = topHTML("Dev Mode", "tab", 1) + `<div class="dk dkl"><div class="dl">`;
+  const TB = [["lead", "search", "Лидеры"], ["subs", "wallet", "Подписки"]];   // разделы Dev: независимые категории; авто-поиск — внутри «Лидеров»
+  const soon = SB.d && SB.d.items ? SB.d.items.filter(x => !x.off && x.left != null && x.left <= 3).length : 0;
+  let h = topHTML("Dev Mode", "tab", 1) + `<div class="dvt" role="tablist">${TB.map(([k, i, n]) => `<button role="tab" aria-selected="${LD.tab === k}" class="${LD.tab === k ? "on" : ""}" data-devtab="${k}">${svg(i, 20)}<span>${n}</span>${k === "lead" && (run || A.run) ? `<i class="spin">⠋</i>` : k === "subs" && soon ? `<i class="w">${soon}</i>` : ""}</button>`).join("")}</div>`;
+  if (LD.tab === "subs") return h + `<div class="dk dkl"><div class="dl">${subsHTML()}</div><div class="dr"></div></div>`;
+  h += `<div class="dk dkl"><div class="dl">`;
   // ── ручной поиск
   h += `<div class="sec">За кем заходит копитрейдер</div><div class="sdesc">Кто покупает тот же токен прямо перед ним — и чьи покупки он повторяет</div>
     <div class="card"><div class="row">${rowH("Кошелёк копитрейдера", "до 5 адресов через пробел")}
@@ -1600,7 +1626,7 @@ function leadersHTML(){
     h += `<div class="sdesc" style="margin:8px 4px">Excel и txt с адресами — в чате с ботом.${WEBMODE ? ` <a href="${esc(P.sa + "/api/leaders?xlsx=1&k=" + encodeURIComponent(P.sk || ""))}" target="_blank" rel="noopener">Скачать Excel</a>` : ""}</div></div>`;
   }
   h += `</div><div class="dr">`;
-  // ── авто раз в сутки
+  // ── авто раз в сутки (часть поиска лидеров)
   h += `<div class="sec">Авто раз в сутки</div><div class="sdesc">Пользователи Blizz за сутки → лучшие по прибыли за 7 дней → их лидеры. Отчёт приходит в чат</div>
     <div class="card"><div class="row">${rowH("Каждый день", A.on ? `в ${A.hour}:00 МСК` : "выключено", `<label class="sw"><input type="checkbox" data-ldsw="1"${A.on ? " checked" : ""} aria-label="Авто каждый день"><span></span></label>`)}</div>
     <div class="row">${rowH("Копитрейдеров за раз", "≈2–3 тыс. кредитов Helius на каждого")}<div class="seg">${[3, 5, 8, 12].map(v => `<button data-ldn="${v}" class="${A.n === v ? "on" : ""}">${v}</button>`).join("")}</div></div>
@@ -1618,13 +1644,16 @@ function leadersHTML(){
     if (WEBMODE) h += `<div class="sdesc" style="margin:8px 4px"><a href="${esc(P.sa + "/api/leaders?xlsx=auto&k=" + encodeURIComponent(P.sk || ""))}" target="_blank" rel="noopener">Скачать Excel</a></div>`;
     h += `</div>`;
   }
-  h += subsHTML();
-  // ── тема интерфейса (только владелец; сам Dev всегда бирюзовый)
+  return h + `</div></div>`;
+}
+// Тема интерфейса (Ещё → Внешний вид; только владелец; сам Dev всегда бирюзовый)
+function uiThemeHTML(){
+  let h = "";
   { const nets = [["sol", "Solana", "#14f195"], ["bsc", "BSC", "#f0b90b"], ["rh", "Robinhood", "#3ee07a"], ["arc", "Arc", "#4d8dff"], ["ely", "Elysium", "#e06cf5"]];
     const sw = a => `<span class="sw2">${a.map(c => `<i style="background:${c}"></i>`).join("")}</span>`;
     const op = (k, t, sub, right) => { const on = k === "fix" ? UIT.startsWith("fix:") : UIT === k;
       return `<button class="ut${on ? " on" : ""}" data-uit="${k}" aria-pressed="${on}"><span class="rd"></span><span class="rl"><b>${t}</b><span>${sub}</span></span>${right || ""}</button>`; };
-    h += `<div class="sec">Тема интерфейса</div><div class="sdesc">Цвет всего окна: Главная, Стратегия, Слежка, Ончейн, Ещё. Видишь только ты</div><div class="card">`
+    h += `<div class="sec">Тема интерфейса</div><div class="sdesc">Цвет всего окна. Dev всегда бирюзовый. Видишь только ты</div><div class="card">`
       + op("net", "По сети", "как раньше: каждая сеть в своём цвете", sw(nets.map(x => x[2])))
       + op("dev", "Бирюзовая (как Dev)", "всё окно в бирюзовом на чёрном", sw(["#2dd4bf", "#020304"]))
       + op("lag", "Лагуна", "бирюзовые кнопки, сине-фиолетовые акценты", sw(["#86b2ff", "#2dd4bf", "#5eead4"]))
@@ -1633,13 +1662,16 @@ function leadersHTML(){
       + op("fix", "Цвет одной сети", "выбранный цвет везде, при любой сети")
       + (UIT.startsWith("fix:") ? `<div class="utf">${nets.map(([k, n, c]) => `<button class="${UIT === "fix:" + k ? "on" : ""}" data-uitf="${k}"><i style="background:${c}"></i>${n}</button>`).join("")}</div>` : "")
       + `</div>`; }
-  return h + `</div></div>`;
+  return h;
 }
 document.addEventListener("input", e => { if (e.target.id === "ldin") LD.addr = e.target.value.trim(); });
 document.addEventListener("change", e => { if (e.target.dataset && e.target.dataset.ldsw){ e.stopPropagation(); if (LD.d && LD.d.auto) LD.d.auto.on = e.target.checked; ldLoad("&auto=" + (e.target.checked ? 1 : 0)); } }, true);
 document.addEventListener("keydown", e => { if (e.target.id === "ldin" && e.key === "Enter"){ const b = document.querySelector("[data-ldgo]"); if (b) b.click(); } });
 document.addEventListener("click", e => {
   const dd = e.target.closest("[data-lddays]"); if (dd){ LD.days = +dd.dataset.lddays; render(true); return; }
+  const dvt = e.target.closest("[data-devtab]"); if (dvt){ LD.tab = dvt.dataset.devtab; try { localStorage.setItem("dev_tab", LD.tab); } catch (er) {} render(true); scrollTo(0, 0); return; }
+  const mf = e.target.closest("[data-moref]"); if (mf){ MORE_F = mf.dataset.moref; try { localStorage.setItem("more_f", MORE_F); } catch (er) {} render(true); scrollTo(0, 0); return; }
+  const x2 = e.target.closest("[data-xlth2]"); if (x2){ XL.theme = x2.dataset.xlth2; try { localStorage.setItem("xl_theme", XL.theme); } catch (er) {} render(true); return; }
   const ut = e.target.closest("[data-uit],[data-uitf]"); if (ut){ UIT = ut.dataset.uitf ? "fix:" + ut.dataset.uitf : ut.dataset.uit === "fix" ? (UIT.startsWith("fix:") ? UIT : "fix:sol") : ut.dataset.uit;
     try { localStorage.setItem("ui_theme", UIT); } catch (er) {} render(true); return; }
   if (e.target.closest("[data-ldgo]")){
@@ -1729,10 +1761,29 @@ document.addEventListener("click", e => {
     bootEmpty("Ты вышел на этом устройстве.<br><br>Войти снова — кнопка «🌐 Web App» в боте (или /web)."); }
 });
 // метка сборки: видно внизу «Ещё» и в консоли — сразу понятно, открылась ли новая версия, а не старая из кэша
-const BUILD = "11.12 · 04:00 · Слежка: находки, алерты в Telegram · Dev: подписки, темы окна, Excel «Бирюзовая», значок M";
+const BUILD = "11.12 · 04:50 · Слежка: находки, алерты в Telegram · Dev по разделам (Лидеры, Подписки) · Ещё по папкам · темы окна, Excel «Бирюзовая», значок M";
 try { console.log("LUPA build", BUILD); } catch (e) {}
-function moreHTML(){ const z = zoomGet(); return topHTML("Ещё", true) + (WEBMODE ? `<div class="sec">Веб-версия</div><div class="card" style="margin-bottom:4px"><div class="pc"><button class="btn" data-weblogout="1" style="width:100%;height:44px">Выйти на этом устройстве</button><div class="sm">Браузер забудет вход. Снова войти — кнопка «🌐 Web App» в боте.</div></div></div>` : "") + (isPC() ? `<div class="sec">Размер текста на ПК</div><div class="card" style="margin-bottom:4px"><div class="row"><div class="rh"><div class="rl"><b>Весь интерфейс</b><span>только на компьютере — на телефоне всегда обычный</span></div></div>
-    <div class="seg">${ZOOMS.map(([v, l]) => `<button data-zoom="${v}" class="${Math.abs(z - v) < .01 ? "on" : ""}">${l}</button>`).join("")}</div></div></div>` : "") + `<div class="dkg">` + MORE_GROUPS.map(g => `<div class="dgi">${groupHTML(g, "")}</div>`).join("") + `</div><div class="foot">сборка ${esc(BUILD)}</div>`; }
+let MORE_F = (() => { try { return localStorage.getItem("more_f") || ""; } catch (e) { return ""; } })();   // открытая папка «Ещё»
+const MORE_DIRS = () => {
+  const S = T("search").groups.slice(1), C = T("strat").groups, X = T("excel").groups;
+  return [
+    {k: "look", n: "Внешний вид", d: (P && P.dv ? "тема окна, " : "") + "тема Excel" + (isPC() ? ", размер текста" : ""), i: "eye", c: "#86b2ff"},
+    {k: "parse", n: "Парс", d: "площадки Solana, какие токены брать", i: "search", c: "#14f195", g: S},
+    {k: "copy", n: "Копитрейдинг и бэктест", d: "копи-бот, издержки, сумма и газ", i: "target", c: "#2dd4bf", g: C},
+    {k: "xl", n: "Excel-отчёт", d: "досье, ATH, возраст токена", i: "table", c: "#fbbf24", g: X},
+  ].concat(WEBMODE ? [{k: "web", n: "Веб-версия", d: "выход на этом устройстве", i: "wallet", c: "#e06cf5"}] : []);
+};
+function moreHTML(){ const z = zoomGet(), D = MORE_DIRS(), f = D.find(x => x.k === MORE_F);
+  if (!f) return topHTML("Ещё", true) + `<div class="mfd">${D.map(x => `<button class="mf" data-moref="${x.k}"><span class="ic" style="background:${x.c}22;color:${x.c}">${svg(x.i, 20)}</span><span class="t"><b>${x.n}</b><span>${x.d}</span></span></button>`).join("")}</div><div class="foot">сборка ${esc(BUILD)}</div>`;
+  let h = topHTML("Ещё", true) + `<button class="mfb" data-moref="">${svg("back", 16)}<span>Ещё</span></button><div class="mft">${f.n}</div>`;
+  if (f.k === "look"){
+    if (P && P.dv) h += uiThemeHTML();
+    h += `<div class="sec">Тема Excel</div><div class="sdesc">Как выглядят таблицы в окне. Кнопка над таблицей тоже остаётся</div><div class="card"><div class="row"><div class="seg">${[["light", "Excel"], ["soft", "Мягкая"], ["ink", "Текст"], ["tif", "Бирюзовая"]].map(([k, n]) => `<button class="${XL.theme === k ? "on" : ""}" data-xlth2="${k}">${n}</button>`).join("")}</div></div></div>`;
+    h += (isPC() ? `<div class="sec">Размер текста на ПК</div><div class="card" style="margin-bottom:4px"><div class="row"><div class="rh"><div class="rl"><b>Весь интерфейс</b><span>только на компьютере — на телефоне всегда обычный</span></div></div>
+    <div class="seg">${ZOOMS.map(([v, l]) => `<button data-zoom="${v}" class="${Math.abs(z - v) < .01 ? "on" : ""}">${l}</button>`).join("")}</div></div></div>` : "");
+  } else if (f.k === "web") h += (WEBMODE ? `<div class="sec">Веб-версия</div><div class="card" style="margin-bottom:4px"><div class="pc"><button class="btn" data-weblogout="1" style="width:100%;height:44px">Выйти на этом устройстве</button><div class="sm">Браузер забудет вход. Снова войти — кнопка «🌐 Web App» в боте.</div></div></div>` : "");
+  else h += `<div class="dkg">` + f.g.map(g => `<div class="dgi">${groupHTML(g, "")}</div>`).join("") + `</div>`;
+  return h + `<div class="foot">сборка ${esc(BUILD)}</div>`; }
 function presetSummary(v){
   const parts = [];
   if (num(v.min_pnl_usd)) parts.push("PnL от " + money(v.min_pnl_usd));
