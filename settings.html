@@ -61,6 +61,49 @@
   --mk:linear-gradient(135deg,#f5b8ff,#e06cf5 55%,#ff9f7a);
   --g1:#f5b8ff; --g2:#e06cf5; --g3:#ff9f7a;
 }
+:root[data-theme="lag"]{   /* Dev: тема «Лагуна» — бирюзовый + сине-фиолетовый + мятный */
+  --bg:#03040a; --card:#0a0e18; --card2:#060910; --line:#1a2338; --line2:#111829; --chip:#101a2c;
+  --acc:#2dd4bf; --acc-l:#5eead4; --acc-xl:#ccfbf1; --acc-ink:#032622; --rgb:45,212,191;
+  --pill:#86b2ff; --hline:#1f2f55; --hbg:#03040a; --hint:#c4cad5; --dim:#afb5c2; --mute:#868d9b;
+  --glow:rgba(134,178,255,.5); --glow2:rgba(45,212,191,.3);
+  --mk:linear-gradient(135deg,#86b2ff,#2dd4bf 55%,#5eead4);
+  --g1:#86b2ff; --g2:#2dd4bf; --g3:#5eead4;
+}
+:root[data-theme="dus"]{   /* Dev: тема «Сумерки» — главный сине-фиолетовый, мятный акцент */
+  --bg:#05050d; --card:#0d0e1f; --card2:#080915; --line:#22264a; --line2:#171a35; --chip:#161a38;
+  --acc:#8b9dff; --acc-l:#b4c0ff; --acc-xl:#e0e5ff; --acc-ink:#0a0d2e; --rgb:139,157,255;
+  --pill:#5eead4; --hline:#2a2f5e; --hbg:#04040b; --hint:#c8c9da; --dim:#b2b4c8; --mute:#8a8ca3;
+  --glow:rgba(139,157,255,.55); --glow2:rgba(94,234,212,.28);
+  --mk:linear-gradient(135deg,#b4c0ff,#8b9dff 50%,#5eead4);
+  --g1:#b4c0ff; --g2:#8b9dff; --g3:#5eead4;
+}
+:root[data-theme="aur"]{   /* Dev: тема «Аврора» — все три цвета переливом */
+  --bg:#020406; --card:#08111a; --card2:#050b11; --line:#16283a; --line2:#0f1c2a; --chip:#0d1d2a;
+  --acc:#5eead4; --acc-l:#99f6e4; --acc-xl:#ccfbf1; --acc-ink:#032622; --rgb:94,234,212;
+  --pill:#86b2ff; --hline:#1d3550; --hbg:#020406; --hint:#c3cdd2; --dim:#adb9bf; --mute:#85939a;
+  --glow:rgba(134,178,255,.45); --glow2:rgba(94,234,212,.3);
+  --mk:linear-gradient(135deg,#86b2ff,#2dd4bf 55%,#5eead4);
+  --g1:#86b2ff; --g2:#2dd4bf; --g3:#99f6e4;
+}
+:root[data-theme="aur"] .cta,:root[data-theme="aur"] .btn.pri,:root[data-theme="aur"] .x-solid{background:linear-gradient(90deg,#86b2ff,#2dd4bf 55%,#5eead4)!important;border-color:transparent!important}
+/* Dev → «Подписки» */
+.sb-h{padding:16px}.sb-big{font-size:clamp(30px,8vw,40px);font-weight:700;line-height:1.05}.sb-big small{font-size:15px;color:var(--dim);font-weight:500}
+.sb-bar{display:flex;height:10px;border-radius:99px;overflow:hidden;margin:12px 0 8px;background:var(--card2)}.sb-bar span{display:block;height:100%}
+.sb-leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--dim)}.sb-leg b{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.sb-it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}.sb-r{text-align:right;white-space:nowrap}
+.sb-a{grid-column:1/-1;display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.sb-m{height:6px;border-radius:99px;background:var(--card2);margin-top:8px;overflow:hidden}.sb-m span{display:block;height:100%;background:var(--acc)}
+.sb-f{display:grid;gap:8px}.sb-f .ti{color-scheme:dark}
+/* Dev → «Тема интерфейса» */
+.ut{display:flex;width:100%;gap:12px;align-items:center;text-align:left;background:none;border:0;border-bottom:1px solid var(--line2);color:var(--text);font:inherit;padding:13px 16px;cursor:pointer;min-height:56px}
+.ut:last-child{border-bottom:0}.ut:focus-visible{outline:2px solid var(--acc-l);outline-offset:-2px}
+.ut .rl{flex:1;min-width:0}.ut .rl b{display:block;font-weight:600}.ut .rl span{display:block;color:var(--mute);font-size:12.5px}
+.ut .rd{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center}
+.ut.on .rd{border-color:var(--acc)}.ut.on .rd::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.ut .sw2{display:flex;gap:4px;flex:none}.ut .sw2 i{width:16px;height:16px;border-radius:5px}
+.utf{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 14px 50px}
+.utf button{height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--dim);font:600 13px Onest,sans-serif;padding:0 11px;display:flex;gap:7px;align-items:center;cursor:pointer}
+.utf button i{width:10px;height:10px;border-radius:3px}.utf button.on{border-color:rgba(var(--rgb),.55);color:var(--acc-l);background:rgba(var(--rgb),.12)}
 *{box-sizing:border-box}
 html,body{overflow-x:hidden}
 html,body{transition:background-color .35s;margin:0;background:var(--bg);color:var(--text);font:15px/1.4 Onest,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -1330,6 +1373,91 @@ function ldRow(r){
     <div class="x-m">${esc(m1)}</div><div class="x-m">${esc(m2)}</div>${m3 ? `<div class="x-m">${esc(m3)}</div>` : ""}</div><span></span>
     ${(r.verdict || "")[0] === "✅" || (r.verdict || "")[0] === "~" ? `<button class="x-btn x-ghost wt-go" data-wtq="${esc(r.address)}">Стратегия</button>` : "<span></span>"}</div>`;
 }
+// ───────── Dev → «Подписки»: сколько стоит бот, даты оплат, напоминания (/api/subs, только владелец)
+const SB = {d: null, err: "", loading: false, edit: "", f: {}};
+async function sbLoad(q){
+  if (!P.sa){ SB.err = "Нужен сервер бота (STRAT_API_URL в .env)"; render(true); return; }
+  SB.loading = true;
+  try {
+    const r = await fetch(P.sa + "/api/subs?k=" + encodeURIComponent(P.sk || "") + (q || ""), {cache: "no-store"});
+    if (r.status === 403) throw new Error("Только для владельца бота");
+    if (!r.ok) throw new Error(await r.text() || ("сервер ответил " + r.status));
+    SB.d = await r.json(); SB.err = "";
+    if (SB.d.msg) asToast(SB.d.msg, null, 2200, /Нужно|Нет такой|Дата/.test(SB.d.msg));
+  } catch (e) { SB.err = e.message || "нет связи с ботом"; }
+  SB.loading = false;
+  if (screen === "leaders") render(true);
+}
+const sbUsd = v => v == null ? "? $" : "$" + (Math.round(v * 100) / 100).toLocaleString("en-US");
+const sbFd = s => s ? s.slice(8, 10) + "." + s.slice(5, 7) : "";
+const SB_COL = ["#2dd4bf", "#86b2ff", "#f0b90b", "#e06cf5", "#3ee07a", "#fca5a5"];
+function sbForm(x){
+  const f = SB.f;
+  return `<div class="sb-f"><input class="ti" data-sbf="name" placeholder="Название" value="${esc(f.name ?? (x ? x.name : ""))}">
+    <input class="ti" data-sbf="usd" inputmode="decimal" placeholder="$ в месяц" value="${esc(f.usd ?? (x && x.usd != null ? x.usd : ""))}">
+    <input class="ti" data-sbf="next" type="date" value="${esc(f.next ?? (x ? x.next : ""))}">
+    <div class="sb-a"><button class="btn pri" data-sbsave="${x ? esc(x.id) : ""}">Сохранить</button><button class="btn" data-sbcancel="1">Отмена</button>${x ? `<button class="btn red" data-sbdel="${esc(x.id)}">Удалить</button>` : ""}</div></div>`;
+}
+function subsHTML(){
+  if (!SB.d && !SB.loading && !SB.err) setTimeout(sbLoad, 0);
+  let h = `<div class="sec">Подписки</div><div class="sdesc">Сколько стоит бот в месяц и когда платить. Напоминания приходят в чат</div>`;
+  if (SB.err) return h + `<div class="x-card x-m" style="color:#ff6b6b">${esc(SB.err)}</div>`;
+  const d = SB.d; if (!d) return h + `<div class="x-card x-m"><span class="spin">⠋</span> загружаю…</div>`;
+  const tr = d.triton, act = d.items.filter(x => !x.off);
+  const parts = act.filter(x => x.usd != null).map((x, i) => ({n: x.name, v: +x.usd, c: SB_COL[i % SB_COL.length]}));
+  if (tr && tr.month) parts.push({n: "Triton", v: tr.month, c: "#5eead4"});
+  const tot = d.total || 1;
+  h += `<div class="card"><div class="row sb-h"><div class="sb-big">~${sbUsd(d.total)} <small>/ мес${d.unknown ? " + " + d.unknown + " без цены" : ""}</small></div>
+    <div class="x-m">подписки ${sbUsd(d.subs_month)} · по факту ${sbUsd(d.var_month)}${d.free.length ? " · бесплатных " + d.free.length : ""}</div>
+    <div class="sb-bar">${parts.map(p => `<span style="width:${p.v / tot * 100}%;background:${p.c}"></span>`).join("")}</div>
+    <div class="sb-leg">${parts.map(p => `<span><b style="background:${p.c}"></b>${esc(p.n)} ${sbUsd(p.v)}</span>`).join("")}</div></div>`;
+  h += d.items.map(x => {
+    if (SB.edit === x.id) return `<div class="row">${sbForm(x)}</div>`;
+    const k = x.left, cl = x.off ? "var(--mute)" : k < 0 ? "var(--bad-l)" : k <= 3 ? "var(--warn)" : "var(--acc-l)";
+    const when = x.off ? "не продлеваю" : sbFd(x.next) + " · " + (k < 0 ? "просрочено" : k === 0 ? "сегодня" : "через " + k + " дн");
+    return `<div class="row sb-it"><div><b${x.off ? ' style="color:var(--mute);text-decoration:line-through"' : ""}>${esc(x.name)}</b><div class="x-m">${esc(x.note || "")}</div></div>
+      <div class="sb-r"><b>${sbUsd(x.usd)}</b><div class="x-m" style="color:${cl}">${esc(when)}</div></div>
+      <div class="sb-a">${x.off ? `<button class="btn" data-sbon="${esc(x.id)}">Снова продлеваю</button>` : `<button class="btn pri" data-sbpaid="${esc(x.id)}">Оплатил</button>`}<button class="btn" data-sbedit="${esc(x.id)}">Изменить</button></div></div>`;
+  }).join("");
+  h += d.free.map(f => `<div class="row sb-it"><div><b>${esc(f.name)}</b><div class="x-m">${esc(f.note)}</div></div><div class="sb-r"><b style="color:var(--acc-l)">$0</b><div class="x-m">${esc(f.use)}</div></div></div>`).join("");
+  h += `<div class="row">${SB.edit === "+" ? sbForm(null) : `<button class="btn acc" data-sbedit="+" style="width:100%;height:44px">+ Добавить подписку</button>`}</div></div>`;
+  if (tr){
+    const pct = tr.days_left == null ? 0 : Math.min(100, tr.days_left / 90 * 100);
+    h += `<div class="card" style="margin-top:12px"><div class="row sb-it"><div><b>Triton RPC</b><div class="x-m">по факту · $10 / млн запросов + $0.08 / ГБ</div></div>
+      <div class="sb-r"><b>${tr.left == null ? "баланс?" : sbUsd(tr.left)}</b><div class="x-m">~${sbUsd(tr.day)}/сут${tr.end ? " · до " + sbFd(tr.end) : ""}</div></div>
+      <div style="grid-column:1/-1">${tr.days_left != null ? `<div class="sb-m"><span style="width:${pct}%"></span></div><div class="x-m" style="margin-top:6px">хватит на ~${tr.days_left} дн · потолок $${tr.cap}/сут</div>` : `<div class="x-m">Впиши остаток с сайта Triton — посчитаю, на сколько хватит</div>`}</div>
+      <div class="sb-a"><input class="ti" data-sbf="bal" inputmode="decimal" placeholder="остаток, $" value="${esc(SB.f.bal ?? "")}" style="max-width:140px"><button class="btn acc" data-sbbal="1">Пополнил: записать</button></div></div></div>`;
+  }
+  const c = d.cfg, dd = [[3, "за 3 дня"], [1, "за 1 день"], [0, "в день оплаты"]];
+  h += `<div class="card" style="margin-top:12px"><div class="row"><div class="rh"><div class="rl"><b>Напоминать об оплатах</b><span>подписки и низкий баланс Triton</span></div><label class="sw"><input type="checkbox" data-sbsw="1"${c.on ? " checked" : ""} aria-label="Напоминать об оплатах"><span></span></label></div></div>
+    <div class="row"><div class="rh"><div class="rl"><b>За сколько дней</b><span>можно выбрать несколько</span></div></div><div class="seg">${dd.map(([v, t]) => `<button data-sbday="${v}" class="${c.days.includes(v) ? "on" : ""}">${t}</button>`).join("")}</div></div>
+    <div class="row"><div class="rh"><div class="rl"><b>Время</b><span>по Москве</span></div></div><div class="seg">${[9, 12, 18, 21].map(v => `<button data-sbhour="${v}" class="${c.hour === v ? "on" : ""}">${v}:00</button>`).join("")}</div></div>
+    <div class="row"><div class="rh"><div class="rl"><b>Triton: баланс кончится через</b><span>когда предупредить</span></div></div><div class="seg">${[3, 7, 14].map(v => `<button data-sbbd="${v}" class="${c.bal_days === v ? "on" : ""}">${v} дн</button>`).join("")}</div></div></div>`;
+  return h;
+}
+document.addEventListener("input", e => { const f = e.target.dataset && e.target.dataset.sbf; if (f) SB.f[f] = e.target.value; });
+document.addEventListener("change", e => { if (e.target.dataset && e.target.dataset.sbsw){ e.stopPropagation(); sbLoad("&cfg_on=" + (e.target.checked ? 1 : 0)); } }, true);
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-sbpaid],[data-sbon],[data-sbdel],[data-sbedit],[data-sbsave],[data-sbcancel],[data-sbbal],[data-sbday],[data-sbhour],[data-sbbd]");
+  if (!t || !SB.d) return;
+  const ds = t.dataset, q = encodeURIComponent;
+  if (ds.sbpaid) return sbLoad("&paid=" + q(ds.sbpaid));
+  if (ds.sbon) return sbLoad("&on=" + q(ds.sbon));
+  if (ds.sbdel){ SB.edit = ""; SB.f = {}; return sbLoad("&del=" + q(ds.sbdel)); }
+  if (ds.sbedit){ SB.edit = ds.sbedit; SB.f = {}; render(true); return; }
+  if (ds.sbcancel){ SB.edit = ""; SB.f = {}; render(true); return; }
+  if (ds.sbsave !== undefined){
+    const x = SB.d.items.find(i => i.id === ds.sbsave) || {}, f = SB.f;
+    const name = (f.name ?? x.name ?? "").trim(), next = f.next ?? x.next ?? "", usd = f.usd ?? (x.usd ?? "");
+    if (!name || !/^\d{4}-\d\d-\d\d$/.test(next)){ asToast("Нужны название и дата оплаты", null, 2200, true); return; }
+    SB.edit = ""; SB.f = {};
+    return sbLoad((ds.sbsave ? "&set=" + q(ds.sbsave) : "&add=1") + "&name=" + q(name) + "&usd=" + q(String(usd)) + "&next=" + q(next));
+  }
+  if (ds.sbbal){ const v = parseFloat(String(SB.f.bal || "").replace(",", ".")); if (!(v >= 0)){ asToast("Впиши остаток в $", null, 2000, true); return; } SB.f.bal = ""; return sbLoad("&bal=" + v); }
+  if (ds.sbday !== undefined){ const v = +ds.sbday, s = new Set(SB.d.cfg.days); s.has(v) ? s.delete(v) : s.add(v); return sbLoad("&days=" + [...s].join(",")); }
+  if (ds.sbhour) return sbLoad("&hour=" + ds.sbhour);
+  if (ds.sbbd) return sbLoad("&bal_days=" + ds.sbbd);
+});
 function leadersHTML(){
   if (!LD.d && !LD.loading && !LD.err) setTimeout(ldLoad, 0);
   const d = LD.d || {}, A = d.auto || {}, run = d.state === "run";
@@ -1373,6 +1501,21 @@ function leadersHTML(){
     if (WEBMODE) h += `<div class="sdesc" style="margin:8px 4px"><a href="${esc(P.sa + "/api/leaders?xlsx=auto&k=" + encodeURIComponent(P.sk || ""))}" target="_blank" rel="noopener">Скачать Excel</a></div>`;
     h += `</div>`;
   }
+  h += subsHTML();
+  // ── тема интерфейса (только владелец; сам Dev всегда бирюзовый)
+  { const nets = [["sol", "Solana", "#14f195"], ["bsc", "BSC", "#f0b90b"], ["rh", "Robinhood", "#3ee07a"], ["arc", "Arc", "#4d8dff"], ["ely", "Elysium", "#e06cf5"]];
+    const sw = a => `<span class="sw2">${a.map(c => `<i style="background:${c}"></i>`).join("")}</span>`;
+    const op = (k, t, sub, right) => { const on = k === "fix" ? UIT.startsWith("fix:") : UIT === k;
+      return `<button class="ut${on ? " on" : ""}" data-uit="${k}" aria-pressed="${on}"><span class="rd"></span><span class="rl"><b>${t}</b><span>${sub}</span></span>${right || ""}</button>`; };
+    h += `<div class="sec">Тема интерфейса</div><div class="sdesc">Цвет всего окна: Главная, Стратегия, Слежка, Ончейн, Ещё. Видишь только ты</div><div class="card">`
+      + op("net", "По сети", "как раньше: каждая сеть в своём цвете", sw(nets.map(x => x[2])))
+      + op("dev", "Бирюзовая (как Dev)", "всё окно в бирюзовом на чёрном", sw(["#2dd4bf", "#020304"]))
+      + op("lag", "Лагуна", "бирюзовые кнопки, сине-фиолетовые акценты", sw(["#86b2ff", "#2dd4bf", "#5eead4"]))
+      + op("dus", "Сумерки", "главный сине-фиолетовый, мятные акценты", sw(["#8b9dff", "#5eead4", "#0d0e1f"]))
+      + op("aur", "Аврора", "три цвета переливом, кнопки градиентом", `<span class="sw2"><i style="background:linear-gradient(90deg,#86b2ff,#2dd4bf,#5eead4);width:48px"></i></span>`)
+      + op("fix", "Цвет одной сети", "выбранный цвет везде, при любой сети")
+      + (UIT.startsWith("fix:") ? `<div class="utf">${nets.map(([k, n, c]) => `<button class="${UIT === "fix:" + k ? "on" : ""}" data-uitf="${k}"><i style="background:${c}"></i>${n}</button>`).join("")}</div>` : "")
+      + `</div>`; }
   return h + `</div></div>`;
 }
 document.addEventListener("input", e => { if (e.target.id === "ldin") LD.addr = e.target.value.trim(); });
@@ -1380,6 +1523,8 @@ document.addEventListener("change", e => { if (e.target.dataset && e.target.data
 document.addEventListener("keydown", e => { if (e.target.id === "ldin" && e.key === "Enter"){ const b = document.querySelector("[data-ldgo]"); if (b) b.click(); } });
 document.addEventListener("click", e => {
   const dd = e.target.closest("[data-lddays]"); if (dd){ LD.days = +dd.dataset.lddays; render(true); return; }
+  const ut = e.target.closest("[data-uit],[data-uitf]"); if (ut){ UIT = ut.dataset.uitf ? "fix:" + ut.dataset.uitf : ut.dataset.uit === "fix" ? (UIT.startsWith("fix:") ? UIT : "fix:sol") : ut.dataset.uit;
+    try { localStorage.setItem("ui_theme", UIT); } catch (er) {} render(true); return; }
   if (e.target.closest("[data-ldgo]")){
     const m = (LD.addr || "").match(/[1-9A-HJ-NP-Za-km-z]{32,44}/g);
     if (!m){ asToast("Вставь адрес Solana-кошелька", null, 2200, true); return; }
@@ -1467,7 +1612,7 @@ document.addEventListener("click", e => {
     bootEmpty("Ты вышел на этом устройстве.<br><br>Войти снова — кнопка «🌐 Web App» в боте (или /web)."); }
 });
 // метка сборки: видно внизу «Ещё» и в консоли — сразу понятно, открылась ли новая версия, а не старая из кэша
-const BUILD = "11.12 · 01:50 · тир-лист лидеров: Топ + лист на лидера";
+const BUILD = "11.12 · 03:30 · Dev: подписки и напоминания об оплатах + темы";
 try { console.log("LUPA build", BUILD); } catch (e) {}
 function moreHTML(){ const z = zoomGet(); return topHTML("Ещё", true) + (WEBMODE ? `<div class="sec">Веб-версия</div><div class="card" style="margin-bottom:4px"><div class="pc"><button class="btn" data-weblogout="1" style="width:100%;height:44px">Выйти на этом устройстве</button><div class="sm">Браузер забудет вход. Снова войти — кнопка «🌐 Web App» в боте.</div></div></div>` : "") + (isPC() ? `<div class="sec">Размер текста на ПК</div><div class="card" style="margin-bottom:4px"><div class="row"><div class="rh"><div class="rl"><b>Весь интерфейс</b><span>только на компьютере — на телефоне всегда обычный</span></div></div>
     <div class="seg">${ZOOMS.map(([v, l]) => `<button data-zoom="${v}" class="${Math.abs(z - v) < .01 ? "on" : ""}">${l}</button>`).join("")}</div></div></div>` : "") + `<div class="dkg">` + MORE_GROUPS.map(g => `<div class="dgi">${groupHTML(g, "")}</div>`).join("") + `</div><div class="foot">сборка ${esc(BUILD)}</div>`; }
@@ -1511,13 +1656,20 @@ function navHTML(){
     return `<button class="${on ? "on" : ""}" data-go="${s}">${svg(i, 20)}${l}${n ? `<span class="n">${n}</span>` : ""}</button>`; }).join("");
 }
 const THEME_OF = {sol: "sol", bsc: "bsc", robinhood: "rh", arc: "arc", elysium: "ely"};
+// Dev → «Тема интерфейса» (только владелец): net — по сети (как было), dev — бирюзовая, lag/dus/aur — новые, fix:<тема> — цвет одной сети
+let UIT = (() => { try { return localStorage.getItem("ui_theme") || "net"; } catch (e) { return "net"; } })();
+function uiTheme(t){
+  if (!(P && P.dv) || UIT === "net") return t;
+  if (UIT === "dev") return "def";
+  return UIT.startsWith("fix:") ? UIT.slice(4) : UIT;
+}
 function ensureOc(){
   if (!ocChain){ const ch = (P.ch || []).filter(([v]) => v !== "all"); ocChain = cur["m.chain"] !== "all" ? cur["m.chain"] : (ch[0] || ["sol"])[0]; }
 }
 function applyTheme(){
   if (screen === "onchain") ensureOc();
   const sc = screen === "strat" && typeof xD === "function" && xD() && ST.v !== "list" ? xD().c : null;
-  const t = screen === "leaders" || (screen === "xl" && XL.kind === "lead") ? "def" : THEME_OF[screen === "onchain" ? ocChain : sc || cur["m.chain"]] || "def";   // Dev Mode — всегда тиффани с чёрным
+  const t = screen === "leaders" || (screen === "xl" && XL.kind === "lead") ? "def" : uiTheme(THEME_OF[screen === "onchain" ? ocChain : sc || cur["m.chain"]] || "def");   // Dev Mode — всегда тиффани с чёрным
   if (document.documentElement.dataset.theme === t) return;
   document.documentElement.dataset.theme = t;
   bgFx(t);
