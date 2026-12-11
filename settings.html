@@ -354,6 +354,36 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 
 .wt-add .ti{height:40px;font-size:13.5px}
 .wt-add .btn{height:40px;flex:none}
+.wt-add textarea.ti{height:auto;min-height:64px;padding:9px 12px;resize:vertical;font:500 13px/1.4 var(--hd)}
+.wt-seg{display:flex;gap:4px;padding:3px;border-radius:13px;border:1px solid var(--x-line);background:rgba(255,255,255,.03);margin:6px 0 10px}
+.wt-seg button{flex:1;height:34px;border:0;border-radius:10px;background:none;color:var(--hint);font:600 13px var(--hd)}
+.wt-seg button.on{background:rgba(255,255,255,.08);color:var(--text)}
+.wt-seg i{font-style:normal;color:var(--acc-l);margin-left:4px}
+.wt-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 9px}
+.wt-chips button{height:30px;border-radius:999px;border:1px solid var(--x-line)!important;background:none;color:var(--hint);font:600 12.5px var(--hd);padding:0 11px}
+.wt-chips button.on{border-color:rgba(var(--rgb),.55)!important;color:var(--acc-l);background:rgba(var(--rgb),.1)}
+.wt-f{margin-bottom:9px;padding:13px 14px}
+.wt-f.wt-star{box-shadow:inset 3px 0 0 var(--x-warn)!important}
+.wt-fh{display:flex;align-items:center;gap:8px;font-size:15px}
+.wt-ago{margin-left:auto}
+.wt-pill{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.wt-pill.g{color:var(--acc-l);background:rgba(var(--rgb),.14)}.wt-pill.y{color:var(--x-warn);background:rgba(245,196,81,.13)}.wt-pill.n{color:var(--hint);background:rgba(255,255,255,.07);font-weight:600}
+.wt-from{font-size:13px;color:var(--hint);margin:6px 0 2px}
+.wt-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.wt-stats div{border:1px solid var(--x-line);border-radius:11px;padding:6px 8px;background:rgba(0,0,0,.18)}
+.wt-stats small{display:block;color:var(--dim);font-size:10.5px}.wt-stats b{font-size:13.5px}
+.wt-up{color:var(--acc-l)}.wt-dn{color:var(--x-bad)}
+.wt-act{display:flex;gap:6px;margin-top:10px}.wt-act .wt-go{flex:1;height:36px}
+.wt-pri{border:0!important;border-radius:11px;background:var(--acc)!important;color:var(--acc-ink)!important;font:700 13px var(--hd)!important}
+.x-btn.wt-ic{flex:none;width:38px;height:36px;padding:0;font-size:15px}.x-btn.wt-ic.on{color:var(--x-warn)}
+.wt-row{cursor:pointer}.wt-row>span:nth-child(3){text-align:right;font-size:12.5px;line-height:1.25}.wt-chev{color:var(--dim)}
+.wt-tg{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 2px;border-bottom:1px solid rgba(255,255,255,.08);font-size:13.5px}
+.wt-tg:last-child{border:0}
+.wt-sw{flex:none;width:40px;height:24px;border-radius:12px;border:0;background:rgba(255,255,255,.14);position:relative}
+.wt-sw::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:var(--dim);transition:left .15s}
+.wt-sw.on{background:var(--acc)}.wt-sw.on::after{left:19px;background:var(--acc-ink,#04201c)}
+.wt-pnl{display:flex;align-items:center;gap:2px;color:var(--hint)}.wt-pnl input{width:70px;height:32px;border-radius:9px;border:1px solid var(--x-line);background:rgba(255,255,255,.04);color:var(--text);font:600 13px var(--hd);text-align:right;padding:0 8px}
+@media(prefers-reduced-motion:reduce){.wt-sw::after{transition:none}}
 .nav{border-radius:24px}
 .nav button{border-radius:18px}
 .nav button.on{background:rgba(255,255,255,.08);color:var(--text);box-shadow:none}
@@ -681,6 +711,7 @@ body:has(#abar.on) .as-toast{bottom:calc(156px + env(safe-area-inset-bottom))}
   --text:#1f1f1f;--dim:#444;--mute:#7a7a7a;--acc:#217346;--acc-ink:#fff;--bad:#c0392b;--xg-up:#2e9e5b;--xg-upl:rgba(46,158,91,.5);--xg-dnl:rgba(192,57,43,.5);--xg-lbl:#fff;
   --xx-b-bg:#c6efce;--xx-b-fg:#006100;--xx-s-bg:#ffc7ce;--xx-s-fg:#9c0006;border-color:#bfbfbf;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .xg-pop.xgx[data-th="soft"]{--xx-b-bg:rgba(52,211,153,.16);--xx-b-fg:#6ee7b7;--xx-s-bg:rgba(248,113,113,.16);--xx-s-fg:#fca5a5}
+.xg-pop.xgx[data-th="tif"]{--xx-bg:#050909;--xx-head:#081211;--xx-grid:#16302d;--xx-grid2:#11241f;--xx-hov:#0b1d1b;--xx-btn:#081010;--xx-top:#2dd4bf;--xg-up:#2dd4bf;--xx-b-bg:rgba(45,212,191,.17);--xx-b-fg:#99f6e4;--xx-s-bg:rgba(248,113,113,.15);--xx-s-fg:#fca5a5}
 .xg-pop.xgx[data-th="ink"]{--xx-b-bg:transparent;--xx-b-fg:#6ee7b7;--xx-s-bg:transparent;--xx-s-fg:#fca5a5}
 .xgx .xg-sym{font-family:Calibri,"Segoe UI",Arial,sans-serif;font-size:17px}
 .xgx .xg-lp{border-radius:3px;background:var(--xx-head);color:var(--dim);border-color:var(--xx-grid)}
@@ -813,6 +844,15 @@ body.xlopen{overflow:hidden}
 .xl-th button{height:26px;padding:0 11px;border:0;border-radius:999px;background:none;color:var(--hint);font:600 12px var(--hd);cursor:pointer}
 .xl-th button.on{background:var(--chip);color:var(--text)}
 .xl-wrap.xdk{background:#0c1111}
+.xl-mig{display:inline-block;width:14px;height:14px;margin-left:5px;vertical-align:-3px;cursor:help}.xl-mig svg{display:block}
+/* тема таблицы «Бирюзовая»: чёрный фон, сетка и заголовки с бирюзой */
+.xl-wrap.xtif{background:#050909}
+.xtif .xl{color:#e3efed}
+.xtif .xl td,.xtif .xl th{background:#050909;border-color:#16302d}
+.xtif .xl th,.xtif .xl th.rn,.xtif .xl td.rn{background:#081211;color:#5f8d87}
+.xtif .xl td a,.xtif .xl td .lk{color:#5eead4}
+.xl-tabs.xtif button.on{background:#2dd4bf;color:#032622;font-weight:700}
+.xl-tabs.xtif button.pk.on{background:#2dd4bf;box-shadow:inset 0 -3px 0 var(--pk)}
 .xdk .xl{color:#dfe5e5}
 .xdk .xl td,.xdk .xl th{background:#0c1111;border-color:#202a2a}
 .xdk .xl th,.xdk .xl th.rn,.xdk .xl td.rn{background:#121a1a;color:#7f8b8b}
@@ -901,7 +941,7 @@ const IC = {
 const XW = '<span class="x-wi" aria-hidden="true">!</span>';
 const xSq = c => `<span class="x-sq" style="background:${c}"></span>`;
 const svg = (n, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${IC[n]}</svg>`;
-let P = null, start = {}, base = {}, cur = {}, sel = "", screen = "home", fsub = "", ops = [], renames = {}, review = null, picker = false, saveAsName = "", ocChain = "", runHist = "7d", runQuiet = true;
+let P = null, start = {}, base = {}, cur = {}, sel = "", screen = new URLSearchParams(location.search).get("go") === "watch" ? "watch" : "home", fsub = "", ops = [], renames = {}, review = null, picker = false, saveAsName = "", ocChain = "", runHist = "7d", runQuiet = true;
 
 // убрать эмодзи из текстов, которые присылает бот (этапы парса и ошибки): в апке вместо них значки и цвет
 const noEmo = t => String(t == null ? "" : t).replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{20E3}]/gu, "").replace(/(\d)\s?h\b/g, "$1ч").replace(/\s{2,}/g, " ").trim();
@@ -1262,11 +1302,13 @@ function onchainHTML(){
   h += `<div class="foot">DefiLlama + GMGN${when ? " · обновлено " + when : ""}${o.e ? `<br><span style="color:var(--bad-l)">${esc(o.e)}</span>` : ""}</div>`;
   return h;
 }
-// ───────── «Слежка»: не переехал ли копируемый кошелёк (данные — бот, проверка раз в 3 ч) ─────────
-const WT = {d: null, loading: false, err: "", add: "", poll: 0};
+// ───────── «Слежка»: находки (новые кошельки тех, за кем следим) + не переехал ли копируемый кошелёк (бот, раз в 3 ч) ─────────
+const WT = {d: null, loading: false, err: "", add: "", poll: 0, tab: "f", flt: "all", open: "", boot: 0};
 const wtAgo = t => { if (!t) return "—"; const m = Math.max(0, (Date.now() / 1000 - t) / 60); return m < 60 ? Math.round(m) + " мин" : m < 2880 ? Math.round(m / 60) + " ч" : Math.round(m / 1440) + " дн"; };
 const wtShort = a => a ? a.slice(0, 4) + "…" + a.slice(-4) : "";
 const wtSol = x => x === null || x === undefined ? "—" : (+x >= 100 ? Math.round(x) : (+x).toFixed(+x >= 10 ? 1 : 2)) + " SOL";
+const wtUsd = x => x === null || x === undefined ? "—" : (x > 0 ? "+" : x < 0 ? "−" : "") + "$" + fmtN(Math.round(Math.abs(x)));
+const wtNew = () => { const f = (WT.d && WT.d.finds) || {}; return Object.values(f).filter(x => !x.hide && !x.seen).length; };
 async function wtLoad(){
   if (!P.sa){ WT.err = "Нужен сервер бота (STRAT_API_URL в .env)"; return; }
   WT.loading = true; WT.err = "";
@@ -1280,69 +1322,144 @@ async function wtLoad(){
   WT.loading = false;
   clearTimeout(WT.poll);
   if (WT.d && WT.d.run) WT.poll = setTimeout(() => { if (screen === "watch") wtLoad(); }, 8000);   // идёт проверка — обновляем сами
-  if (screen === "watch") render(true);
+  if (screen === "watch") render(true); else { const nv = document.getElementById("nav"); if (nv) nv.innerHTML = navHTML(); }
 }
-async function wtPost(body){
+async function wtPost(body, reload = true){
   try {
     const r = await fetch(P.sa + "/api/moved?k=" + encodeURIComponent(P.sk || ""), {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
     const j = await r.json();
     if (!j.ok) asToast(j.err || "Не получилось", null, 2400, true);
-  } catch (e) { asToast("Нет связи с ботом", null, 2400, true); }
-  wtLoad();
+    if (reload) wtLoad();
+    return j;
+  } catch (e) { asToast("Нет связи с ботом", null, 2400, true); return {}; }
+}
+// отметка находки — сразу в окне, бот сохраняет в фоне
+function wtMark(a, act){
+  const f = WT.d && WT.d.finds && WT.d.finds[a]; if (!f) return;
+  if (act === "seen") f.seen = 1; else if (act === "star"){ f.star = 1; f.seen = 1; } else if (act === "unstar") f.star = 0;
+  else if (act === "hide"){ f.hide = 1; f.star = 0; } else if (act === "unhide") f.hide = 0;
+  render(true); wtPost({act, addr: a}, false);
 }
 const WT_ST = {moved: ["переехал", "var(--x-acc)"], maybe: ["похоже на переезд", "var(--x-warn)"], dead: ["не торгует", "var(--x-bad)"],
   routine: ["торгует", "var(--x-acc)"], ok: ["торгует", "var(--x-acc)"], silent: ["замолчал", "var(--x-warn)"]};
+const wtKind = (a, w) => !w ? "" : w.v === "moved" || w.v === "maybe" ? "moved" : w.st === "silent" ? "silent" : w.v === "dead" ? "dead" : "ok";
+const wtNm = (a, w) => (w && w.nm) || ((ST.bm || {})[a] && ST.bm[a].nm) || "";
 function wtRow(a, w){
   const k = w ? ((w.v === "ok" || w.v === "maybe") && w.st === "silent" ? "silent" : w.v) : "";
   const [lbl, col] = WT_ST[k] || ["не проверен", "var(--dim)"];
-  const nm = w && w.nm || (ST.bm || {})[a] && ST.bm[a].nm || (w && w.extra ? "свой" : "");
+  const nm = wtNm(a, w) || (w && w.extra ? "свой" : "");
   const hot = w && (w.v === "moved" || w.v === "maybe");
-  const m1 = w && w.last ? "покупал " + wtAgo(w.last) + " назад" : "";
-  const m2 = hot && w.out_n ? "вывел " + wtSol(w.out_sol) + (hot && w.bal != null ? " · осталось " + wtSol(w.bal) : "") : "";
-  return `<div class="x-it x-iw">${xIdent(a, col)}<div style="min-width:0">${xGmS(a, "sol")}${nm ? ` <span class="x-m">· ${esc(nm)}</span>` : ""}
-    <div class="x-m"><span class="wt-st" style="color:${col}">${lbl}</span>${m1 ? " · " + esc(m1) : ""}</div>${m2 ? `<div class="x-m">${esc(m2)}</div>` : ""}</div>
-    <span></span>${w && w.extra ? `<button class="wt-x" data-wtdel="${esc(a)}" aria-label="Убрать из слежки">${svg("close", 16)}</button>` : "<span></span>"}</div>`;
+  const m1 = w && w.last ? (w.st === "silent" || w.v === "dead" ? "не покупал " : "покупал ") + wtAgo(w.last) + (w.st === "silent" || w.v === "dead" ? "" : " назад") : "";
+  const m2 = hot && w.out_n ? "вывел " + wtSol(w.out_sol) : "";
+  const s = (WT.d.finds && WT.d.finds[a] && WT.d.finds[a].s) || null;
+  const path = w && ((w.cands || []).length || (w.parked || []).length || w.lost);
+  return `<div class="x-it x-iw wt-row"${path ? ` data-wto="${esc(a)}"` : ""}>${xIdent(a, col)}<div style="min-width:0">${xGmS(a, "sol")}${nm ? ` <span class="x-m">· ${esc(nm)}</span>` : ""}
+    <div class="x-m"><span class="wt-st" style="color:${col}">${lbl}</span>${m1 ? " · " + esc(m1) : ""}${m2 ? " · " + esc(m2) : ""}${path ? ` <span class="wt-chev">${WT.open === a ? "▴" : "▾"}</span>` : ""}</div></div>
+    <span>${s && s.pnl != null ? `<span class="x-m">PnL 7д</span><br><b class="${s.pnl >= 0 ? "wt-up" : "wt-dn"}">${wtUsd(s.pnl)}</b>` : ""}</span>${w && w.extra ? `<button class="wt-x" data-wtdel="${esc(a)}" aria-label="Убрать из слежки">${svg("close", 16)}</button>` : "<span></span>"}</div>`
+    + (WT.open === a && path ? wtSubs(a, w) : "");
 }
+// куда ушли деньги / кто продолжил
 function wtSubs(a, w){
-  const c = (w.cands || []).slice(0, 2).map(c => `<div class="x-it wt-sub"><span class="x-dot" style="background:${c.sc >= 4 ? "var(--x-acc)" : "var(--x-warn)"}"></span>
-    <div>→ ${xGmS(c.a, "sol")}<div class="x-m">${esc([c.co ? "совпали сделки: " + c.co + " из " + c.cof : "", c.nw ? (c.cr ? "новый, создан " + wtAgo(c.cr) + " назад" : "новый") : "старый кошелёк", c.r ? "вход ×" + c.r : "", c.farm ? "похоже на ферму" : ""].filter(Boolean).join(" · "))}</div></div>
-    <span></span><button class="x-btn x-ghost wt-go" data-wtq="${esc(c.a)}">Стратегия</button></div>`).join("");
-  const p = !c ? (w.parked || []).slice(0, 1).map(x => `<div class="x-it wt-sub"><span class="x-dot" style="background:var(--dim)"></span>
-    <div>деньги на ${xGmS(x.a, "sol")}<div class="x-m">${esc(wtSol(x.sol))} · жду, куда пойдут</div></div><span></span><span></span></div>`).join("") : "";
+  const c = (w.cands || []).slice(0, 3).map(c => `<div class="x-it wt-sub"><span class="x-dot" style="background:${c.sc >= 4 ? "var(--x-acc)" : "var(--x-warn)"}"></span>
+    <div>→ ${xGmS(c.a, "sol")}<div class="x-m">${esc([(c.path || []).length ? "через " + c.path.map(wtShort).join(" → ") : c.how === "совпадение сделок" ? "по совпадению сделок" : "напрямую", c.sol ? wtSol(c.sol) : "", c.co ? "совпало " + c.co + " из " + c.cof : "", c.nw ? "новый кошелёк" : "старый кошелёк"].filter(Boolean).join(" · "))}</div></div>
+    <span></span><span></span></div>`).join("");
+  const p = (w.parked || []).slice(0, 2).map(x => `<div class="x-it wt-sub"><span class="x-dot" style="background:var(--dim)"></span>
+    <div>деньги на ${xGmS(x.a, "sol")}<div class="x-m">${esc(wtSol(x.sol))} · жду, куда пойдут</div></div><span></span><span></span></div>`).join("");
   const l = !c && !p && w.lost ? `<div class="x-it wt-sub"><span class="x-dot" style="background:var(--dim)"></span>
     <div class="x-m">деньги ушли на биржу или в обмен — дальше след не видно</div><span></span><span></span></div>` : "";
   return c + p + l;
 }
+function wtFind(a, f){
+  const s = f.s || {}, d = WT.d;
+  const nmF = f.f ? wtNm(f.f, d.w[f.f]) : "";
+  const age = f.nw ? (f.cr ? "кошельку " + wtAgo(f.cr) : "новый кошелёк") : "старый кошелёк";
+  const money = f.how === "совпадение сделок" || !f.sol ? "деньгами не связан" : "пришло " + wtSol(f.sol) + (f.hops ? " через " + f.hops + (f.hops === 1 ? " прокладку" : " прокладки") : " напрямую");
+  const why = [f.co ? f.co + " из " + f.cof + " сделок в том же блоке" : "", money, f.farm ? "похоже на ферму" : ""].filter(Boolean).join(" · ");
+  const st = (lbl, v, cls) => `<div><small>${lbl}</small><b class="${cls || ""}">${v}</b></div>`;
+  return `<div class="x-card wt-f${f.star ? " wt-star" : ""}">
+    <div class="wt-fh">${!f.seen ? `<span class="x-dot" style="background:var(--x-acc)" title="ещё не смотрел"></span>` : ""}${xGmS(a, "sol")}
+      <span class="wt-pill ${f.sc >= 4 ? "g" : "y"}">${f.sc >= 4 ? "точно он" : "возможно"}</span><span class="x-m wt-ago">${wtAgo(f.t)}</span></div>
+    ${f.f ? `<div class="wt-from">продолжение ${xGmS(f.f, "sol")}${nmF ? ` <span class="x-m">· ${esc(nmF)}</span>` : ""} · <span class="wt-pill n">${esc(age)}</span></div>` : ""}
+    <div class="x-m">${esc(why)}</div>
+    <div class="wt-stats">${st("PnL 7д", wtUsd(s.pnl), s.pnl == null ? "" : s.pnl >= 0 ? "wt-up" : "wt-dn")}${st("Винрейт", s.wr == null ? "—" : Math.round(s.wr * 100) + "%")}${st("Токенов", s.tk || "—")}${st("Вход", s.inn ? "$" + fmtN(s.inn) : "—")}</div>
+    <div class="wt-act"><button class="wt-go wt-pri" data-wtq="${esc(a)}">Стратегия</button><button class="x-btn x-ghost wt-go" data-wtfl="${esc(a)}">Фильтр</button>
+      <button class="x-btn x-ghost wt-ic${f.star ? " on" : ""}" data-wtstar="${esc(a)}" aria-label="${f.star ? "Убрать из избранного" : "В избранное"}">${f.star ? "★" : "☆"}</button>
+      <button class="x-btn x-ghost wt-ic" data-wthide="${esc(a)}" aria-label="Скрыть">✕</button></div></div>`;
+}
+function wtAlerts(){
+  const al = WT.d.al || {};
+  const row = (k, t, sub) => `<div class="wt-tg"><div>${t}<div class="x-m">${sub}</div></div><button class="wt-sw${al[k] ? " on" : ""}" data-wtal="${k}" role="switch" aria-checked="${al[k] ? "true" : "false"}" aria-label="${esc(t)}"></button></div>`;
+  return `<div class="x-sec">Алерты в Telegram</div><div class="x-card x-list">`
+    + row("strong", "🟢 Сильная находка", "сразу, отдельным сообщением")
+    + row("moved", "🔀 Кошелёк переехал или замолчал", "сразу")
+    + row("maybe", "🟡 Возможные находки", "одной сводкой после проверки")
+    + row("parked", "⏳ Деньги лежат на прокладке", "обычно шум")
+    + `<div class="wt-tg"><div>Не присылать находки с PnL 7д ниже<div class="x-m">пусто — присылать все</div></div><span class="wt-pnl">$<input id="wtpnl" inputmode="numeric" value="${al.min_pnl == null ? "" : esc(String(al.min_pnl))}" placeholder="—"></span></div>`
+    + `</div><div class="x-m" style="margin:6px 4px 0">Про каждую находку и каждый переезд бот пишет один раз.</div>`;
+}
 function watchHTML(){
   if (!WT.d && !WT.loading && !WT.err) setTimeout(wtLoad, 0);
   const d = WT.d;
-  let h = topHTML("Слежка", "tab", 1) + `<div class="wt-bar"><span class="x-m">${d && d.run ? "проверяю…" : d && d.t ? "обновлено " + wtAgo(d.t) + " назад" : ""}</span>
-    <span style="display:flex;gap:6px;flex:none"><button class="ocref ico" data-wtplus="1" aria-label="Добавить кошелёк">${svg("plus", 16)}</button><button class="ocref" data-wtrun="1"${d && d.run ? " disabled" : ""}>${d && d.run ? "Проверяю…" : svg("refresh", 15) + "Проверить"}</button></span></div>`;
-  if (WT.open) h += `<div class="wt-add"><input class="ti" id="wtin" placeholder="адрес Solana" value="${esc(WT.add)}" autocomplete="off" spellcheck="false"><button class="btn pri" data-wtadd="1">Добавить</button></div>`;
+  const nNew = d ? wtNew() : 0;
+  let h = topHTML("Слежка", "tab", 1) + `<div class="wt-bar"><span class="x-m">${d && d.run ? "проверяю…" : d && d.t ? "проверено " + wtAgo(d.t) + " назад" : ""}${nNew ? ` · <b style="color:var(--acc-l)">новых: ${nNew}</b>` : ""}</span>
+    <span style="display:flex;gap:6px;flex:none"><button class="ocref ico" data-wtplus="1" aria-label="Добавить кошельки">${svg("plus", 16)}</button><button class="ocref" data-wtrun="1"${d && d.run ? " disabled" : ""}>${d && d.run ? "Проверяю…" : svg("refresh", 15) + "Проверить"}</button></span></div>`;
+  if (WT.open === "+") h += `<div class="wt-add"><textarea class="ti" id="wtin" rows="3" placeholder="адреса Solana, по одному в строке (до 30)" autocomplete="off" spellcheck="false">${esc(WT.add)}</textarea><button class="btn pri" data-wtadd="1">Добавить</button></div>`;
   if (WT.err) return h + `<div class="x"><div class="x-card x-m" style="margin-top:10px">${esc(WT.err)}</div></div>`;
   if (!d) return h + `<div class="x"><div class="x-card x-m" style="margin-top:10px">Загружаю…</div></div>`;
   const all = [...new Set([...(d.bz || []), ...(d.extra || []), ...Object.keys(d.w || {})])];
-  if (!all.length) return h + `<div class="x"><div class="x-card x-m" style="margin-top:10px">Пусто. Кошелёк появится здесь, когда отправишь стратегию «В Blizz».</div></div>`;
-  const hot = all.filter(a => d.w[a] && (["moved", "maybe"].includes(d.w[a].v) || d.w[a].st === "silent"))
-    .sort((x, y) => (d.w[x].v === "moved" ? 0 : 1) - (d.w[y].v === "moved" ? 0 : 1));
-  const calm = all.filter(a => !hot.includes(a));
-  let b = "";
-  if (hot.length) b += `<div class="x-sec">Посмотреть</div>` + hot.map(a => `<div class="x-card x-list" style="margin-bottom:8px">${wtRow(a, d.w[a])}${wtSubs(a, d.w[a])}</div>`).join("");
-  if (calm.length) b += `<div class="x-sec">${hot.length ? "Остальные" : "Все кошельки"}</div><div class="x-card x-list">${calm.map(a => wtRow(a, d.w[a])).join("")}</div>`;
-  if (!d.ok) b += `<div class="x-m" style="margin:10px 4px;color:var(--x-bad)">Нет ключа Solscan в .env — переводы не видно.</div>`;
+  const F = Object.entries(d.finds || {});
+  const vis = F.filter(([, f]) => !f.hide).sort((x, y) => (y[1].star || 0) - (x[1].star || 0) || (x[1].seen || 0) - (y[1].seen || 0) || (y[1].tl || y[1].t || 0) - (x[1].tl || x[1].t || 0));
+  const hid = F.filter(([, f]) => f.hide);
+  const T = WT.tab;
+  let b = `<div class="wt-seg"><button data-wttab="f" class="${T === "f" ? "on" : ""}">Находки<i>${vis.length || ""}</i></button><button data-wttab="w" class="${T === "w" ? "on" : ""}">Кошельки<i>${all.length || ""}</i></button><button data-wttab="h" class="${T === "h" ? "on" : ""}">Скрытые<i>${hid.length || ""}</i></button></div>`;
+  if (T === "f"){
+    b += vis.length ? vis.map(([a, f]) => wtFind(a, f)).join("")
+      : `<div class="x-card x-m" style="text-align:center;padding:22px 14px">${all.length ? "Находок пока нет. Когда кто-то из твоих кошельков переедет, новый адрес появится здесь." : "Пусто. Кошелёк появится здесь, когда отправишь стратегию «В Blizz» или добавишь его кнопкой +."}</div>`;
+  } else if (T === "w"){
+    const cnt = k => all.filter(a => k === "all" || (k === "mine" ? (d.w[a] || {}).extra || (d.extra || []).includes(a) : wtKind(a, d.w[a]) === k)).length;
+    const fl = [["all", "Все"], ["moved", "Переехали"], ["silent", "Замолчали"], ["ok", "Торгуют"], ["dead", "Не торгуют"], ["mine", "Свои"]].filter(([k]) => k === "all" || cnt(k));
+    if (!fl.some(([k]) => k === WT.flt)) WT.flt = "all";
+    const list = all.filter(a => WT.flt === "all" || (WT.flt === "mine" ? (d.w[a] || {}).extra || (d.extra || []).includes(a) : wtKind(a, d.w[a]) === WT.flt))
+      .sort((x, y) => ["moved", "silent", "ok", "dead", ""].indexOf(wtKind(x, d.w[x])) - ["moved", "silent", "ok", "dead", ""].indexOf(wtKind(y, d.w[y])));
+    b += `<div class="wt-chips">${fl.map(([k, n]) => `<button data-wtflt="${k}" class="${WT.flt === k ? "on" : ""}">${n} ${cnt(k)}</button>`).join("")}</div>`;
+    b += list.length ? `<div class="x-card x-list">${list.map(a => wtRow(a, d.w[a])).join("")}</div>` : `<div class="x-card x-m">Пусто.</div>`;
+    b += wtAlerts();
+  } else {
+    b += hid.length ? `<div class="x-card x-list">${hid.map(([a, f]) => `<div class="x-it x-iw">${xIdent(a, "var(--dim)")}<div style="min-width:0">${xGmS(a, "sol")}<div class="x-m">${f.f ? "от " + esc(wtShort(f.f)) : ""}${f.s && f.s.pnl != null ? " · PnL " + esc(wtUsd(f.s.pnl)) : ""}</div></div><span></span><button class="x-btn x-ghost wt-go" data-wtun="${esc(a)}">Вернуть</button></div>`).join("")}</div>`
+      : `<div class="x-card x-m" style="text-align:center;padding:22px 14px">Скрытых нет. Нажми ✕ на находке — она уйдёт сюда, и бот про неё больше не напишет.</div>`;
+  }
+  if (!d.ok) b += `<div class="x-m" style="margin:10px 4px;color:var(--x-bad)">Нет Triton/Solscan в .env — переводы не видно.</div>`;
   return h + `<div class="x">${b}</div>`;
 }
-document.addEventListener("input", e => { if (e.target.id === "wtin") WT.add = e.target.value.trim(); });
+document.addEventListener("input", e => { if (e.target.id === "wtin") WT.add = e.target.value; });
+document.addEventListener("change", e => {
+  if (e.target.id !== "wtpnl") return;
+  const v = e.target.value.replace(/[^\d.\-]/g, ""); const n = v === "" ? null : +v;
+  if (v !== "" && !isFinite(n)) return;
+  if (WT.d && WT.d.al) WT.d.al.min_pnl = n; wtPost({act: "al", al: {min_pnl: n}}, false);
+});
 document.addEventListener("click", e => {
-  if (e.target.closest("[data-wtplus]")){ WT.open = !WT.open; render(true); if (WT.open) setTimeout(() => { const i = document.getElementById("wtin"); if (i) i.focus(); }, 0); return; }
+  if (screen !== "watch") return;
+  if (e.target.closest("[data-wtplus]")){ WT.open = WT.open === "+" ? "" : "+"; render(true); if (WT.open) setTimeout(() => { const i = document.getElementById("wtin"); if (i) i.focus(); }, 0); return; }
   if (e.target.closest("[data-wtrun]")){ if (WT.d) WT.d.run = true; render(true); wtPost({act: "run"}); return; }
   if (e.target.closest("[data-wtadd]")){
-    const m = (WT.add || "").match(/[1-9A-HJ-NP-Za-km-z]{32,44}/);
-    if (!m){ asToast("Вставь адрес Solana-кошелька", null, 2200, true); return; }
-    WT.add = ""; WT.open = false; if (WT.d) WT.d.run = true; render(true); wtPost({act: "add", addr: m[0]}); return;
+    const n = ((WT.add || "").match(/[1-9A-HJ-NP-Za-km-z]{32,44}/g) || []).length;
+    if (!n){ asToast("Вставь адреса Solana-кошельков", null, 2200, true); return; }
+    const text = WT.add; WT.add = ""; WT.open = ""; WT.tab = "w"; if (WT.d) WT.d.run = true; render(true);
+    wtPost({act: "addmany", text}).then(j => { if (j && j.ok) xToast("В слежку добавлено: " + j.n, 2000); }); return;
   }
+  if (e.target.closest("[data-xgm]")) return;
+  const tb = e.target.closest("[data-wttab]"); if (tb){ WT.tab = tb.dataset.wttab; render(true); return; }
+  const fl = e.target.closest("[data-wtflt]"); if (fl){ WT.flt = fl.dataset.wtflt; render(true); return; }
+  const sw = e.target.closest("[data-wtal]"); if (sw && WT.d){ const k = sw.dataset.wtal; WT.d.al = WT.d.al || {}; WT.d.al[k] = WT.d.al[k] ? 0 : 1; render(true); wtPost({act: "al", al: {[k]: WT.d.al[k]}}, false); return; }
+  const st = e.target.closest("[data-wtstar]"); if (st){ const a = st.dataset.wtstar; wtMark(a, (WT.d.finds[a] || {}).star ? "unstar" : "star"); return; }
+  const hd = e.target.closest("[data-wthide]"); if (hd){ const a = hd.dataset.wthide; wtMark(a, "hide"); asToast("Скрыто", () => wtMark(a, "unhide"), 3000); return; }
+  const un = e.target.closest("[data-wtun]"); if (un){ wtMark(un.dataset.wtun, "unhide"); return; }
+  const fi = e.target.closest("[data-wtfl]"); if (fi){ const a = fi.dataset.wtfl; if (WT.d.finds[a]) WT.d.finds[a].seen = 1; render(true);
+    wtPost({act: "filter", addr: a}, false).then(j => { if (j && j.ok) xToast("Отправил в чат бота — выбери, что дальше", 2400); }); return; }
   const dl = e.target.closest("[data-wtdel]"); if (dl){ wtPost({act: "del", addr: dl.dataset.wtdel}); return; }
-  const q = e.target.closest("[data-wtq]"); if (q){ screen = "strat"; stLoad(); qOpen(q.dataset.wtq, "sol", "30d", "list"); return; }
+  const q = e.target.closest("[data-wtq]"); if (q){ const a = q.dataset.wtq; if (WT.d && WT.d.finds && WT.d.finds[a] && !WT.d.finds[a].seen) wtMark(a, "seen"); screen = "strat"; stLoad(); qOpen(a, "sol", "30d", "list"); return; }
+  const o = e.target.closest("[data-wto]"); if (o){ WT.open = WT.open === o.dataset.wto ? "" : o.dataset.wto; render(true); return; }
 });
 // ───────── «Лидеры» (дев, только владелец): за кем заходит копитрейдер + авто раз в сутки ─────────
 const LD = {d: null, loading: false, err: "", addr: "", days: 7, poll: 0};
@@ -1612,7 +1729,7 @@ document.addEventListener("click", e => {
     bootEmpty("Ты вышел на этом устройстве.<br><br>Войти снова — кнопка «🌐 Web App» в боте (или /web)."); }
 });
 // метка сборки: видно внизу «Ещё» и в консоли — сразу понятно, открылась ли новая версия, а не старая из кэша
-const BUILD = "11.12 · 03:30 · Dev: подписки и напоминания об оплатах + темы";
+const BUILD = "11.12 · 04:00 · Слежка: находки, алерты в Telegram · Dev: подписки, темы окна, Excel «Бирюзовая», значок M";
 try { console.log("LUPA build", BUILD); } catch (e) {}
 function moreHTML(){ const z = zoomGet(); return topHTML("Ещё", true) + (WEBMODE ? `<div class="sec">Веб-версия</div><div class="card" style="margin-bottom:4px"><div class="pc"><button class="btn" data-weblogout="1" style="width:100%;height:44px">Выйти на этом устройстве</button><div class="sm">Браузер забудет вход. Снова войти — кнопка «🌐 Web App» в боте.</div></div></div>` : "") + (isPC() ? `<div class="sec">Размер текста на ПК</div><div class="card" style="margin-bottom:4px"><div class="row"><div class="rh"><div class="rl"><b>Весь интерфейс</b><span>только на компьютере — на телефоне всегда обычный</span></div></div>
     <div class="seg">${ZOOMS.map(([v, l]) => `<button data-zoom="${v}" class="${Math.abs(z - v) < .01 ? "on" : ""}">${l}</button>`).join("")}</div></div></div>` : "") + `<div class="dkg">` + MORE_GROUPS.map(g => `<div class="dgi">${groupHTML(g, "")}</div>`).join("") + `</div><div class="foot">сборка ${esc(BUILD)}</div>`; }
@@ -1651,7 +1768,8 @@ function navHTML(){
   const it = [["home", "home", "Главная"], ["strat", "strat", "Стратегия"], ["watch", "eye", "Слежка"], ["onchain", "pulse", "Ончейн"], ["more", "more", "Ещё"]];
   if (P && P.dv) it.splice(4, 0, ["leaders", "cap", "Dev"]);   // дев-режим — только у владельца
   const nv = document.getElementById("nav"); if (nv) nv.classList.toggle("nav6", it.length > 5);
-  return it.map(([s, i, l]) => { const n = s === "home" ? scrCount("home") + scrCount("filters") + scrCount("presets") : scrCount(s);
+  if (P && P.sa && !WT.d && !WT.loading && !WT.boot){ WT.boot = 1; setTimeout(wtLoad, 1500); }   // для числа новых находок на «Слежке»
+  return it.map(([s, i, l]) => { const n = s === "home" ? scrCount("home") + scrCount("filters") + scrCount("presets") : s === "watch" ? (WT.d ? wtNew() : 0) : scrCount(s);
     const on = screen === s || (s === "home" && (screen === "filters" || screen === "presets" || (screen === "xl" && XL.kind !== "lead"))) || (s === "leaders" && screen === "xl" && XL.kind === "lead");
     return `<button class="${on ? "on" : ""}" data-go="${s}">${svg(i, 20)}${l}${n ? `<span class="n">${n}</span>` : ""}</button>`; }).join("");
 }
@@ -4273,7 +4391,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && XG.el && !
 window.addEventListener("resize", () => { if (XG.el && !XG.el.hidden) xgDraw(); });
 document.addEventListener("scroll", () => { if (XG.el && !XG.el.hidden && !XG.el.classList.contains("dock") && matchMedia("(hover: hover)").matches) xgClose(); }, true);
 // ===== Результаты парса в окне: тот же Excel умного фильтра (листы, заливки, форматы) + сортировка, переходы, график =====
-const XL = {full: (() => { try { return localStorage.getItem("xl_full") === "1"; } catch (e) { return false; } })(), theme: (() => { try { return localStorage.getItem("xl_theme") || "dark"; } catch (e) { return "dark"; } })(), open: {}, showDone: false, local: false, items: null, loading: false, err: "", id: null, meta: null, names: [], sheets: {}, i: 0, sort: {}, busy: false};
+const XL = {full: (() => { try { return localStorage.getItem("xl_full") === "1"; } catch (e) { return false; } })(), theme: (() => { try { const v = localStorage.getItem("xl_theme"); return !v || v === "dark" ? "tif" : v; } catch (e) { return "tif"; } })(), open: {}, showDone: false, local: false, items: null, loading: false, err: "", id: null, meta: null, names: [], sheets: {}, i: 0, sort: {}, busy: false};
 const xlLet = i => { let s = ""; i++; while (i){ const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = (i - m - 1) / 26; } return s; };
 async function xlList(){
   if (!(P && P.sa && P.sk)){ XL.err = "Нужен сервер бота (STRAT_API_URL в .env)"; render(true); return; }
@@ -4357,7 +4475,7 @@ function xlHTML(){
     return h + xlListHTML(it);
   }
   const sh = XL.sheets[XL.i];
-  h += `<div class="xl-bar"><button class="xl-back" data-xlback="1"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span class="tx">${lead ? "Все таблицы" : "Все выгрузки"}</span></button><b class="xl-tt">${esc((XL.meta && XL.meta.title) || "")}</b><span class="sp"></span><span class="xl-h">клик по заголовку — сортировка · наведи на токен — график</span>${lead ? "" : `<button class="xl-fs" data-xlsharecur="1" title="Поделиться с другом"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg><span class="tx">Поделиться</span></button>`}<button class="xl-fs xl-fsb" data-xlfull="1" title="${XL.full ? "Выйти из полного экрана (Esc)" : "Во весь экран"}" aria-label="${XL.full ? "Выйти из полного экрана" : "Во весь экран"}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${XL.full ? `<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>` : `<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>`}</svg><span class="tx">${XL.full ? "Свернуть" : "Во весь экран"}</span></button><button class="xl-fs xl-thc" data-xlthcycle="1" title="Тема таблицы">${{light: "Excel", soft: "Мягкая", ink: "Текст", dark: "Заливка"}[XL.theme] || "Тема"}</button><span class="xl-th" role="group" aria-label="Тема таблицы">${[["light", "Excel"], ["soft", "Мягкая"], ["ink", "Текст"], ["dark", "Заливка"]].map(([k, n]) => `<button class="${XL.theme === k ? "on" : ""}" data-xltheme="${k}">${n}</button>`).join("")}</span></div>`;
+  h += `<div class="xl-bar"><button class="xl-back" data-xlback="1"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span class="tx">${lead ? "Все таблицы" : "Все выгрузки"}</span></button><b class="xl-tt">${esc((XL.meta && XL.meta.title) || "")}</b><span class="sp"></span><span class="xl-h">клик по заголовку — сортировка · наведи на токен — график</span>${lead ? "" : `<button class="xl-fs" data-xlsharecur="1" title="Поделиться с другом"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg><span class="tx">Поделиться</span></button>`}<button class="xl-fs xl-fsb" data-xlfull="1" title="${XL.full ? "Выйти из полного экрана (Esc)" : "Во весь экран"}" aria-label="${XL.full ? "Выйти из полного экрана" : "Во весь экран"}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${XL.full ? `<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>` : `<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>`}</svg><span class="tx">${XL.full ? "Свернуть" : "Во весь экран"}</span></button><button class="xl-fs xl-thc" data-xlthcycle="1" title="Тема таблицы">${{light: "Excel", soft: "Мягкая", ink: "Текст", tif: "Бирюзовая"}[XL.theme] || "Тема"}</button><span class="xl-th" role="group" aria-label="Тема таблицы">${[["light", "Excel"], ["soft", "Мягкая"], ["ink", "Текст"], ["tif", "Бирюзовая"]].map(([k, n]) => `<button class="${XL.theme === k ? "on" : ""}" data-xltheme="${k}">${n}</button>`).join("")}</span></div>`;
   if (XL.err) h += `<div class="sm" style="color:var(--bad);padding:6px 4px">${esc(XL.err)}</div>`;
   if (!sh) return h + `<div class="sm" style="padding:16px">загружаю…</div>`;
   const hr = xlHeadRow(sh), w = xlWidths(sh, hr), fz = sh.freeze ? sh.freeze.match(/^([A-Z]+)(\d+)$/) : null;
@@ -4387,11 +4505,12 @@ function xlHTML(){
       const c = r[ci], cls = [], sty = [];
       if (c && ci === athCol && i > hr && c.n !== undefined && !c.f) c.f = xlAthFill(c.n);
       if (c){ if (c.n !== undefined) cls.push("num"); if (c.a === "c") sty.push("text-align:center"); else if (c.a === "r") sty.push("text-align:right");
-        if (c.f){ sty.push("background:" + (XL.theme === "ink" && (c.t === "" || c.t == null) ? (XL.theme = "soft", (() => { const v = xlFill(c.f); XL.theme = "ink"; return v; })()) : xlFill(c.f))); if ((XL.theme === "soft" || XL.theme === "ink") && !c.c){ const tk = xlTint(c.f); if (tk) sty.push("color:" + tk); } if (XL.theme === "ink" && ci === 0 && i > hr && hr >= 0) sty.push("box-shadow:inset 3px 0 0 #" + c.f); } if (c.b) sty.push("font-weight:700"); if (c.t !== "" && xlOv(r, ci, i, hr)) cls.push("ov"); else if (xlWrapOk(c, i, hr)) cls.push("wr"); if (c.i) sty.push("font-style:italic"); if (c.c) sty.push("color:" + xlInk(c.c)); }
+        if (c.f){ sty.push("background:" + (XL.theme === "ink" && (c.t === "" || c.t == null) ? (XL.theme = "soft", (() => { const v = xlFill(c.f); XL.theme = "ink"; return v; })()) : xlFill(c.f))); if ((XL.theme === "soft" || XL.theme === "ink" || XL.theme === "tif") && !c.c){ const tk = xlTint(c.f); if (tk) sty.push("color:" + tk); } if (XL.theme === "ink" && ci === 0 && i > hr && hr >= 0) sty.push("box-shadow:inset 3px 0 0 #" + c.f); } if (c.b) sty.push("font-weight:700"); if (c.t !== "" && xlOv(r, ci, i, hr)) cls.push("ov"); else if (xlWrapOk(c, i, hr)) cls.push("wr"); if (c.i) sty.push("font-style:italic"); if (c.c) sty.push("color:" + xlInk(c.c)); }
       if (ci < fzCol){ cls.push("fz"); sty.push("left:" + lefts[ci] + "px"); }
       const isHead = i === hr;
       if (isHead) cls.push("srt");
-      let v = c ? esc(c.t) : "";
+      const mig = !!c && typeof c.t === "string" && c.t.endsWith(" Ⓜ") && i > hr;   // бот помечает мигрировавший токен « Ⓜ» в конце
+      let v = c ? esc(mig ? c.t.slice(0, -2) : c.t) : "";
       if (isHead && st && st.c === ci) v += st.d < 0 ? " ▼" : " ▲";
       if (c && c.l){
         const m = c.l.match(/^'?(.+?)'?!/);
@@ -4405,6 +4524,7 @@ function xlHTML(){
             v = `<span class="xl-pk${lpk.has(la) ? " on" : ""}" data-xlpick="${la}" title="в мой список">${lpk.has(la) ? "☑" : "☐"}</span>`
               + `<span class="xl-ld" data-xllead="${la}" data-xlc="${esc(cop)}" title="вся история лидера и его копитрейдеры">▸</span>${v}`; } }
       }
+      if (mig) v += XL_MIG;
       t += `<td class="${cls.join(" ")}" style="${sty.join(";")}"${isHead ? ` data-xlsort="${ci}"` : ""}>${v}</td>`;
     }
     t += `</tr>`;
@@ -4416,7 +4536,7 @@ function xlHTML(){
   const tb = x => { const p = pk[x.n];
     return `<button class="${x.i === XL.i ? "on" : ""}${p ? " pk" : ""}"${p ? ` style="--pk:#${p.f}" title="${esc(p.l || "пачка")}"` : ""} data-xltab="${x.i}">${esc(x.n)}</button>`; };
   if (XL.kind === "lead") h += xlPickBar();
-  return h + `<div class="xl-wrap${(XL.theme !== "light") ? " xdk" : ""}" id="xl-wrap">${t}</div><div class="xl-tabs" id="xl-tabs">${tabs.filter(x => !x.w).map(tb).join("")}<span class="sep"></span>${tabs.filter(x => x.w).map(tb).join("")}${XL.busy ? `<span class="sm" style="align-self:center;padding:0 8px">загружаю…</span>` : ""}</div>`;
+  return h + `<div class="xl-wrap${XL.theme === "tif" ? " xdk xtif" : XL.theme !== "light" ? " xdk" : ""}" id="xl-wrap">${t}</div><div class="xl-tabs${XL.theme === "tif" ? " xtif" : ""}" id="xl-tabs">${tabs.filter(x => !x.w).map(tb).join("")}<span class="sep"></span>${tabs.filter(x => x.w).map(tb).join("")}${XL.busy ? `<span class="sm" style="align-self:center;padding:0 8px">загружаю…</span>` : ""}</div>`;
 }
 // ===== Список выгрузок: части одного парса — одной строкой; ручная отметка «разобрал»; просмотренные — свёрнутым блоком =====
 const XL_LS = "xl_done_v1";
@@ -4506,25 +4626,30 @@ async function xlMark(ids, v){
 // Жирные заголовки могут переноситься на 2 строки — поэтому узкие числовые колонки (Покупок, Продаж, Сделок) не раздуваются.
 // Тёмная тема таблицы: заливки Excel → тот же оттенок, но тёмный; цвет текста → светлый того же оттенка
 const XL_CM = {};
+// значок «мигрировал» у токена в досье: синий круг с белой M
+const XL_MIG = `<span class="xl-mig" title="Токен мигрировал"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#3b82f6"/><text x="12" y="16.6" text-anchor="middle" font-family="Onest,Arial,sans-serif" font-weight="700" font-size="13" fill="#fff">M</text></svg></span>`;
 function xlHsl(hex){ const n = parseInt(hex, 16), r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
   const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn; let h = 0, s = 0;
   if (d){ s = d / (1 - Math.abs(2 * l - 1)); h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; }
   return [h, s, l]; }
 function xlRgb(h, s, l){ const a = s * Math.min(l, 1 - l), f = n => { const k = (n + h / 30) % 12; return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); }; return [f(0), f(8), f(4)].map(x => Math.round(x * 255)); }
-function xlMix(rgb, a){ const bg = [12, 17, 17]; return "#" + rgb.map((x, i) => Math.round(bg[i] + (x - bg[i]) * a).toString(16).padStart(2, "0")).join(""); }
+function xlMix(rgb, a, bg = [12, 17, 17]){ return "#" + rgb.map((x, i) => Math.round(bg[i] + (x - bg[i]) * a).toString(16).padStart(2, "0")).join(""); }
 // темы таблицы: light — как в Excel; dark — сплошные тёмные заливки; soft — лёгкий оттенок + цветной текст; ink — без заливок, только цветной текст
 function xlFill(hex){ const T = XL.theme; if (T === "light") return "#" + hex; const k = T + "f" + hex; if (XL_CM[k]) return XL_CM[k];
   const [h, s, l] = xlHsl(hex); let v;
-  if (l > 0.97 && s < 0.2) v = "#0c1111";
+  if (T === "tif") v = l > 0.97 && s < 0.2 ? "#050909" : s < 0.08 ? "#0b1d1b" : xlMix(xlRgb(xlHueTif(h), Math.min(0.9, s + 0.3), 0.55), 0.16 + (1 - l) * 0.34, [5, 9, 9]);
+  else if (l > 0.97 && s < 0.2) v = "#0c1111";
   else if (s < 0.08) v = T === "ink" ? "#0c1111" : "#151d1d";
   else if (T === "dark") v = `hsl(${Math.round(h)} ${Math.round(Math.min(0.6, s * 0.75) * 100)}% ${Math.round((0.15 + (1 - l) * 0.38) * 100)}%)`;
   else if (T === "soft") v = xlMix(xlRgb(h, Math.min(0.9, s + 0.25), 0.55), 0.13 + (1 - l) * 0.3);
   else v = "#0c1111";
   return XL_CM[k] = v; }
-function xlTint(hex){ const k = "t" + hex; if (k in XL_CM) return XL_CM[k]; const [h, s, l] = xlHsl(hex);
-  return XL_CM[k] = s < 0.08 || l > 0.97 ? "" : `hsl(${Math.round(h)} ${Math.round(Math.min(0.9, s + 0.2) * 100)}% 74%)`; }
-function xlInk(hex){ if (!(XL.theme !== "light")) return "#" + hex; const k = "c" + hex; if (XL_CM[k]) return XL_CM[k];
-  const [h, s, l] = xlHsl(hex);
+// «Бирюзовая»: зелёные оттенки → бирюзовый, синие → морская волна, остальные как есть
+function xlHueTif(h){ return h >= 70 && h <= 170 ? 170 : h >= 180 && h <= 250 ? 188 : h; }
+function xlTint(hex){ const tf = XL.theme === "tif", k = (tf ? "tt" : "t") + hex; if (k in XL_CM) return XL_CM[k]; const [h0, s, l] = xlHsl(hex), h = tf ? xlHueTif(h0) : h0;
+  return XL_CM[k] = s < 0.08 || l > 0.97 ? (tf && s < 0.08 && l < 0.97 ? "#99f6e4" : "") : `hsl(${Math.round(h)} ${Math.round(Math.min(0.9, s + 0.2) * 100)}% 74%)`; }
+function xlInk(hex){ if (!(XL.theme !== "light")) return "#" + hex; const tf = XL.theme === "tif", k = (tf ? "ct" : "c") + hex; if (XL_CM[k]) return XL_CM[k];
+  const [h0, s, l] = xlHsl(hex), h = tf ? xlHueTif(h0) : h0;
   return XL_CM[k] = s < 0.1 ? (l < 0.6 ? `hsl(0 0% ${Math.round(70 + l * 25)}%)` : "#" + hex) : `hsl(${Math.round(h)} ${Math.round(Math.min(0.85, s) * 100)}% 72%)`; }
 let XL_CTX = null;
 const xlEmpty = c => !c || c.t === "" || c.t == null;
@@ -4659,7 +4784,7 @@ document.addEventListener("click", e => {
   const pka = e.target.closest("[data-xlpk]"); if (pka){ xlPickGo(pka.dataset.xlpk); return; }
   const dk = e.target.closest("[data-xldone]"); if (dk){ e.stopPropagation(); xlMark(dk.dataset.xldone.split(","), dk.dataset.v === "1"); return; }
   if (e.target.closest("[data-xlfull]")){ xlFull(!XL.full); return; }
-  if (e.target.closest("[data-xlthcycle]")){ const o = ["dark", "soft", "ink", "light"]; XL.theme = o[(o.indexOf(XL.theme) + 1) % o.length]; try { localStorage.setItem("xl_theme", XL.theme); } catch (er) {}
+  if (e.target.closest("[data-xlthcycle]")){ const o = ["tif", "soft", "ink", "light"]; XL.theme = o[(o.indexOf(XL.theme) + 1) % o.length]; try { localStorage.setItem("xl_theme", XL.theme); } catch (er) {}
     const w = document.getElementById("xl-wrap"), y = w ? [w.scrollLeft, w.scrollTop] : null; render(true); const w2 = document.getElementById("xl-wrap"); if (w2 && y){ w2.scrollLeft = y[0]; w2.scrollTop = y[1]; } return; }
   const th = e.target.closest("[data-xltheme]"); if (th){ XL.theme = th.dataset.xltheme; try { localStorage.setItem("xl_theme", XL.theme); } catch (er) {}
     const w = document.getElementById("xl-wrap"), y = w ? [w.scrollLeft, w.scrollTop] : null; render(true);
