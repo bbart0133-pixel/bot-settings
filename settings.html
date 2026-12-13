@@ -1051,8 +1051,9 @@ function warnings(r){
     if (r.k !== "strat_buy_" + c && r.k !== "strat_tip_" + c) continue;
     const buy = num(cur["strat_buy_" + c]), g = num(cur["strat_prio_" + c]) + num(cur["strat_tip_" + c]);
     if (r.k === "strat_buy_" + c && !buy) w.push(["", "Не указана — считаю как будто покупаешь на $100; газ в % от покупки может быть не твой"]);
-    if (r.k === "strat_tip_" + c && buy && g){ const pct = g * 2 / buy * 100;
-      w.push([pct > 10 ? "bad" : "", `Fee + Tip ${fmtN(g)} ${sym} за транзакцию = ${pct.toFixed(1)}% от покупки за вход + выход` + (pct > 10 ? " — съедает большую часть прибыли" : "")]); }
+    const gs = c === "sol" ? num(cur.strat_sell_prio_sol) + num(cur.strat_sell_tip_sol) : g;
+    if (r.k === "strat_tip_" + c && buy && g){ const pct = (g + gs) / buy * 100;
+      w.push([pct > 10 ? "bad" : "", (c === "sol" ? `Покупка ${fmtN(g)} + продажа ${fmtN(gs)} ${sym}` : `Fee + Tip ${fmtN(g)} ${sym} за транзакцию`) + ` = ${pct.toFixed(1)}% от покупки за вход + выход` + (pct > 10 ? " — съедает большую часть прибыли" : "")]); }
   }
   if (r.k === "min_winrate_pct" && num(cur[r.k]) >= 85) w.push(["", "Очень жёстко — пройдут единицы"]);
   if (r.k === "min_pnl_usd" && num(cur[r.k]) >= 5000) w.push(["", "Очень жёстко — останутся только киты"]);
@@ -1433,7 +1434,7 @@ function watchHTML(){
   const vis = F.filter(([, f]) => !f.hide).sort((x, y) => (y[1].star || 0) - (x[1].star || 0) || (x[1].seen || 0) - (y[1].seen || 0) || (y[1].tl || y[1].t || 0) - (x[1].tl || x[1].t || 0));
   const hid = F.filter(([, f]) => f.hide);
   const T = WT.tab;
-  let b = `<div class="wt-seg"><button data-wttab="f" class="${T === "f" ? "on" : ""}">Находки<i>${vis.length || ""}</i></button><button data-wttab="w" class="${T === "w" ? "on" : ""}">Кошельки<i>${all.length || ""}</i></button><button data-wttab="h" class="${T === "h" ? "on" : ""}">Скрытые<i>${hid.length || ""}</i></button></div>`;
+  let b = `<div class="wt-seg"><button data-wttab="f" class="${T === "f" ? "on" : ""}">Находки<i>${vis.length || ""}</i></button><button data-wttab="w" class="${T === "w" ? "on" : ""}">Кошельки<i>${all.length || ""}</i></button><button data-wttab="h" class="${T === "h" ? "on" : ""}">Скрытые<i>${hid.length || ""}</i></button><button data-wttab="c" class="${T === "c" ? "on" : ""}">Копии<i>${CP.d && CP.d.warn && CP.d.warn.length ? CP.d.warn.length : ""}</i></button></div>`;
   if (T === "f"){
     b += vis.length ? `<div class="wt-grid">${vis.map(([a, f]) => wtFind(a, f)).join("")}</div>`
       : `<div class="x-card x-m" style="text-align:center;padding:22px 14px">${all.length ? "Находок пока нет. Когда кто-то из твоих кошельков переедет, новый адрес появится здесь." : "Пусто. Кошелёк появится здесь, когда отправишь стратегию «В Blizz» или добавишь его кнопкой +."}</div>`;
@@ -1446,6 +1447,8 @@ function watchHTML(){
     b += `<div class="wt-chips">${fl.map(([k, n]) => `<button data-wtflt="${k}" class="${WT.flt === k ? "on" : ""}">${n} ${cnt(k)}</button>`).join("")}</div>`;
     b += list.length ? `<div class="x-card x-list">${list.map(a => wtRow(a, d.w[a])).join("")}</div>` : `<div class="x-card x-m">Пусто.</div>`;
     b += wtAlerts();
+  } else if (T === "c"){
+    b += cpHTML();
   } else {
     b += hid.length ? `<div class="x-card x-list">${hid.map(([a, f]) => `<div class="x-it x-iw">${xIdent(a, "var(--dim)")}<div style="min-width:0">${xGmS(a, "sol")}<div class="x-m">${f.f ? "от " + esc(wtShort(f.f)) : ""}${f.s && f.s.pnl != null ? " · PnL " + esc(wtUsd(f.s.pnl)) : ""}</div></div><span></span><button class="wt-b wt-sm" data-wtun="${esc(a)}">Вернуть</button></div>`).join("")}</div>`
       : `<div class="x-card x-m" style="text-align:center;padding:22px 14px">Скрытых нет. Нажми ✕ на находке — она уйдёт сюда, и бот про неё больше не напишет.</div>`;
@@ -1482,6 +1485,89 @@ document.addEventListener("click", e => {
   const dl = e.target.closest("[data-wtdel]"); if (dl){ wtPost({act: "del", addr: dl.dataset.wtdel}); return; }
   const q = e.target.closest("[data-wtq]"); if (q){ const a = q.dataset.wtq; if (WT.d && WT.d.finds && WT.d.finds[a] && !WT.d.finds[a].seen) wtMark(a, "seen"); screen = "strat"; stLoad(); qOpen(a, "sol", "30d", "list"); return; }
   const o = e.target.closest("[data-wto]"); if (o){ WT.open = WT.open === o.dataset.wto ? "" : o.dataset.wto; render(true); return; }
+});
+// ───────── «Слежка → Копии»: свои кошельки копи-бота (у каждого свой список) → за кем заходят, PnL, почему минус (/api/copies)
+const CP = {d: null, err: "", loading: false, add: "", name: "", open: {}};
+async function cpLoad(q){
+  if (!P.sa){ CP.err = "Нужен сервер бота (STRAT_API_URL в .env)"; render(true); return; }
+  CP.loading = true; if (screen === "watch") render(true);
+  try {
+    const r = await fetch(P.sa + "/api/copies?k=" + encodeURIComponent(P.sk || "") + (q || ""), {cache: "no-store"});
+    if (r.status === 403) throw new Error("Ключ устарел — открой окно заново (/app)");
+    if (!r.ok) throw new Error("сервер ответил " + r.status);
+    CP.d = await r.json(); CP.err = "";
+  } catch (e) { CP.err = e.message || "нет связи с ботом"; }
+  CP.loading = false;
+  if (screen === "watch") render(true);
+}
+const cpSol = v => v == null ? "—" : (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(2);
+const cpCls = v => v == null ? "" : v >= 0 ? "wt-up" : "wt-dn";
+const cpPct = v => v == null ? "—" : Math.round(v * 100) + "%";
+const cpRoi = v => v == null ? "—" : (v >= 0 ? "+" : "−") + Math.abs(Math.round(v)) + "%";
+const CP_W = {loss: "var(--x-bad)", vs_target: "var(--x-bad)", day: "var(--x-bad)", vs_bt: "var(--x-warn)", overpay: "var(--x-warn)"};
+function cpGroup(w, g, warn){
+  const a = g.d1 || {}, b = g.d3 || {}, ex = g.ex, WHY = (CP.d && CP.d.why) || {};
+  const key = w.a + ":" + g.lead;
+  const ws = g.lead ? warn.filter(x => x[0] === key) : [];
+  const col = ws.some(x => CP_W[x[1]] === "var(--x-bad)") ? "var(--x-bad)" : ws.length ? "var(--x-warn)" : g.lead ? "var(--x-acc)" : "var(--dim)";
+  const st = (lbl, v, cls) => `<div><small>${lbl}</small><b class="${cls || ""}">${v}</b></div>`;
+  const why = Object.entries(b.why || {}).sort((x, y) => y[1] - x[1]).map(([k, n]) => `${esc(WHY[k] || k)} — ${n}`).join(" · ");
+  const lines = [
+    `3 дня: <b class="${cpCls(b.pnl)}">${cpSol(b.pnl)} SOL</b> · ${b.rounds || 0} сделок · копия ${cpRoi(b.avg)}/сделку${b.lavg != null ? ` · <b>он ${cpRoi(b.lavg)}</b>` : ""}${b.ov != null ? " · вход " + cpRoi(b.ov) + " к нему" : ""}`,
+    ex ? `бэктест${ex.nm ? " «" + esc(ex.nm) + "»" : ""}: WR ${cpPct(ex.wr)}${ex.avg != null ? " · " + cpRoi(ex.avg) + "/сделку" : ""}` : (g.lead ? "бэктеста нет — открой «Стратегию» по лидеру" : ""),
+    why ? `<span style="color:var(--x-warn)">Почему минусы:</span> ${why}` : "",
+    a.open || b.open ? `открыто сейчас: ${b.open} · ${(b.open_in || 0).toFixed(2)} SOL` : ""];
+  const open = CP.open[key];
+  const ls = open && (g.losses || []).length ? `<div class="x-list" style="margin-top:6px">${g.losses.map(r => `<div class="x-m">${esc(r.sym || wtShort(r.m))} · <b class="wt-dn">${cpSol(r.pnl)}</b> · ${cpRoi(r.roi)}${r.lroi != null ? " · он " + cpRoi(r.lroi) : ""}${r.ov != null ? " · вход " + cpRoi(r.ov) : ""}${r.why ? " · " + esc(WHY[r.why] || r.why) : ""}</div>`).join("")}</div>` : "";
+  return `<div class="x-card wt-f">
+    <div class="wt-fh"><span class="x-dot" style="background:${col}"></span>${g.lead ? "за " + xGmS(g.lead, "sol") : `<span class="x-m">лидер не найден</span>`}<span class="wt-pill n">~${(g.stake || 0).toFixed(2)} SOL</span></div>
+    <div class="wt-stats">${st("PnL сутки", cpSol(a.pnl), cpCls(a.pnl))}${st("Сделок", a.rounds || 0)}${st("Винрейт", cpPct(a.wr))}${st("Повторено", g.cap == null ? "—" : Math.round(g.cap) + "%")}</div>
+    ${lines.filter(Boolean).map(l => `<div class="x-m" style="margin-top:6px">${l}</div>`).join("")}
+    ${ws.map(x => `<div class="x-m" style="margin-top:6px;color:${CP_W[x[1]] || "var(--x-warn)"}">${esc(x[2])}</div>`).join("")}
+    ${ls}
+    <div class="wt-act">${g.lead ? `<button class="wt-b wt-pri" data-wtq="${esc(g.lead)}">Стратегия</button>` : ""}${(g.losses || []).length ? `<button class="wt-b" data-cplos="${esc(key)}">${open ? "Скрыть минусы" : "Худшие минусы"}</button>` : ""}</div></div>`;
+}
+function cpHTML(){
+  if (!CP.d && !CP.loading && !CP.err) setTimeout(cpLoad, 0);
+  const d = CP.d;
+  let h = `<div class="wt-bar" style="margin:8px 0"><span class="x-m">${CP.loading ? "смотрю сделки…" : d && d.t ? "обновлено " + wtAgo(d.t) + " назад" : ""}</span>
+    <button class="ocref" data-cprun="1"${CP.loading ? " disabled" : ""}>${svg("refresh", 15)}Обновить</button></div>`;
+  if (CP.err) return h + `<div class="x-card x-m" style="color:var(--x-bad)">${esc(CP.err)}</div>`;
+  if (!d) return h + `<div class="x-card x-m">Загружаю…</div>`;
+  if (!d.ok && d.err) h += `<div class="x-card x-m" style="color:var(--x-bad)">${esc(d.err)}</div>`;
+  const W = d.wallets || [], warn = d.warn || [];
+  if (W.length){
+    h += `<div class="x-card"><div class="wt-stats"><div><small>Сутки, SOL</small><b class="${cpCls(d.day)}">${cpSol(d.day)}</b></div><div><small>В позициях</small><b>${(d.open_in || 0).toFixed(2)}</b></div><div><small>Кошельков</small><b>${W.length}</b></div><div><small>Тревог</small><b class="${warn.length ? "wt-dn" : ""}">${warn.length}</b></div></div></div>`;
+    const dw = warn.filter(x => x[0] === "all"); if (dw.length) h += `<div class="x-card x-m" style="color:var(--x-bad)">${esc(dw[0][2])}</div>`;
+    for (const w of W){
+      h += `<div class="x-sec" style="display:flex;align-items:center;gap:8px">${esc(w.nm || wtShort(w.a))} <span class="x-m">${esc(wtShort(w.a))}</span><button class="wt-x" data-cpdel="${esc(w.a)}" aria-label="Убрать кошелёк" style="margin-left:auto">${svg("close", 16)}</button></div>`;
+      if (w.err) h += `<div class="x-card x-m" style="color:var(--x-bad)">${esc(w.err)}</div>`;
+      else if (!w.groups.length) h += `<div class="x-card x-m">Сделок за 3 дня нет.</div>`;
+      else h += `<div class="wt-grid">${w.groups.map(g => cpGroup(w, g, warn)).join("")}</div>`;
+    }
+  } else h += `<div class="x-card x-m" style="text-align:center;padding:22px 14px">Добавь кошельки, с которых торгует копи-бот. Бот сам найдёт, за кем заходит каждая покупка, и посчитает, кто приносит, а кто сливает.</div>`;
+  if (W.length < (d.max || 10)) h += `<div class="x-sec">Добавить свой кошелёк</div><div class="wt-add"><textarea class="ti" id="cpin" rows="2" placeholder="адрес кошелька (можно несколько, по одному в строке)" autocomplete="off" spellcheck="false">${esc(CP.add)}</textarea><input class="ti" id="cpnm" placeholder="имя (необязательно)" value="${esc(CP.name)}"><button class="btn pri" data-cpadd="1">Добавить</button></div>`;
+  h += `<div class="x-sec">Алерты в Telegram</div><div class="x-card x-list"><div class="wt-tg"><div>Предупреждать, если копия сливает<div class="x-m">проверка раз в 30 мин, сводка в ${d.hour || 10}:00 МСК · только тебе</div></div><button class="wt-sw${d.off ? "" : " on"}" data-cpal="1" role="switch" aria-checked="${d.off ? "false" : "true"}" aria-label="Предупреждать по копиям"></button></div>
+    <div class="wt-tg"><div>Предел минуса за сутки по всем кошелькам<div class="x-m">пусто — не следить</div></div><span class="wt-pnl"><input id="cplim" inputmode="decimal" value="${d.day_loss == null ? "" : esc(String(d.day_loss))}" placeholder="—"> SOL</span></div></div>
+    <div class="x-m" style="margin:6px 4px 0">Видны только твои кошельки. PnL — по балансу SOL в каждой сделке, с газом и tip. Ордера бот не трогает.</div>`;
+  return h;
+}
+document.addEventListener("input", e => { if (e.target.id === "cpin") CP.add = e.target.value; if (e.target.id === "cpnm") CP.name = e.target.value; });
+document.addEventListener("change", e => {
+  if (e.target.id !== "cplim") return;
+  const v = e.target.value.replace(",", ".").replace(/[^\d.]/g, "");
+  cpLoad("&limit=" + encodeURIComponent(v || "0"));
+});
+document.addEventListener("click", e => {
+  if (screen !== "watch") return;
+  if (e.target.closest("[data-cprun]")){ cpLoad("&fresh=1"); return; }
+  if (e.target.closest("[data-cpal]") && CP.d){ CP.d.off = !CP.d.off; render(true); cpLoad("&off=" + (CP.d.off ? 1 : 0)); return; }
+  if (e.target.closest("[data-cpadd]")){
+    if (!((CP.add || "").match(/[1-9A-HJ-NP-Za-km-z]{32,44}/g) || []).length){ asToast("Вставь адрес Solana-кошелька", null, 2200, true); return; }
+    const q = "&add=" + encodeURIComponent(CP.add) + "&name=" + encodeURIComponent(CP.name || ""); CP.add = ""; CP.name = ""; cpLoad(q); return;
+  }
+  const dl = e.target.closest("[data-cpdel]"); if (dl){ cpLoad("&del=" + encodeURIComponent(dl.dataset.cpdel)); return; }
+  const lo = e.target.closest("[data-cplos]"); if (lo){ CP.open[lo.dataset.cplos] = !CP.open[lo.dataset.cplos]; render(true); return; }
 });
 // ───────── «Лидеры» (дев, только владелец): за кем заходит копитрейдер + авто раз в сутки ─────────
 const LD = {d: null, loading: false, err: "", addr: "", days: 7, poll: 0, tab: (() => { try { const v = localStorage.getItem("dev_tab"); return v === "subs" ? "subs" : "lead"; } catch (e) { return "lead"; } })()};   // tab — раздел Dev: lead / auto / subs
@@ -1761,7 +1847,7 @@ document.addEventListener("click", e => {
     bootEmpty("Ты вышел на этом устройстве.<br><br>Войти снова — кнопка «🌐 Web App» в боте (или /web)."); }
 });
 // метка сборки: видно внизу «Ещё» и в консоли — сразу понятно, открылась ли новая версия, а не старая из кэша
-const BUILD = "13.12 · 04:30 · Газ продажи отдельно · Фильтр «Тейк после входа» · Слежка: находки, алерты в Telegram · Dev по разделам (Лидеры, Подписки) · Ещё по папкам · темы окна, Excel «Бирюзовая», значок M";
+const BUILD = "13.12 · 08:00 · Слежка → Копии: свои кошельки, PnL по лидерам, почему минус · Твой вход на графике · Газ продажи отдельно · Фильтр «Тейк после входа» · Слежка: находки, алерты в Telegram · Dev по разделам (Лидеры, Подписки) · Ещё по папкам · темы окна, Excel «Бирюзовая», значок M";
 try { console.log("LUPA build", BUILD); } catch (e) {}
 let MORE_F = (() => { try { return localStorage.getItem("more_f") || ""; } catch (e) { return ""; } })();   // открытая папка «Ещё»
 const MORE_DIRS = () => {
@@ -3943,6 +4029,8 @@ const XG_RES = [["1s", 1], ["5s", 5], ["15s", 15], ["1m", 60], ["15m", 900]];
 const xgMc = v => v == null || !isFinite(v) ? "—" : v >= 1e6 ? "$" + (v / 1e6).toFixed(v >= 1e7 ? 1 : 2) + "M" : v >= 1000 ? "$" + (v / 1000).toFixed(v >= 1e5 ? 0 : 1) + "K" : "$" + v.toFixed(v >= 100 ? 0 : 1);
 const xgHms = ts => { const d = new Date(ts * 1000); return [d.getHours(), d.getMinutes(), d.getSeconds()].map(n => String(n).padStart(2, "0")).join(":"); };
 const xgDur = s => s < 90 ? Math.round(s) + " с" : s < 5400 ? Math.round(s / 60) + " мин" : (s / 3600).toFixed(1) + " ч";
+// Твой вход (копия): капа по расчёту бэктеста — его вход × сдвиг копии (замер копий / кривая pump.fun / «вход дороже»)
+const xgCMc = t => t && t.mc && t.cmc && t.cmc > 0 && XG.unit === "mc" ? t.cmc : null;
 function xgFind(a){ return (XLAST || []).map(x => x.t).find(t => t && t.a === a) || null; }
 // Минутные свечи поиска [ts, open, high] → [ts, o, h, l, c] в капе $ (капа кошелька / его цена)
 function xgMinute(sd, t){
@@ -4122,6 +4210,8 @@ function xgDraw(){
   for (const c of (vis.length ? vis : b)){ hi = Math.max(hi, c[2]); lo = Math.min(lo, c[3]); }
   const eMc = t.mc && XG.unit === "mc" ? t.mc : null;
   if (eMc && eMc > lo * 0.5 && eMc < hi * 2){ hi = Math.max(hi, eMc); lo = Math.min(lo, eMc); }
+  const cMc = xgCMc(t);
+  if (cMc && cMc > lo * 0.5 && cMc < hi * 2){ hi = Math.max(hi, cMc); lo = Math.min(lo, cMc); }
   if (!(hi > lo)){ hi = hi * 1.05 || 1; lo = lo * 0.95 || 0; }
   const pr = (hi - lo) * 0.08; hi += pr; lo = Math.max(0, lo - pr);
   const X = ts => (ts - v.t0) / (v.t1 - v.t0) * cw, Y = p => padT + (h - padT - padB) * (1 - (p - lo) / (hi - lo));
@@ -4145,6 +4235,9 @@ function xgDraw(){
     g.fillStyle = MU; g.fillText(step < 60 ? xgHms(s) : xgHms(s).slice(0, 5), x, h - 4); }
   // линия входа кошелька
   if (eMc){ const y = Math.round(Y(eMc)) + .5; g.strokeStyle = xgCss("--xg-upl", "rgba(52,211,153,.45)"); g.setLineDash([6, 4]); g.beginPath(); g.moveTo(0, y); g.lineTo(cw, y); g.stroke(); g.setLineDash([]); }
+  // линия твоего входа (копия) — оранжевая, с подписью
+  if (cMc){ const y = Math.round(Y(cMc)) + .5; g.strokeStyle = "rgba(251,191,36,.75)"; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(0, y); g.lineTo(cw, y); g.stroke(); g.setLineDash([]);
+    g.fillStyle = "rgba(251,191,36,.95)"; g.textAlign = "left"; g.fillText(`твой ≈ ${xgMc(cMc)} (${cMc >= eMc ? "+" : ""}${Math.round((cMc / eMc - 1) * 100)}%)`, 4, y - 7); }
   // свечи
   const bw = Math.max(1, sec / (v.t1 - v.t0) * cw * 0.7);
   for (const c of vis){ const x = X(c[0] + sec / 2), up = c[4] >= c[1], flat = c[2] === c[3];
@@ -4196,7 +4289,7 @@ function xgLwEnsure(){
   const vs = ch.addHistogramSeries({priceScaleId: "vol", priceFormat: {type: "volume"}, lastValueVisible: false, priceLineVisible: false});
   ch.priceScale("vol").applyOptions({scaleMargins: {top: 0.84, bottom: 0}, visible: false});
   ch.subscribeCrosshairMove(xgLwTip);
-  XG.lw = {ch, cs, vs, box, key: "", pl: null};
+  XG.lw = {ch, cs, vs, box, key: "", pl: null, pl2: null};
   return XG.lw;
 }
 function xgLwTip(p){
@@ -4232,7 +4325,11 @@ function xgLwDraw(){
         shape: buy ? "arrowUp" : "arrowDown",
         text: (buy ? "B" : "S") + (e[3] ? " $" + Math.round(e[3]) : "") + (!buy && emc && t.mc ? " · x" + (emc / t.mc).toFixed(1) : "")}; }));
     if (lw.pl){ lw.cs.removePriceLine(lw.pl); lw.pl = null; }
-    if (t.mc && XG.unit === "mc" && b.length) lw.pl = lw.cs.createPriceLine({price: t.mc, color: xgHexA(UP, 0.6), lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: "вход"});
+    if (t.mc && XG.unit === "mc" && b.length) lw.pl = lw.cs.createPriceLine({price: t.mc, color: xgHexA(UP, 0.6), lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: "его вход"});
+    if (lw.pl2){ lw.cs.removePriceLine(lw.pl2); lw.pl2 = null; }
+    const cMc = xgCMc(t);
+    if (cMc && b.length) lw.pl2 = lw.cs.createPriceLine({price: cMc, color: "rgba(251,191,36,.85)", lineWidth: 1, lineStyle: 1, axisLabelVisible: true,
+      title: `твой ≈ ${cMc >= t.mc ? "+" : ""}${Math.round((cMc / t.mc - 1) * 100)}%`});
     XG.lwReset = true;
   }
   const ld = XG.el.querySelector(".xg-ld");
@@ -4307,6 +4404,7 @@ function xgStats(){
   for (const c of src) if (c[0] >= t.fb && c[0] <= end && (pk == null || c[2] > pk)){ pk = c[2]; pkT = c[0]; }
   const xpk = pk && t.mc && XG.unit === "mc" ? pk / t.mc : null;
   el.querySelector(".xg-s").innerHTML = `<span>вход <b>${xgHms(t.fb)}</b></span><span>капа <b>${xgMc(t.mc)}</b></span><span>сумма <b>$${Math.round(t.usd || 0)}</b></span>`
+    + (xgCMc(t) ? `<span style="color:#fbbf24">твой вход ≈ <b style="color:inherit">${xgMc(t.cmc)}</b> (${t.cmc >= t.mc ? "+" : ""}${Math.round((t.cmc / t.mc - 1) * 100)}%${XG.sd && XG.sd.stake ? ", на $" + Math.round(XG.sd.stake) : ""}${t.cr ? "" : ", оценка"})</span>` : "")
     + (xpk ? `<span class="g">пик x${xpk.toFixed(xpk >= 10 ? 0 : 1)} через ${xgDur(Math.max(0, pkT - t.fb))}</span>` : "")
     + (sells.length ? `<span>продал через <b>${xgDur(Math.min(...sells) - t.fb)}</b></span>` : `<span>не продавал</span>`);
 }
@@ -4800,7 +4898,7 @@ function xlTokHover(a){
   const got = (cell(/^Получено/) || {}).n, sym = String((row[0] && row[0].t) || "").split(" | ")[0];
   const lp = (cell(/^Лаунчпад/) || {}).t || "";
   const ev = [[fb, "buy", 1, usd || 0]]; if (ls && ls > fb) ev.push([ls, "sell", 1, got || 0]);
-  const t = {a: tok, sym, fb, mc, usd, ev, lp, ls};
+  const t = {a: tok, sym, fb, mc, usd, ev, lp, ls, cmc: (cell(/^Капа при копии/) || {}).n, cr: !!(cell(/^Цена копий/) || {}).n};
   const lb = (cell(/^Лидер купил/) || {}).d, lsl = (cell(/^Лидер продал/) || {}).d;   // таблица лидера: его вход/выход на графике
   if (lb) t.lev = [[lb, "buy"]].concat(lsl && lsl > lb ? [[lsl, "sell"]] : []);
   const kb = (cell(/^Копия купила/) || {}).d, ks = (cell(/^Копия продала/) || {}).d;   // лист лидера: вход/выход копии
