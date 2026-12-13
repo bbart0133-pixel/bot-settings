@@ -95,7 +95,7 @@
 .sb-m{height:6px;border-radius:99px;background:var(--card2);margin-top:8px;overflow:hidden}.sb-m span{display:block;height:100%;background:var(--acc)}
 .sb-f{display:grid;gap:8px}.sb-f .ti{color-scheme:dark}
 /* Dev — кнопки разделов */
-.dvt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:2px 0 12px;position:sticky;top:0;z-index:5;padding:6px 0;background:var(--bg)}
+.dvt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:2px 0 12px;position:sticky;top:0;z-index:5;padding:6px 0;background:var(--bg)}
 .dvt button{position:relative;display:grid;justify-items:center;gap:4px;padding:10px 4px 9px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--dim);font:600 12.5px var(--hd);cursor:pointer;min-height:60px}
 .dvt button.on{background:rgba(var(--rgb),.14);border-color:rgba(var(--rgb),.55);color:var(--acc-l)}
 .dvt button:focus-visible{outline:2px solid var(--acc-l);outline-offset:2px}
@@ -1589,7 +1589,7 @@ document.addEventListener("click", e => {
   const lo = e.target.closest("[data-cplos]"); if (lo){ CP.open[lo.dataset.cplos] = !CP.open[lo.dataset.cplos]; render(true); return; }
 });
 // ───────── «Лидеры» (дев, только владелец): за кем заходит копитрейдер + авто раз в сутки ─────────
-const LD = {d: null, loading: false, err: "", addr: "", days: 7, poll: 0, tab: (() => { try { const v = localStorage.getItem("dev_tab"); return v === "subs" || v === "spend" ? v : "lead"; } catch (e) { return "lead"; } })()};   // tab — раздел Dev: lead / subs / spend
+const LD = {d: null, loading: false, err: "", addr: "", days: 7, poll: 0, tab: (() => { try { const v = localStorage.getItem("dev_tab"); return v === "subs" || v === "spend" || v === "base" ? v : "lead"; } catch (e) { return "lead"; } })()};   // tab — раздел Dev: lead / subs / spend
 const ldPct = x => x === null || x === undefined ? "—" : Math.round(x * 100) + "%";
 const ldUsd = x => x === null || x === undefined ? "—" : (x < 0 ? "−$" : "$") + fmtN(Math.round(Math.abs(x)));
 const ldDur = s => s === null || s === undefined ? "—" : s < 90 ? Math.round(s) + " с" : s < 5400 ? Math.round(s / 60) + " мин" : (s / 3600).toFixed(1) + " ч";
@@ -1738,7 +1738,7 @@ function spendHTML(){
   const avg = full.length ? full.reduce((a, r) => a + r.usd, 0) / full.length : rows[rows.length - 1].usd;
   const perDay = TS.by === "day" ? avg : avg * 24;
   h += `<div class="row"><div class="ts-sum"><div class="sb-big">${tsUsd(perDay)} <small>/ сут</small></div><div class="x-m">≈ ${tsUsd(perDay * 30)} / мес · ${TS.by === "day" ? "среднее за полные дни" : "по последним 24 ч"} · всего на графике ${tsUsd(tot)}</div></div>
-    ${d.stream ? "" : `<div class="x-m" style="margin-top:6px">Потока своей базы не видно (нет collector\\logs\\traffic_hours.json) — показаны только запросы бота</div>`}`;
+    ${d.stream ? "" : `<div class="x-m" style="margin-top:6px">Потока своей базы не видно (нет collector\\logs\\wire_hours.json) — показаны только запросы бота</div>`}`;
   // шкала: 3 линии сетки
   const step = (() => { const raw = mx / 3, p = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 2.5, 5, 10].map(m => m * p).find(v => v >= raw); })();
   const top = Math.max(step * 3, mx);
@@ -1766,15 +1766,60 @@ document.addEventListener("click", e => {
   const by = e.target.closest("[data-tsby]"); if (by){ if (TS.by !== by.dataset.tsby){ TS.by = by.dataset.tsby; TS.d = null; tsLoad(); render(true); } return; }
   if (e.target.closest("[data-tstable]")){ TS.table = !TS.table; render(true); }
 });
+// ───────── Dev → «База»: что уже лежит в своей базе (/api/basepeek, только владелец, на время теста)
+const BP = {d: null, err: "", loading: false, n: 15};
+async function bpLoad(fresh){
+  if (!P.sa){ BP.err = "Нужен сервер бота (STRAT_API_URL в .env)"; render(true); return; }
+  BP.loading = true; if (screen === "leaders") render(true);
+  try {
+    const r = await fetch(P.sa + "/api/basepeek?n=" + BP.n + (fresh ? "&fresh=1" : "") + "&k=" + encodeURIComponent(P.sk || ""), {cache: "no-store"});
+    if (r.status === 403) throw new Error("Только для владельца бота");
+    if (!r.ok) throw new Error(await r.text() || ("сервер ответил " + r.status));
+    BP.d = await r.json(); BP.err = BP.d.ok ? "" : (BP.d.err || "ошибка");
+  } catch (e) { BP.err = e.message || "нет связи с ботом"; }
+  BP.loading = false;
+  if (screen === "leaders") render(true);
+}
+const bpSol = v => (v < 0 ? "−" : "") + Math.abs(v).toFixed(2) + " SOL";
+const bpT = t => t ? new Date(t * 1000).toLocaleString("ru-RU", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}) : "—";
+const bpTok = a => `<span class="x-gma" role="link" href="https://gmgn.ai/sol/token/${esc(a)}" data-xgm="1" title="открыть на GMGN">${xShort(a)} ↗</span>`;
+function baseHTML(){
+  if (!BP.d && !BP.loading && !BP.err) setTimeout(bpLoad, 0);
+  const d = BP.d;
+  let L = `<div class="sec">Своя база</div><div class="sdesc">Что уже собрал сборщик. Только чтение, обновляется раз в 2 мин</div>`;
+  L += `<div class="card"><div class="row"><div class="seg">${[15, 30, 50].map(v => `<button data-bpn="${v}" class="${BP.n === v ? "on" : ""}">по ${v}</button>`).join("")}</div>
+    <button class="btn" data-bpre="1" style="width:100%;margin-top:10px"${BP.loading ? " disabled" : ""}>${BP.loading ? "Считаю…" : "Обновить"}</button></div>`;
+  if (BP.err) return `<div class="dk dkl"><div class="dl">${L}<div class="row x-m" style="color:#ff6b6b">${esc(BP.err)}</div></div></div><div class="dr"></div></div>`;
+  if (!d) return `<div class="dk dkl"><div class="dl">${L}<div class="row x-m"><span class="spin">⠋</span> считаю…</div></div></div><div class="dr"></div></div>`;
+  L += `<div class="row"><div class="sb-big">${fmtN(d.swaps)} <small>сделок</small></div>
+    <div class="x-m">кошельков ${fmtN(d.wallets)} · токенов ${fmtN(d.tokens)} · создано за окно ${fmtN(d.created)}</div>
+    <div class="x-m">${esc(bpT(d.from))} — ${esc(bpT(d.to))} · ${d.from ? ((d.to - d.from) / 3600).toFixed(1) : 0} ч · ${d.size_mb} МБ · запрос ${d.took} с</div></div></div>`;
+  L += `<div class="sec">Реализованный PnL<i>${d.pnl.length}</i></div><div class="sdesc">Только токены, купленные при работающем сборщике, и не меньше 3 продаж. В SOL с комиссиями</div>`;
+  L += d.pnl.length ? `<div class="x-card x-list">${d.pnl.map((r, i) => `<div class="x-it x-iw"><span class="x-m">${i + 1}</span><div style="min-width:0">${xGmS(r.a, "sol")}
+      <div class="x-m">вложил ${bpSol(r.spent)} · токенов ${r.toks} · продал ${r.sold} · в плюс ${Math.round(r.win * 100)}%</div></div>
+      <b style="color:${r.pnl >= 0 ? "var(--acc-l)" : "var(--bad-l)"}">${bpSol(r.pnl)}</b></div>`).join("")}</div>` : `<div class="x-card x-m">Пока мало продаж</div>`;
+  let R = `<div class="sec">Снайперы<i>${d.snipers.length}</i></div><div class="sdesc">Чаще всех покупают в первые ~10 с после создания токена</div>`;
+  R += d.snipers.length ? `<div class="x-card x-list">${d.snipers.map((r, i) => `<div class="x-it x-iw"><span class="x-m">${i + 1}</span><div style="min-width:0">${xGmS(r.a, "sol")}
+      <div class="x-m">${r.toks} ток. · ${bpSol(r.sol)} · через ${r.sec.toFixed(1)} с</div></div><span></span></div>`).join("")}</div>` : `<div class="x-card x-m">Нет событий создания токенов</div>`;
+  R += `<div class="sec">Горячие токены<i>${d.hot.length}</i></div><div class="sdesc">Больше всего разных покупателей</div>`;
+  R += `<div class="x-card x-list">${d.hot.map((r, i) => `<div class="x-it x-iw"><span class="x-m">${i + 1}</span><div style="min-width:0">${bpTok(r.a)}${r.mig ? ` <span class="x-m" style="color:var(--acc-l)">мигрировал</span>` : ""}
+      <div class="x-m">покупателей ${fmtN(r.buyers)} · куплено ${bpSol(r.vol)} · с ${esc(bpT(r.first))}</div></div><span></span></div>`).join("")}</div>`;
+  return `<div class="dk dkl"><div class="dl">${L}</div><div class="dr">${R}</div></div>`;
+}
+document.addEventListener("click", e => {
+  const n = e.target.closest("[data-bpn]"); if (n){ BP.n = +n.dataset.bpn; BP.d = null; bpLoad(); return; }
+  if (e.target.closest("[data-bpre]")) bpLoad(true);
+});
 function leadersHTML(){
   if (!LD.d && !LD.loading && !LD.err) setTimeout(ldLoad, 0);
   const d = LD.d || {}, A = d.auto || {}, run = d.state === "run";
   const rowH = (t, sub, right) => `<div class="rh"><div class="rl"><b>${esc(t)}</b>${sub ? `<span>${sub}</span>` : ""}</div>${right || ""}</div>`;
-  const TB = [["lead", "search", "Лидеры"], ["subs", "wallet", "Подписки"], ["spend", "chart", "Расход"]];   // разделы Dev: независимые категории; авто-поиск — внутри «Лидеров»
+  const TB = [["lead", "search", "Лидеры"], ["subs", "wallet", "Подписки"], ["spend", "chart", "Расход"], ["base", "layers", "База"]];   // разделы Dev: независимые категории; авто-поиск — внутри «Лидеров»
   const soon = SB.d && SB.d.items ? SB.d.items.filter(x => !x.off && x.left != null && x.left <= 3).length : 0;
   let h = topHTML("Dev Mode", "tab", 1) + `<div class="dvt" role="tablist">${TB.map(([k, i, n]) => `<button role="tab" aria-selected="${LD.tab === k}" class="${LD.tab === k ? "on" : ""}" data-devtab="${k}">${svg(i, 20)}<span>${n}</span>${k === "lead" && (run || A.run) ? `<i class="spin">⠋</i>` : k === "subs" && soon ? `<i class="w">${soon}</i>` : ""}</button>`).join("")}</div>`;
   if (LD.tab === "subs") return h + `<div class="dk dkl"><div class="dl">${subsHTML()}</div><div class="dr"></div></div>`;
   if (LD.tab === "spend") return h + `<div class="dk dkl"><div class="dl">${spendHTML()}</div><div class="dr"></div></div>`;
+  if (LD.tab === "base") return h + baseHTML();
   h += `<div class="dk dkl"><div class="dl">`;
   // ── ручной поиск
   h += `<div class="sec">За кем заходит копитрейдер</div><div class="sdesc">Кто покупает тот же токен прямо перед ним — и чьи покупки он повторяет</div>
@@ -1931,7 +1976,7 @@ document.addEventListener("click", e => {
     bootEmpty("Ты вышел на этом устройстве.<br><br>Войти снова — кнопка «🌐 Web App» в боте (или /web)."); }
 });
 // метка сборки: видно внизу «Ещё» и в консоли — сразу понятно, открылась ли новая версия, а не старая из кэша
-const BUILD = "13.12 · 12:30 · Dev → Расход: график Triton по дням и часам · Dev только владельцу · Слежка → Копии: свои кошельки, PnL по лидерам, почему минус · Твой вход на графике · Газ продажи отдельно · Фильтр «Тейк после входа» · Слежка: находки, алерты в Telegram · Dev по разделам (Лидеры, Подписки) · Ещё по папкам · темы окна, Excel «Бирюзовая», значок M";
+const BUILD = "13.12 · 17:10 · Dev → База: PnL, снайперы, горячие токены · Dev → Расход: график Triton по дням и часам · Dev только владельцу · Слежка → Копии: свои кошельки, PnL по лидерам, почему минус · Твой вход на графике · Газ продажи отдельно · Фильтр «Тейк после входа» · Слежка: находки, алерты в Telegram · Dev по разделам (Лидеры, Подписки) · Ещё по папкам · темы окна, Excel «Бирюзовая», значок M";
 try { console.log("LUPA build", BUILD); } catch (e) {}
 let MORE_F = (() => { try { return localStorage.getItem("more_f") || ""; } catch (e) { return ""; } })();   // открытая папка «Ещё»
 const MORE_DIRS = () => {
