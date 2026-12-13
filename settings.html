@@ -95,10 +95,28 @@
 .sb-m{height:6px;border-radius:99px;background:var(--card2);margin-top:8px;overflow:hidden}.sb-m span{display:block;height:100%;background:var(--acc)}
 .sb-f{display:grid;gap:8px}.sb-f .ti{color-scheme:dark}
 /* Dev — кнопки разделов */
-.dvt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:2px 0 12px;position:sticky;top:0;z-index:5;padding:6px 0;background:var(--bg)}
+.dvt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:2px 0 12px;position:sticky;top:0;z-index:5;padding:6px 0;background:var(--bg)}
 .dvt button{position:relative;display:grid;justify-items:center;gap:4px;padding:10px 4px 9px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--dim);font:600 12.5px var(--hd);cursor:pointer;min-height:60px}
 .dvt button.on{background:rgba(var(--rgb),.14);border-color:rgba(var(--rgb),.55);color:var(--acc-l)}
 .dvt button:focus-visible{outline:2px solid var(--acc-l);outline-offset:2px}
+/* Dev → «Расход»: график Triton по дням/часам */
+.ts-sum{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
+.ts-plot{position:relative;height:190px;display:flex;align-items:flex-end;gap:2px;margin:14px 0 4px;border-bottom:1px solid var(--line)}
+.ts-plot .gl{position:absolute;left:0;right:0;border-top:1px dashed rgba(255,255,255,.07);pointer-events:none}
+.ts-plot .gl span{position:absolute;right:0;top:-15px;font-size:10.5px;color:var(--mute)}
+.ts-b{flex:1 1 0;min-width:2px;height:100%;display:flex;flex-direction:column-reverse;gap:2px;cursor:pointer;position:relative}
+.ts-b i{display:block;width:100%;flex-grow:0;flex-shrink:1;min-height:0}
+.ts-b i:last-child{border-radius:4px 4px 0 0}
+.ts-b:hover i,.ts-b.on i{filter:brightness(1.25)}
+.ts-b.on::after{content:"";position:absolute;inset:-4px -1px auto;height:calc(100% + 4px);border:1px solid rgba(255,255,255,.18);border-radius:4px;pointer-events:none}
+.ts-ax{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mute);margin-bottom:8px}
+.ts-tip{min-height:40px;font-size:12.5px;color:var(--dim)}
+.ts-tip b{color:var(--tx,#eee)}
+.ts-leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--dim)}
+.ts-leg b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.ts-tb{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+.ts-tb td,.ts-tb th{padding:5px 4px;text-align:right;border-bottom:1px solid var(--line);color:var(--dim);font-weight:500}
+.ts-tb td:first-child,.ts-tb th:first-child{text-align:left}
 .dvt i{position:absolute;top:6px;right:8px;font-style:normal;font-size:11px;min-width:17px;height:17px;line-height:17px;border-radius:9px;padding:0 4px;color:var(--acc-l)}
 .dvt i.w{background:var(--warn);color:#241a00;font-weight:700}
 /* Ещё — папки */
@@ -1513,7 +1531,8 @@ function cpGroup(w, g, warn){
   const st = (lbl, v, cls) => `<div><small>${lbl}</small><b class="${cls || ""}">${v}</b></div>`;
   const why = Object.entries(b.why || {}).sort((x, y) => y[1] - x[1]).map(([k, n]) => `${esc(WHY[k] || k)} — ${n}`).join(" · ");
   const lines = [
-    `3 дня: <b class="${cpCls(b.pnl)}">${cpSol(b.pnl)} SOL</b> · ${b.rounds || 0} сделок · копия ${cpRoi(b.avg)}/сделку${b.lavg != null ? ` · <b>он ${cpRoi(b.lavg)}</b>` : ""}${b.ov != null ? " · вход " + cpRoi(b.ov) + " к нему" : ""}`,
+    Array.isArray(g.cap) ? `взял ${g.cap[0]} из ${g.cap[1]} его токенов за сутки <span style="opacity:.7">(часть режут фильтры ордера — это нормально)</span>` : "",
+    `3 дня: <b class="${cpCls(b.pnl)}">${cpSol(b.pnl)} SOL</b> · ${b.rounds || 0} сделок · копия ${cpRoi(b.avg)}/сделку <span style="opacity:.7">(с газом)</span>${b.lavg != null ? ` · <b>он ${cpRoi(b.lavg)}</b>` : ""}${b.ov != null ? " · вход " + cpRoi(b.ov) + " к нему" : ""}`,
     ex ? `бэктест${ex.nm ? " «" + esc(ex.nm) + "»" : ""}: WR ${cpPct(ex.wr)}${ex.avg != null ? " · " + cpRoi(ex.avg) + "/сделку" : ""}` : (g.lead ? "бэктеста нет — открой «Стратегию» по лидеру" : ""),
     why ? `<span style="color:var(--x-warn)">Почему минусы:</span> ${why}` : "",
     a.open || b.open ? `открыто сейчас: ${b.open} · ${(b.open_in || 0).toFixed(2)} SOL` : ""];
@@ -1521,7 +1540,7 @@ function cpGroup(w, g, warn){
   const ls = open && (g.losses || []).length ? `<div class="x-list" style="margin-top:6px">${g.losses.map(r => `<div class="x-m">${esc(r.sym || wtShort(r.m))} · <b class="wt-dn">${cpSol(r.pnl)}</b> · ${cpRoi(r.roi)}${r.lroi != null ? " · он " + cpRoi(r.lroi) : ""}${r.ov != null ? " · вход " + cpRoi(r.ov) : ""}${r.why ? " · " + esc(WHY[r.why] || r.why) : ""}</div>`).join("")}</div>` : "";
   return `<div class="x-card wt-f">
     <div class="wt-fh"><span class="x-dot" style="background:${col}"></span>${g.lead ? "за " + xGmS(g.lead, "sol") : `<span class="x-m">лидер не найден</span>`}<span class="wt-pill n">~${(g.stake || 0).toFixed(2)} SOL</span></div>
-    <div class="wt-stats">${st("PnL сутки", cpSol(a.pnl), cpCls(a.pnl))}${st("Сделок", a.rounds || 0)}${st("Винрейт", cpPct(a.wr))}${st("Повторено", g.cap == null ? "—" : Math.round(g.cap) + "%")}</div>
+    <div class="wt-stats">${st("PnL сутки", cpSol(a.pnl), cpCls(a.pnl))}${st("Сделок", a.rounds || 0)}${st("Винрейт", cpPct(a.wr))}${st("Вход к нему", cpRoi(a.ov), a.ov == null ? "" : a.ov > 15 ? "wt-dn" : "")}</div>
     ${lines.filter(Boolean).map(l => `<div class="x-m" style="margin-top:6px">${l}</div>`).join("")}
     ${ws.map(x => `<div class="x-m" style="margin-top:6px;color:${CP_W[x[1]] || "var(--x-warn)"}">${esc(x[2])}</div>`).join("")}
     ${ls}
@@ -1570,7 +1589,7 @@ document.addEventListener("click", e => {
   const lo = e.target.closest("[data-cplos]"); if (lo){ CP.open[lo.dataset.cplos] = !CP.open[lo.dataset.cplos]; render(true); return; }
 });
 // ───────── «Лидеры» (дев, только владелец): за кем заходит копитрейдер + авто раз в сутки ─────────
-const LD = {d: null, loading: false, err: "", addr: "", days: 7, poll: 0, tab: (() => { try { const v = localStorage.getItem("dev_tab"); return v === "subs" ? "subs" : "lead"; } catch (e) { return "lead"; } })()};   // tab — раздел Dev: lead / auto / subs
+const LD = {d: null, loading: false, err: "", addr: "", days: 7, poll: 0, tab: (() => { try { const v = localStorage.getItem("dev_tab"); return v === "subs" || v === "spend" ? v : "lead"; } catch (e) { return "lead"; } })()};   // tab — раздел Dev: lead / subs / spend
 const ldPct = x => x === null || x === undefined ? "—" : Math.round(x * 100) + "%";
 const ldUsd = x => x === null || x === undefined ? "—" : (x < 0 ? "−$" : "$") + fmtN(Math.round(Math.abs(x)));
 const ldDur = s => s === null || s === undefined ? "—" : s < 90 ? Math.round(s) + " с" : s < 5400 ? Math.round(s / 60) + " мин" : (s / 3600).toFixed(1) + " ч";
@@ -1683,14 +1702,79 @@ document.addEventListener("click", e => {
   if (ds.sbhour) return sbLoad("&hour=" + ds.sbhour);
   if (ds.sbbd) return sbLoad("&bal_days=" + ds.sbbd);
 });
+// ───────── Dev → «Расход»: сколько уходит на Triton — по дням или по часам (/api/tspend, только владелец)
+const TS = {d: null, err: "", loading: false, by: "day", sel: -1, table: false};
+const TS_SER = [["rpc", "Запросы бота", "#338ced"], ["curves", "Поток: кривые Pump/DBC", "#e76624"], ["pools", "Поток: пулы PumpSwap", "#00a888"]];
+async function tsLoad(){
+  if (!P.sa){ TS.err = "Нужен сервер бота (STRAT_API_URL в .env)"; render(true); return; }
+  TS.loading = true;
+  try {
+    const r = await fetch(P.sa + "/api/tspend?by=" + TS.by + "&k=" + encodeURIComponent(P.sk || ""), {cache: "no-store"});
+    if (r.status === 403) throw new Error("Только для владельца бота");
+    if (!r.ok) throw new Error(await r.text() || ("сервер ответил " + r.status));
+    TS.d = await r.json(); TS.err = TS.d.ok ? "" : (TS.d.err || "ошибка"); TS.sel = -1;
+  } catch (e) { TS.err = e.message || "нет связи с ботом"; }
+  TS.loading = false;
+  if (screen === "leaders") render(true);
+}
+const tsUsd = v => "$" + (v >= 10 ? v.toFixed(1) : v.toFixed(2));
+const tsLbl = (k, by) => by === "day" ? k.slice(8, 10) + "." + k.slice(5, 7) : k.slice(8, 10) + "." + k.slice(5, 7) + " " + k.slice(11, 13) + ":00";
+const tsVal = (r, k) => k === "curves" ? r.curves + (r.other || 0) : r[k];   // блоки потока (~1%) — к кривым
+function tsTip(r){
+  if (!r) return `<span>Наведи или нажми на столбик</span>`;
+  return `<b>${esc(tsLbl(r.k, TS.by))}${TS.by === "hour" ? " МСК" : ""} · ${tsUsd(r.usd)}</b><br>` + TS_SER.map(([k, n]) => `${esc(n)} ${tsUsd(tsVal(r, k))}`).join(" · ")
+    + ` · ${r.gb.toFixed(2)} ГБ · запросов ${fmtN(r.calls)}`;
+}
+function spendHTML(){
+  if (!TS.d && !TS.loading && !TS.err) setTimeout(tsLoad, 0);
+  let h = `<div class="sec">Расход Triton</div><div class="sdesc">Запросы бота и поток своей базы. Цена Triton: $10 за млн запросов + $0.08 за ГБ (сжатый)</div>`;
+  h += `<div class="card"><div class="row"><div class="seg">${[["day", "По дням"], ["hour", "По часам"]].map(([v, t]) => `<button data-tsby="${v}" class="${TS.by === v ? "on" : ""}">${t}</button>`).join("")}</div></div>`;
+  if (TS.err) return h + `<div class="row x-m" style="color:#ff6b6b">${esc(TS.err)}</div></div>`;
+  const d = TS.d; if (!d || TS.loading && !d) return h + `<div class="row x-m"><span class="spin">⠋</span> загружаю…</div></div>`;
+  const rows = d.rows || [];
+  if (!rows.length) return h + `<div class="row x-m">Пока нет данных — почасовой учёт копится с этой версии бота.</div></div>`;
+  const tot = rows.reduce((a, r) => a + r.usd, 0), mx = Math.max(...rows.map(r => r.usd), 1e-9);
+  const full = TS.by === "day" ? rows.slice(0, -1) : rows.slice(-25, -1);   // последний день/час — неполный
+  const avg = full.length ? full.reduce((a, r) => a + r.usd, 0) / full.length : rows[rows.length - 1].usd;
+  const perDay = TS.by === "day" ? avg : avg * 24;
+  h += `<div class="row"><div class="ts-sum"><div class="sb-big">${tsUsd(perDay)} <small>/ сут</small></div><div class="x-m">≈ ${tsUsd(perDay * 30)} / мес · ${TS.by === "day" ? "среднее за полные дни" : "по последним 24 ч"} · всего на графике ${tsUsd(tot)}</div></div>
+    ${d.stream ? "" : `<div class="x-m" style="margin-top:6px">Потока своей базы не видно (нет collector\\logs\\traffic_hours.json) — показаны только запросы бота</div>`}`;
+  // шкала: 3 линии сетки
+  const step = (() => { const raw = mx / 3, p = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 2.5, 5, 10].map(m => m * p).find(v => v >= raw); })();
+  const top = Math.max(step * 3, mx);
+  h += `<div class="ts-plot" role="img" aria-label="Расход Triton ${TS.by === "day" ? "по дням" : "по часам"}">`
+    + [1, 2, 3].map(i => step * i <= top ? `<div class="gl" style="bottom:${step * i / top * 100}%"><span>${tsUsd(step * i)}</span></div>` : "").join("")
+    + rows.map((r, i) => `<div class="ts-b${TS.sel === i ? " on" : ""}" data-tsi="${i}" style="height:${r.usd / top * 100}%">${TS_SER.map(([k, , c]) => { const v = tsVal(r, k); return v > 0 ? `<i style="flex-basis:${v / (r.usd || 1) * 100}%;background:${c}"></i>` : ""; }).join("")}</div>`).join("")
+    + `</div><div class="ts-ax"><span>${esc(tsLbl(rows[0].k, TS.by))}</span><span>${esc(tsLbl(rows[rows.length - 1].k, TS.by))}</span></div>`;
+  h += `<div class="ts-tip" id="tstip">${tsTip(rows[TS.sel])}</div>`;
+  h += `<div class="ts-leg">${TS_SER.map(([, n, c]) => `<span><b style="background:${c}"></b>${esc(n)}</span>`).join("")}</div></div>`;
+  h += `<div class="row"><button class="btn" data-tstable="1" style="width:100%">${TS.table ? "Скрыть таблицу" : "Показать таблицей"}</button>`;
+  if (TS.table) h += `<table class="ts-tb"><tr><th>${TS.by === "day" ? "День" : "Час МСК"}</th><th>Всего</th><th>Бот</th><th>Кривые</th><th>Пулы</th><th>ГБ</th></tr>`
+    + rows.slice().reverse().map(r => `<tr><td>${esc(tsLbl(r.k, TS.by))}</td><td>${tsUsd(r.usd)}</td><td>${tsUsd(r.rpc)}</td><td>${tsUsd(tsVal(r, "curves"))}</td><td>${tsUsd(r.pools)}</td><td>${r.gb.toFixed(2)}</td></tr>`).join("") + `</table>`;
+  return h + `</div></div>`;
+}
+function tsShow(i){
+  const rows = TS.d && TS.d.rows; if (!rows || !rows[i]) return;
+  TS.sel = i;
+  document.querySelectorAll(".ts-b.on").forEach(b => b.classList.remove("on"));
+  const b = document.querySelector(`.ts-b[data-tsi="${i}"]`); if (b) b.classList.add("on");
+  const t = document.getElementById("tstip"); if (t) t.innerHTML = tsTip(rows[i]);
+}
+document.addEventListener("pointerover", e => { const b = e.target.closest && e.target.closest(".ts-b"); if (b) tsShow(+b.dataset.tsi); });
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-tsi]"); if (b){ tsShow(+b.dataset.tsi); return; }
+  const by = e.target.closest("[data-tsby]"); if (by){ if (TS.by !== by.dataset.tsby){ TS.by = by.dataset.tsby; TS.d = null; tsLoad(); render(true); } return; }
+  if (e.target.closest("[data-tstable]")){ TS.table = !TS.table; render(true); }
+});
 function leadersHTML(){
   if (!LD.d && !LD.loading && !LD.err) setTimeout(ldLoad, 0);
   const d = LD.d || {}, A = d.auto || {}, run = d.state === "run";
   const rowH = (t, sub, right) => `<div class="rh"><div class="rl"><b>${esc(t)}</b>${sub ? `<span>${sub}</span>` : ""}</div>${right || ""}</div>`;
-  const TB = [["lead", "search", "Лидеры"], ["subs", "wallet", "Подписки"]];   // разделы Dev: независимые категории; авто-поиск — внутри «Лидеров»
+  const TB = [["lead", "search", "Лидеры"], ["subs", "wallet", "Подписки"], ["spend", "chart", "Расход"]];   // разделы Dev: независимые категории; авто-поиск — внутри «Лидеров»
   const soon = SB.d && SB.d.items ? SB.d.items.filter(x => !x.off && x.left != null && x.left <= 3).length : 0;
   let h = topHTML("Dev Mode", "tab", 1) + `<div class="dvt" role="tablist">${TB.map(([k, i, n]) => `<button role="tab" aria-selected="${LD.tab === k}" class="${LD.tab === k ? "on" : ""}" data-devtab="${k}">${svg(i, 20)}<span>${n}</span>${k === "lead" && (run || A.run) ? `<i class="spin">⠋</i>` : k === "subs" && soon ? `<i class="w">${soon}</i>` : ""}</button>`).join("")}</div>`;
   if (LD.tab === "subs") return h + `<div class="dk dkl"><div class="dl">${subsHTML()}</div><div class="dr"></div></div>`;
+  if (LD.tab === "spend") return h + `<div class="dk dkl"><div class="dl">${spendHTML()}</div><div class="dr"></div></div>`;
   h += `<div class="dk dkl"><div class="dl">`;
   // ── ручной поиск
   h += `<div class="sec">За кем заходит копитрейдер</div><div class="sdesc">Кто покупает тот же токен прямо перед ним — и чьи покупки он повторяет</div>
@@ -1847,7 +1931,7 @@ document.addEventListener("click", e => {
     bootEmpty("Ты вышел на этом устройстве.<br><br>Войти снова — кнопка «🌐 Web App» в боте (или /web)."); }
 });
 // метка сборки: видно внизу «Ещё» и в консоли — сразу понятно, открылась ли новая версия, а не старая из кэша
-const BUILD = "13.12 · 08:00 · Слежка → Копии: свои кошельки, PnL по лидерам, почему минус · Твой вход на графике · Газ продажи отдельно · Фильтр «Тейк после входа» · Слежка: находки, алерты в Telegram · Dev по разделам (Лидеры, Подписки) · Ещё по папкам · темы окна, Excel «Бирюзовая», значок M";
+const BUILD = "13.12 · 12:30 · Dev → Расход: график Triton по дням и часам · Dev только владельцу · Слежка → Копии: свои кошельки, PnL по лидерам, почему минус · Твой вход на графике · Газ продажи отдельно · Фильтр «Тейк после входа» · Слежка: находки, алерты в Telegram · Dev по разделам (Лидеры, Подписки) · Ещё по папкам · темы окна, Excel «Бирюзовая», значок M";
 try { console.log("LUPA build", BUILD); } catch (e) {}
 let MORE_F = (() => { try { return localStorage.getItem("more_f") || ""; } catch (e) { return ""; } })();   // открытая папка «Ещё»
 const MORE_DIRS = () => {
