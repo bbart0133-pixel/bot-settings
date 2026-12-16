@@ -1889,7 +1889,7 @@ function svAfter(what, r, okMsg){
   if (!r.ok){ asToast(r.err || "не получилось", null, 4500, true); return svLoad(); }
   asToast(okMsg || (r.job && r.job.msg) || "готово", null, 3500);
   if (what === "bot"){ SV.down = Date.now(); SV.downPid = SV.d && SV.d.items[0] && SV.d.items[0].pid; }   // бот уходит на перезапуск: ждём, пока вернётся
-  setTimeout(svLoad, what === "bot" ? 3000 : 300);
+  setTimeout(svLoad, what === "bot" || what === "caddy" ? 3500 : 300);
 }
 const svUp = s => s == null ? "—" : s < 3600 ? Math.floor(s / 60) + " мин" : s < 86400 ? Math.floor(s / 3600) + " ч " + Math.floor(s % 3600 / 60) + " мин" : Math.floor(s / 86400) + " дн " + Math.floor(s % 86400 / 3600) + " ч";
 const svT = t => t ? new Date(t * 1000).toLocaleString("ru-RU", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}) : "";
@@ -1917,12 +1917,13 @@ function srvHTML(){
     if (bot && !x.supervised) warn = "Бот запущен руками (cmd). Перезапуск и обновление отсюда заработают после install_bot_windows.ps1";
     else if (bot && x.file_ver && x.file_ver !== x.ver) warn = `На диске другая версия (${x.file_ver}) — перезапусти`;
     else if (x.stale) warn = "Файл на диске новее, чем запущенный сборщик — перезапусти";
+    else if (x.id === "caddy" && st === "нет задачи") warn = "Caddy запущен руками — после перезагрузки VPS сам не поднимется. Один раз запусти install_caddy_windows.ps1";
     if (bot && x.jobs) warn += (warn ? ". " : "") + `Сейчас идёт задач: ${x.jobs} — перезапуск их прервёт`;
     const b0 = x.backups && x.backups[0];
     let btns = "";
-    if (bot) btns += svBtn("restart", "bot", "Перезапустить");
+    if (bot || x.only_restart) btns += svBtn("restart", x.id, "Перезапустить");
     else btns += (x.running ? svBtn("restart", x.id, "Перезапустить") + svBtn("stop", x.id, "Остановить") : `<button class="btn pri" data-svact="start" data-svw="${x.id}">Запустить</button>`);
-    btns += `<label class="btn acc sv-up">Новый ${esc(SV_FILE[x.id])}<input type="file" accept=".py,text/x-python" data-svfile="${x.id}" hidden></label>`;
+    if (SV_FILE[x.id]) btns += `<label class="btn acc sv-up">Новый ${esc(SV_FILE[x.id])}<input type="file" accept=".py,text/x-python" data-svfile="${x.id}" hidden></label>`;
     if (b0) btns += svBtn("rollback", x.id, "Вернуть " + (b0.ver || "прошлый"));
     btns += `<button class="btn" data-svlog="${x.id}">${SV.log === x.id ? "Скрыть лог" : "Лог"}</button>`;
     let last = "";
@@ -2004,7 +2005,7 @@ function envHTML(){
   const f = F.find(x => x.id === EV.file) || F[0];
   h += `<div class="card">`;
   if (F.length > 1) h += `<div class="row"><div class="seg">${F.map(x => `<button data-evfile="${x.id}" class="${x.id === f.id ? "on" : ""}">${x.id === "bot" ? ".env бота" : "collector\\.env"}</button>`).join("")}</div></div>`;
-  if (EV.need) h += `<div class="row"><div class="x-m" style="color:var(--warn);margin-bottom:8px">Изменения применятся после перезапуска:</div><div class="sb-a" style="margin-top:0">${EV.need.map(w => svBtn("restart", w, "Перезапустить " + ({bot: "бота", collector: "сборщик Solana", flap: "сборщик Flap"})[w])).join("")}<button class="btn" data-evneed="0">Позже</button></div></div>`;
+  if (EV.need) h += `<div class="row"><div class="x-m" style="color:var(--warn);margin-bottom:8px">Изменения применятся после перезапуска:</div><div class="sb-a" style="margin-top:0">${EV.need.map(w => svBtn("restart", w, "Перезапустить " + ({bot: "бота", collector: "сборщик Solana", flap: "сборщик Flap", caddy: "Caddy"})[w])).join("")}<button class="btn" data-evneed="0">Позже</button></div></div>`;
   h += `<div class="row"><input class="ti" data-evq="1" placeholder="Найти по имени" value="${esc(EV.q)}" autocomplete="off" spellcheck="false"></div>`;
   const q = EV.q.trim().toUpperCase();
   const rows = f.rows.filter(r => r.k && (!q || r.k.toUpperCase().includes(q)));
