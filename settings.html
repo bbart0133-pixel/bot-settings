@@ -95,10 +95,22 @@
 .sb-m{height:6px;border-radius:99px;background:var(--card2);margin-top:8px;overflow:hidden}.sb-m span{display:block;height:100%;background:var(--acc)}
 .sb-f{display:grid;gap:8px}.sb-f .ti{color-scheme:dark}
 /* Dev — кнопки разделов */
-.dvt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:2px 0 12px;position:sticky;top:0;z-index:5;padding:6px 0;background:var(--bg)}
+.dvt{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:2px 0 12px;position:sticky;top:0;z-index:5;padding:6px 0;background:var(--bg)}
 .dvt button{position:relative;display:grid;justify-items:center;gap:4px;padding:10px 4px 9px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--dim);font:600 12.5px var(--hd);cursor:pointer;min-height:60px}
 .dvt button.on{background:rgba(var(--rgb),.14);border-color:rgba(var(--rgb),.55);color:var(--acc-l)}
 .dvt button:focus-visible{outline:2px solid var(--acc-l);outline-offset:2px}
+@media(max-width:420px){.dvt{gap:6px}.dvt button{font-size:11px;padding:9px 2px 8px}}
+/* Dev → «Сервер» */
+.sv-it{margin-bottom:12px}
+.sv-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;vertical-align:1px}
+.sv-a .btn{flex:0 0 auto}
+.sv-up{display:inline-flex;align-items:center;cursor:pointer}
+.sv-job{margin-bottom:12px}
+.ev-r{display:grid;gap:6px}.ev-c{cursor:pointer;grid-template-columns:minmax(0,1fr);border-radius:10px}.ev-c:hover{background:rgba(255,255,255,.03)}
+.ev-k{font:600 12.5px ui-monospace,Consolas,monospace;color:var(--text);word-break:break-all}
+.ev-v{font:12px ui-monospace,Consolas,monospace;color:var(--dim);word-break:break-all}.ev-v.ev-s{color:var(--mute)}.ev-v i{font-style:normal;color:var(--mute)}
+.ev-new{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:8px}
+.sv-log{margin:10px 0 0;max-height:320px;overflow:auto;white-space:pre-wrap;word-break:break-word;font:11.5px/1.45 ui-monospace,Consolas,monospace;color:var(--dim);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px}
 /* Dev → «Расход»: график Triton по дням/часам */
 .ts-sum{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
 .ts-plot{position:relative;height:190px;display:flex;align-items:flex-end;gap:2px;margin:14px 0 4px;border-bottom:1px solid var(--line)}
@@ -1004,6 +1016,7 @@ const IC = {
   refresh: '<path d="M20 11a8 8 0 0 0-14.5-4.5M4 13a8 8 0 0 0 14.5 4.5" stroke-linecap="round"/><path d="M5 3v4h4M19 21v-4h-4" stroke-linecap="round" stroke-linejoin="round"/>',
   paste: '<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1" stroke-linejoin="round"/><path d="M9 10h6M9 14h4" stroke-linecap="round"/>',
   cap: '<path d="M3.5 15.5a7.5 7.5 0 0 1 15 0" stroke-linejoin="round"/><path d="M3.5 15.5h17.5c0 1.6-1.4 2.5-3 2.5H5.5a2 2 0 0 1-2-2v-.5z" stroke-linejoin="round"/><path d="M11 8V6.5" stroke-linecap="round"/>',
+  server: '<rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/><path d="M8 7.5h.01M8 16.5h.01" stroke-width="2.4" stroke-linecap="round"/><path d="M12 7.5h4M12 16.5h4" stroke-linecap="round"/>',
   users: '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6" stroke-linecap="round"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2 .7 3 2.8 3 6" stroke-linecap="round"/>',
 };
 // значок «внимание» вместо ⚠ и цветной квадратик-статус вместо ✅ 🟡 ⛔ ●
@@ -1617,7 +1630,7 @@ document.addEventListener("click", e => {
   const lo = e.target.closest("[data-cplos]"); if (lo){ CP.open[lo.dataset.cplos] = !CP.open[lo.dataset.cplos]; render(true); return; }
 });
 // ───────── «Лидеры» (дев, только владелец): за кем заходит копитрейдер + авто раз в сутки ─────────
-const LD = {d: null, loading: false, err: "", addr: "", days: 7, poll: 0, tab: (() => { try { const v = localStorage.getItem("dev_tab"); return v === "subs" || v === "spend" || v === "base" ? v : "lead"; } catch (e) { return "lead"; } })()};   // tab — раздел Dev: lead / subs / spend
+const LD = {d: null, loading: false, err: "", addr: "", days: 7, poll: 0, tab: (() => { try { const v = localStorage.getItem("dev_tab"); return v === "subs" || v === "spend" || v === "base" || v === "srv" ? v : "lead"; } catch (e) { return "lead"; } })()};   // tab — раздел Dev: lead / subs / spend
 const ldPct = x => x === null || x === undefined ? "—" : Math.round(x * 100) + "%";
 const ldUsd = x => x === null || x === undefined ? "—" : (x < 0 ? "−$" : "$") + fmtN(Math.round(Math.abs(x)));
 const ldDur = s => s === null || s === undefined ? "—" : s < 90 ? Math.round(s) + " с" : s < 5400 ? Math.round(s / 60) + " мин" : (s / 3600).toFixed(1) + " ч";
@@ -1838,16 +1851,210 @@ document.addEventListener("click", e => {
   const n = e.target.closest("[data-bpn]"); if (n){ BP.n = +n.dataset.bpn; BP.d = null; bpLoad(); return; }
   if (e.target.closest("[data-bpre]")) bpLoad(true);
 });
+// ───────── Dev → «Сервер»: бот и сборщики на VPS — статус, Старт/Стоп/Перезапуск, новый файл, откат, лог (/api/srv, только владелец)
+const SV = {d: null, err: "", loading: false, poll: 0, sure: "", sureT: 0, log: "", lines: null, down: 0, downPid: 0};
+const SV_FILE = {bot: "bot.py", collector: "collector.py", flap: "flap_collector.py"};
+async function svLoad(q){
+  if (!P.sa){ SV.err = "Нужен сервер бота (STRAT_API_URL в .env)"; render(true); return; }
+  SV.loading = true; clearTimeout(SV.poll);
+  try {
+    const r = await fetch(P.sa + "/api/srv?k=" + encodeURIComponent(P.sk || "") + (q || ""), {cache: "no-store"});
+    if (r.status === 403) throw new Error("Только для владельца бота");
+    if (!r.ok) throw new Error(await r.text() || ("сервер ответил " + r.status));
+    const d = await r.json();
+    if (q && q.includes("log=")) { SV.lines = d.lines || []; }
+    else {
+      const bp = d.items && d.items[0] && d.items[0].pid;
+      if (SV.down && bp && bp === SV.downPid) {}          // ещё отвечает старый процесс — ждём перезапуска
+      else { SV.d = d; SV.err = d.ok ? "" : (d.err || "ошибка"); if (SV.down){ SV.down = 0; asToast("Бот снова на связи", null, 2200); } }
+    }
+  } catch (e) {
+    if (SV.down){ SV.err = ""; }               // бот перезапускается — ждём
+    else SV.err = e.message || "нет связи с ботом";
+  }
+  SV.loading = false;
+  const run = SV.down || (SV.d && SV.d.job && SV.d.job.state === "run");
+  if (run && SV.down && Date.now() - SV.down > 180000){ SV.down = 0; SV.err = "Бот не вернулся за 3 мин — посмотри лог на сервере (logs\\bot.log)"; }
+  if (run || SV.down) SV.poll = setTimeout(() => { if (screen === "leaders" && LD.tab === "srv") svLoad(); }, SV.down ? 4000 : 2500);
+  if (screen === "leaders") render(true);
+}
+async function svPost(path, body, ctype){
+  const r = await fetch(P.sa + path + (path.includes("?") ? "&" : "?") + "k=" + encodeURIComponent(P.sk || ""),
+    {method: "POST", body, headers: {"Content-Type": ctype || "text/plain;charset=utf-8"}});
+  if (r.status === 403) throw new Error("Только для владельца бота");
+  if (!r.ok) throw new Error(await r.text() || ("сервер ответил " + r.status));
+  return r.json();
+}
+function svAfter(what, r, okMsg){
+  if (!r.ok){ asToast(r.err || "не получилось", null, 4500, true); return svLoad(); }
+  asToast(okMsg || (r.job && r.job.msg) || "готово", null, 3500);
+  if (what === "bot"){ SV.down = Date.now(); SV.downPid = SV.d && SV.d.items[0] && SV.d.items[0].pid; }   // бот уходит на перезапуск: ждём, пока вернётся
+  setTimeout(svLoad, what === "bot" ? 3000 : 300);
+}
+const svUp = s => s == null ? "—" : s < 3600 ? Math.floor(s / 60) + " мин" : s < 86400 ? Math.floor(s / 3600) + " ч " + Math.floor(s % 3600 / 60) + " мин" : Math.floor(s / 86400) + " дн " + Math.floor(s % 86400 / 3600) + " ч";
+const svT = t => t ? new Date(t * 1000).toLocaleString("ru-RU", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}) : "";
+function svBtn(act, what, label, cls){
+  const id = act + ":" + what, sure = SV.sure === id && Date.now() - SV.sureT < 4000;
+  return `<button class="btn ${sure ? "red" : cls || ""}" data-svact="${act}" data-svw="${what}">${sure ? "Точно? Нажми ещё раз" : label}</button>`;
+}
+function srvHTML(){
+  if (!SV.d && !SV.loading && !SV.err) setTimeout(svLoad, 0);
+  let h = `<div class="sec">Сервер</div><div class="sdesc">Бот и сборщики на VPS: работают ли, какая версия, перезапуск и новый файл без cmd</div>`;
+  if (SV.err) h += `<div class="x-card x-m" style="color:#ff6b6b;margin-bottom:10px">${esc(SV.err)}</div>`;
+  const d = SV.d;
+  if (!d) return h + (SV.err ? "" : `<div class="x-card x-m"><span class="spin">⠋</span> загружаю…</div>`);
+  const busy = SV.down || (d.job && d.job.state === "run");
+  if (SV.down) h += `<div class="x-card x-m sv-job"><span class="spin">⠋</span> Бот перезапускается — жду, когда вернётся (обычно 15–40 с)…</div>`;
+  else if (d.job && d.job.msg && Date.now() / 1000 - d.job.t < 600)
+    h += `<div class="x-card x-m sv-job" style="${d.job.state === "err" ? "color:#ff6b6b" : d.job.state === "ok" ? "color:var(--acc-l)" : ""}">${d.job.state === "run" ? `<span class="spin">⠋</span> ` : ""}${esc(d.job.msg)}</div>`;
+  if (d.ps_err) h += `<div class="x-card x-m" style="color:var(--warn)">Не вижу процессы Windows: ${esc(d.ps_err)}</div>`;
+  h += d.items.map(x => {
+    const bot = x.id === "bot", st = x.state || "";
+    const col = x.running ? (bot && !x.supervised ? "var(--warn)" : "var(--acc-l)") : "var(--bad-l)";
+    const word = x.running ? "работает" : st === "Disabled" ? "остановлен" : st === "нет задачи" ? "нет задачи Windows" : "не запущен";
+    const sub = [x.ver ? "версия " + x.ver : "", x.running ? "работает " + svUp(x.up_s) : "", x.copies > 1 ? `копий: ${x.copies}` : "", x.pid ? "pid " + x.pid : ""].filter(Boolean).join(" · ");
+    let warn = "";
+    if (bot && !x.supervised) warn = "Бот запущен руками (cmd). Перезапуск и обновление отсюда заработают после install_bot_windows.ps1";
+    else if (bot && x.file_ver && x.file_ver !== x.ver) warn = `На диске другая версия (${x.file_ver}) — перезапусти`;
+    else if (x.stale) warn = "Файл на диске новее, чем запущенный сборщик — перезапусти";
+    if (bot && x.jobs) warn += (warn ? ". " : "") + `Сейчас идёт задач: ${x.jobs} — перезапуск их прервёт`;
+    const b0 = x.backups && x.backups[0];
+    let btns = "";
+    if (bot) btns += svBtn("restart", "bot", "Перезапустить");
+    else btns += (x.running ? svBtn("restart", x.id, "Перезапустить") + svBtn("stop", x.id, "Остановить") : `<button class="btn pri" data-svact="start" data-svw="${x.id}">Запустить</button>`);
+    btns += `<label class="btn acc sv-up">Новый ${esc(SV_FILE[x.id])}<input type="file" accept=".py,text/x-python" data-svfile="${x.id}" hidden></label>`;
+    if (b0) btns += svBtn("rollback", x.id, "Вернуть " + (b0.ver || "прошлый"));
+    btns += `<button class="btn" data-svlog="${x.id}">${SV.log === x.id ? "Скрыть лог" : "Лог"}</button>`;
+    let last = "";
+    if (bot && x.last && x.last.t && Date.now() / 1000 - x.last.t < 86400 * 3)
+      last = `<div class="x-m" style="margin-top:6px;color:${x.last.ok ? "var(--dim)" : "var(--bad-l)"}">Последнее обновление ${esc(svT(x.last.t))}: ${x.last.ok ? "поставлен " + esc(x.last.ver || "") : esc((x.last.ver || "") + " " + (x.last.why || "не запустился") + " — вернул " + (x.last.old || ""))}</div>`;
+    const lg = SV.log === x.id ? `<pre class="sv-log">${SV.lines == null ? "загружаю…" : SV.lines.length ? esc(SV.lines.join("\n")) : "лог пуст или его нет"}</pre>` : "";
+    return `<div class="card sv-it"${busy ? ' aria-busy="true"' : ""}><div class="row"><div class="rh"><div class="rl"><b><i class="sv-dot" style="background:${col}"></i>${esc(x.name)}</b><span>${esc(word)}${sub ? " · " + esc(sub) : ""}</span></div></div>
+      ${warn ? `<div class="x-m" style="color:var(--warn);margin-top:6px">${esc(warn)}</div>` : ""}${last}
+      <div class="sb-a sv-a"${busy ? ' style="opacity:.55;pointer-events:none"' : ""}>${btns}</div>${lg}</div></div>`;
+  }).join("");
+  const dk = d.disk || {}, used = dk.total_gb ? 100 - dk.free_gb / dk.total_gb * 100 : 0;
+  h += `<div class="card"><div class="row"><div class="rh"><div class="rl"><b>Диск</b><span>свободно ${dk.free_gb} из ${dk.total_gb} ГБ</span></div></div>
+    <div class="sb-m"><span style="width:${used.toFixed(1)}%;${dk.free_gb < 5 ? "background:var(--bad-l)" : ""}"></span></div></div>
+    <div class="row"><button class="btn" data-svre="1" style="width:100%"${SV.loading ? " disabled" : ""}>${SV.loading ? "Обновляю…" : "Обновить статус"}</button></div></div>`;
+  h += `<div class="sdesc" style="margin:10px 4px">Новый файл сначала проверяется (синтаксис и что это тот самый файл), прошлый сохраняется в srv\\backup. Если новый не запустился, возвращается прошлый сам, итог приходит в чат.</div>`;
+  return h;
+}
+document.addEventListener("change", async e => {
+  const inp = e.target.closest && e.target.closest("[data-svfile]"); if (!inp) return;
+  const what = inp.dataset.svfile, f = inp.files && inp.files[0]; inp.value = "";
+  if (!f) return;
+  if (!/\.py$/i.test(f.name)){ asToast("Нужен файл .py", null, 2500, true); return; }
+  if (f.size > 8e6){ asToast("Файл больше 8 МБ", null, 2500, true); return; }
+  const want = SV_FILE[what], base = f.name.replace(/\s*\(\d+\)(?=\.py$)/i, "");
+  if (base.toLowerCase() !== want.toLowerCase() && !(what === "bot" && /^bot[\w-]*\.py$/i.test(base))){
+    asToast(`Это ${f.name}, а нужен ${want}`, null, 3500, true); return;
+  }
+  asToast(`Отправляю ${f.name} (${(f.size / 1024).toFixed(0)} КБ)…`, null, 8000);
+  try { svAfter(what, await svPost("/api/srvup?what=" + what, f, "text/plain")); }
+  catch (er) { asToast(er.message || "нет связи с ботом", null, 4000, true); }
+});
+document.addEventListener("click", async e => {
+  const a = e.target.closest("[data-svact]");
+  if (a){
+    const act = a.dataset.svact, what = a.dataset.svw, id = act + ":" + what;
+    if (act !== "start" && !(SV.sure === id && Date.now() - SV.sureT < 4000)){
+      SV.sure = id; SV.sureT = Date.now(); render(true);
+      setTimeout(() => { if (SV.sure === id && screen === "leaders"){ SV.sure = ""; render(true); } }, 4100);
+      return;
+    }
+    SV.sure = "";
+    if (act === "evdel"){ evSave({del: [what]}); return; }
+    if (act === "evundo"){ evSave({undo: 1}); return; }
+    try { svAfter(what, await svPost("/api/srv", JSON.stringify({act, what}), "text/plain")); }
+    catch (er) { asToast(er.message || "нет связи с ботом", null, 4000, true); }
+    return;
+  }
+  const l = e.target.closest("[data-svlog]");
+  if (l){ if (SV.log === l.dataset.svlog){ SV.log = ""; render(true); return; } SV.log = l.dataset.svlog; SV.lines = null; render(true); svLoad("&log=" + SV.log); return; }
+  if (e.target.closest("[data-svre]")) svLoad();
+});
+// ───────── Dev → «Сервер» → .env: строки файла, секреты маской; изменить / добавить / удалить / вернуть копию (/api/env)
+const EV = {open: false, d: null, err: "", edit: "", val: "", nk: "", nv: "", q: "", need: null, file: "bot"};
+async function evLoad(){
+  try {
+    const r = await fetch(P.sa + "/api/env?k=" + encodeURIComponent(P.sk || ""), {cache: "no-store"});
+    if (r.status === 403) throw new Error("Только для владельца бота");
+    if (!r.ok) throw new Error(await r.text() || ("сервер ответил " + r.status));
+    EV.d = await r.json(); EV.err = EV.d.ok ? "" : (EV.d.err || "ошибка");
+    if (EV.d.files && EV.d.files.length && !EV.d.files.some(f => f.id === EV.file)) EV.file = EV.d.files[0].id;
+  } catch (e) { EV.err = e.message || "нет связи с ботом"; }
+  if (screen === "leaders") render(true);
+}
+async function evSave(body){
+  try {
+    const r = await svPost("/api/env", JSON.stringify(Object.assign({file: EV.file}, body)), "text/plain");
+    if (!r.ok){ asToast(r.err || "не сохранилось", null, 4000, true); return false; }
+    asToast(r.msg || "Сохранено", null, 3000); EV.need = r.need || null; EV.edit = ""; EV.val = ""; EV.nk = ""; EV.nv = "";
+    evLoad(); return true;
+  } catch (e) { asToast(e.message || "нет связи с ботом", null, 4000, true); return false; }
+}
+function envHTML(){
+  let h = `<div class="sec">Настройки .env</div><div class="sdesc">Ключи и пароли не показываются — только начало и конец. Новое значение вписывай целиком. Перед сохранением делается копия</div>`;
+  if (!EV.open) return h + `<div class="card"><div class="row"><button class="btn acc" data-evopen="1" style="width:100%;height:44px">Открыть .env</button></div></div>`;
+  if (EV.err) return h + `<div class="x-card x-m" style="color:#ff6b6b">${esc(EV.err)}</div>`;
+  if (!EV.d) return h + `<div class="x-card x-m"><span class="spin">⠋</span> загружаю…</div>`;
+  const F = EV.d.files || [];
+  if (!F.length) return h + `<div class="x-card x-m">Файла .env рядом с ботом нет</div>`;
+  const f = F.find(x => x.id === EV.file) || F[0];
+  h += `<div class="card">`;
+  if (F.length > 1) h += `<div class="row"><div class="seg">${F.map(x => `<button data-evfile="${x.id}" class="${x.id === f.id ? "on" : ""}">${x.id === "bot" ? ".env бота" : "collector\\.env"}</button>`).join("")}</div></div>`;
+  if (EV.need) h += `<div class="row"><div class="x-m" style="color:var(--warn);margin-bottom:8px">Изменения применятся после перезапуска:</div><div class="sb-a" style="margin-top:0">${EV.need.map(w => svBtn("restart", w, "Перезапустить " + ({bot: "бота", collector: "сборщик Solana", flap: "сборщик Flap"})[w])).join("")}<button class="btn" data-evneed="0">Позже</button></div></div>`;
+  h += `<div class="row"><input class="ti" data-evq="1" placeholder="Найти по имени" value="${esc(EV.q)}" autocomplete="off" spellcheck="false"></div>`;
+  const q = EV.q.trim().toUpperCase();
+  const rows = f.rows.filter(r => r.k && (!q || r.k.toUpperCase().includes(q)));
+  h += rows.map(r => {
+    if (EV.edit === r.k) return `<div class="row ev-r"><b class="ev-k">${esc(r.k)}</b>
+      <input class="ti" data-evval="1" value="${esc(EV.val)}" placeholder="${r.s ? "новое значение целиком" : ""}" autocomplete="off" spellcheck="false">
+      <div class="sb-a"><button class="btn pri" data-evsave="${esc(r.k)}">Сохранить</button><button class="btn" data-evcancel="1">Отмена</button>${svBtn("evdel", r.k, "Удалить строку")}</div></div>`;
+    return `<div class="row ev-r ev-c" data-evedit="${esc(r.k)}" role="button" tabindex="0"><b class="ev-k">${esc(r.k)}</b><span class="ev-v${r.s ? " ev-s" : ""}">${r.e ? "<i>пусто</i>" : esc(r.v)}</span></div>`;
+  }).join("") || `<div class="row x-m">Ничего не нашлось</div>`;
+  h += `<div class="row ev-r"><b class="ev-k">Новая строка</b><div class="ev-new"><input class="ti" data-evnk="1" placeholder="ИМЯ" value="${esc(EV.nk)}" autocomplete="off" spellcheck="false" style="text-transform:uppercase">
+    <input class="ti" data-evnv="1" placeholder="значение" value="${esc(EV.nv)}" autocomplete="off" spellcheck="false"></div>
+    <div class="sb-a"><button class="btn acc" data-evadd="1">Добавить</button>${f.backup ? svBtn("evundo", f.id, "Вернуть прошлый .env") : ""}</div></div></div>`;
+  return h;
+}
+document.addEventListener("input", e => {
+  const d = e.target.dataset || {};
+  if (d.evval) EV.val = e.target.value; else if (d.evnk) EV.nk = e.target.value; else if (d.evnv) EV.nv = e.target.value;
+  else if (d.evq){ EV.q = e.target.value; const pos = e.target.selectionStart; render(true); const i = document.querySelector("[data-evq]"); if (i){ i.focus(); try { i.setSelectionRange(pos, pos); } catch (er) {} } }
+});
+document.addEventListener("click", async e => {
+  const t = e.target.closest("[data-evopen],[data-evfile],[data-evedit],[data-evcancel],[data-evsave],[data-evadd],[data-evneed]");
+  if (t){
+    const d = t.dataset;
+    if (d.evopen){ EV.open = true; render(true); evLoad(); return; }
+    if (d.evfile){ EV.file = d.evfile; EV.edit = ""; render(true); return; }
+    if (d.evneed !== undefined){ EV.need = null; render(true); return; }
+    if (d.evcancel){ EV.edit = ""; EV.val = ""; render(true); return; }
+    if (d.evedit){ const f = (EV.d.files || []).find(x => x.id === EV.file), r = f && f.rows.find(x => x.k === d.evedit);
+      EV.edit = d.evedit; EV.val = r && !r.s ? r.v : ""; render(true); const i = document.querySelector("[data-evval]"); if (i) i.focus(); return; }
+    if (d.evsave){ const f = (EV.d.files || []).find(x => x.id === EV.file), r = f && f.rows.find(x => x.k === d.evsave);
+      if (r && r.s && !EV.val.trim()){ asToast("Впиши новое значение целиком (старое не показывается)", null, 3000, true); return; }
+      evSave({set: {[d.evsave]: EV.val.trim()}}); return; }
+    if (d.evadd){ const k = EV.nk.trim().toUpperCase();
+      if (!/^[A-Z_][A-Z0-9_]*$/.test(k)){ asToast("Имя — латиница, цифры и _ (например NEW_KEY)", null, 3000, true); return; }
+      const f = (EV.d.files || []).find(x => x.id === EV.file);
+      if (f && f.rows.some(r => r.k === k)){ asToast(`${k} уже есть — нажми на неё, чтобы изменить`, null, 3000, true); return; }
+      evSave({set: {[k]: EV.nv.trim()}}); return; }
+  }
+}, true);
 function leadersHTML(){
   if (!LD.d && !LD.loading && !LD.err) setTimeout(ldLoad, 0);
   const d = LD.d || {}, A = d.auto || {}, run = d.state === "run";
   const rowH = (t, sub, right) => `<div class="rh"><div class="rl"><b>${esc(t)}</b>${sub ? `<span>${sub}</span>` : ""}</div>${right || ""}</div>`;
-  const TB = [["lead", "search", "Лидеры"], ["subs", "wallet", "Подписки"], ["spend", "chart", "Расход"], ["base", "layers", "База"]];   // разделы Dev: независимые категории; авто-поиск — внутри «Лидеров»
+  const TB = [["lead", "search", "Лидеры"], ["subs", "wallet", "Подписки"], ["spend", "chart", "Расход"], ["base", "layers", "База"], ["srv", "server", "Сервер"]];   // разделы Dev: независимые категории; авто-поиск — внутри «Лидеров»
   const soon = SB.d && SB.d.items ? SB.d.items.filter(x => !x.off && x.left != null && x.left <= 3).length : 0;
-  let h = topHTML("Dev Mode", "tab", 1) + `<div class="dvt" role="tablist">${TB.map(([k, i, n]) => `<button role="tab" aria-selected="${LD.tab === k}" class="${LD.tab === k ? "on" : ""}" data-devtab="${k}">${svg(i, 20)}<span>${n}</span>${k === "lead" && (run || A.run) ? `<i class="spin">⠋</i>` : k === "subs" && soon ? `<i class="w">${soon}</i>` : ""}</button>`).join("")}</div>`;
+  let h = topHTML("Dev Mode", "tab", 1) + `<div class="dvt" role="tablist">${TB.map(([k, i, n]) => `<button role="tab" aria-selected="${LD.tab === k}" class="${LD.tab === k ? "on" : ""}" data-devtab="${k}">${svg(i, 20)}<span>${n}</span>${k === "lead" && (run || A.run) ? `<i class="spin">⠋</i>` : k === "subs" && soon ? `<i class="w">${soon}</i>` : k === "srv" && SV.d && SV.d.items.some(x => !x.running) ? `<i class="w">!</i>` : ""}</button>`).join("")}</div>`;
   if (LD.tab === "subs") return h + `<div class="dk dkl"><div class="dl">${subsHTML()}</div><div class="dr"></div></div>`;
   if (LD.tab === "spend") return h + `<div class="dk dkl"><div class="dl">${spendHTML()}</div><div class="dr"></div></div>`;
   if (LD.tab === "base") return h + baseHTML();
+  if (LD.tab === "srv") return h + `<div class="dk dkl"><div class="dl">${srvHTML()}</div><div class="dr">${envHTML()}</div></div>`;
   h += `<div class="dk dkl"><div class="dl">`;
   // ── ручной поиск
   h += `<div class="sec">За кем заходит копитрейдер</div><div class="sdesc">Кто покупает тот же токен прямо перед ним — и чьи покупки он повторяет</div>
