@@ -247,6 +247,23 @@ button{cursor:pointer}
 .warn.bad{color:var(--bad-l)}
 .fld{height:44px;min-width:0;border-radius:13px;background:var(--card2);border:1px solid var(--line);display:flex;align-items:center;padding:0 12px;gap:6px;font-size:12px;color:var(--dim);white-space:nowrap}
 .fld:focus-within{border-color:var(--acc)}
+/* 17.12 счётчик кошельков из базы: бирюзовая плашка в поле «от», капсула у периода и на «Сохранить» */
+.bcn{flex:none;height:28px;border-radius:9px;background:var(--acc);color:var(--acc-ink);font:800 12px/28px var(--hd);padding:0 7px;white-space:nowrap;font-variant-numeric:tabular-nums;box-shadow:0 4px 14px -6px rgba(var(--rgb),.9)}
+.bcn.w{background:var(--warn);color:#241a00}
+.bcn:empty{display:none}
+.fld:has(.bcn:not(:empty)){padding-right:6px;gap:4px;border-color:rgba(var(--rgb),.55);box-shadow:0 0 0 3px rgba(var(--rgb),.08)}
+.bcp{display:none;margin-left:6px;height:18px;border-radius:9px;padding:0 6px;background:var(--acc-ink);color:var(--acc-l);font:700 11px/18px var(--hd);font-variant-numeric:tabular-nums;white-space:nowrap}
+.fld.one:has(.bcn:not(:empty)){width:150px}
+.chip.on .bcp:not(:empty){display:inline-block}
+.chips.eq:has(.bcp:not(:empty)){display:flex!important}
+.chips.eq:has(.bcp:not(:empty)) .chip{flex:1 1 0;text-overflow:clip!important}
+.chips.eq:has(.bcp:not(:empty)) .chip.on{flex:2.1 1 0}
+.bcl{font-size:12.5px;color:var(--mute);margin-top:9px;display:flex;align-items:center;gap:7px;font-variant-numeric:tabular-nums}
+.bcl:empty{display:none}
+.bcl b{color:var(--acc-l);font-weight:600}
+.bcl .dot{width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px var(--acc);flex:none}
+.bsn{margin-left:10px;height:26px;border-radius:999px;background:var(--acc-ink);color:var(--acc-l);font-size:12.5px;font-weight:700;padding:0 10px;display:inline-flex;align-items:center;font-variant-numeric:tabular-nums}
+.bsn:empty{display:none}
 .fld.err{border-color:var(--bad)}
 .fld input{flex:1;min-width:0;border:0;background:none;color:var(--text);font-size:15px;font-weight:600;text-align:right;outline:none;padding:0}
 .fld input::placeholder{color:#55625f;font-weight:400}
@@ -967,6 +984,59 @@ html:has(body[data-scr="xl"]){scrollbar-width:none}
 :is(.chip,.x-chip,.x-tab,.btn,.cta,.iconbtn,.pill,.mf,.mfb,.tile,.x-tile,.x-btn,.x-back,.wt-b,.nav button):active{transform:translateY(0)!important}
 }
 @media (prefers-reduced-motion:reduce){:is(.chip,.x-chip,.x-tab,.btn,.cta,.iconbtn,.pill,.mf,.mfb,.tile,.x-tile,.x-btn,.x-back,.wt-b,.nav button,.li .chev):hover{transform:none!important}}
+/* ===== Капсула (17.12): активный пункт — залитая капсула. Нижнее меню, вкладки Dev и Слежки, выбор сети, переключатели ===== */
+/* нижнее меню: иконки, активный раскрывается с подписью */
+.nav{display:flex!important;align-items:center;gap:2px;height:62px;padding:6px!important;border-radius:999px!important}
+.nav button{flex:1 1 0;min-width:0;height:50px;padding:0 10px;border-radius:999px!important;flex-direction:row!important;gap:0!important;font-size:13px!important;letter-spacing:0!important}
+.nav button .l{max-width:0;overflow:hidden;white-space:nowrap;opacity:0;font-weight:600;transition:max-width .3s,margin .3s,opacity .2s}
+.nav button.on{flex:0 0 auto;padding:0 16px;background:var(--acc)!important;color:var(--acc-ink)!important;box-shadow:0 0 0 4px rgba(var(--rgb),.12),0 8px 26px -6px rgba(var(--rgb),.8)!important}
+.nav button.on svg{color:var(--acc-ink)!important;filter:none!important}
+.nav button.on .l{max-width:130px;margin-left:7px;opacity:1}
+.nav .n{top:5px;right:calc(50% - 20px);box-shadow:0 0 0 2px rgba(14,21,21,1)}
+.nav button.on .n{position:static;margin-left:6px;background:var(--acc-ink);color:var(--acc-l);box-shadow:none}
+.nav button.dev:not(.on){box-shadow:inset 0 0 0 1px rgba(var(--rgb),.3)}
+.nav button:not(.on):hover{background:rgba(var(--rgb),.08)!important}
+@media(max-width:400px){.nav{gap:0}.nav button{padding:0 6px}.nav button.on{padding:0 12px}.nav button.on .l{font-size:12px;margin-left:5px}}
+/* вкладки Dev: та же капсула */
+.dvt{display:flex!important;gap:2px!important;padding:5px!important;border-radius:999px;background:var(--card)!important;border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 30px -14px #000,0 -8px 0 var(--bg)}
+.dvt button{display:flex!important;align-items:center;justify-content:center;flex:1 1 0;min-width:0;min-height:0!important;height:44px;padding:0 10px!important;border:0!important;border-radius:999px!important;background:none!important;color:var(--dim);font:600 13px var(--hd)!important;transition:background-color .25s,color .2s,box-shadow .25s}
+.dvt button .l{max-width:0;overflow:hidden;white-space:nowrap;opacity:0;transition:max-width .3s,margin .3s,opacity .2s}
+.dvt button.on{flex:0 0 auto;padding:0 15px!important;background:var(--acc)!important;color:var(--acc-ink)!important;box-shadow:0 0 0 4px rgba(var(--rgb),.12),0 8px 24px -6px rgba(var(--rgb),.8)}
+.dvt button.on .l{max-width:120px;margin-left:7px;opacity:1}
+.dvt button:not(.on):hover{color:var(--acc-l);background:rgba(var(--rgb),.08)!important}
+.dvt button:not(.on):hover svg{filter:drop-shadow(0 0 6px rgba(var(--rgb),.9))}
+.dvt i{top:3px!important;right:calc(50% - 20px)!important}
+.dvt button.on i{position:static;margin-left:6px;background:var(--acc-ink);color:var(--acc-l)}
+/* вкладки Слежки: подписи видны, активная залита, счётчик в кружке */
+.wt-seg{border-radius:999px!important;padding:4px!important;gap:2px!important}
+.wt-seg button{height:38px!important;border-radius:999px!important;transition:background-color .25s,color .2s,box-shadow .25s}
+.wt-seg button.on{background:var(--acc)!important;color:var(--acc-ink)!important;box-shadow:0 0 0 3px rgba(var(--rgb),.12),0 6px 22px -6px rgba(var(--rgb),.85)}
+.wt-seg button:not(.on):hover{color:var(--acc-l)!important;text-shadow:0 0 10px rgba(var(--rgb),.7)}
+.wt-seg i{font:700 10.5px/16px var(--hd)!important;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:rgba(var(--rgb),.18);margin-left:6px!important}
+.wt-seg i:empty{display:none}
+.wt-seg button.on i{background:var(--acc-ink);color:var(--acc-l)!important}
+/* чипы в ряд (Сеть, Период): капсулы; активная — заливка */
+.chips.eq .chip{border-radius:999px!important}
+.chips.eq .chip.on{background:var(--cc,var(--acc))!important;border-color:var(--cc,var(--acc))!important;color:var(--cink,var(--acc-ink))!important;box-shadow:0 0 0 3px rgba(var(--crgb,var(--rgb)),.14),0 8px 22px -8px rgba(var(--crgb,var(--rgb)),.85)!important}
+/* сеть: свой цвет и цветная точка */
+:is(.chip[data-s="m.chain"],.chip[data-oc]){--cc:var(--acc);--crgb:var(--rgb);--cink:var(--acc-ink)}
+:is(.chip[data-s="m.chain"][data-v="sol"],.chip[data-oc="sol"]){--cc:#9b5cff;--crgb:155,92,255;--cink:#fff}
+:is(.chip[data-s="m.chain"][data-v="bsc"],.chip[data-oc="bsc"]){--cc:#f0b90b;--crgb:240,185,11;--cink:#241a00}
+:is(.chip[data-s="m.chain"][data-v="robinhood"],.chip[data-oc="robinhood"]){--cc:#22c55e;--crgb:34,197,94;--cink:#03140a}
+:is(.chip[data-s="m.chain"][data-v="arc"],.chip[data-oc="arc"]){--cc:#4d8dff;--crgb:77,141,255;--cink:#fff}
+:is(.chip[data-s="m.chain"][data-v="elysium"],.chip[data-oc="elysium"]){--cc:#e06cf5;--crgb:224,108,245;--cink:#1a0420}
+:is(.chip[data-s="m.chain"],.chip[data-oc]):not([data-v="all"])::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--cc);box-shadow:0 0 6px var(--cc)}
+:is(.chip[data-s="m.chain"],.chip[data-oc]).on::before{background:var(--cink);box-shadow:none}
+@media(max-width:420px){:is(.chip[data-s="m.chain"],.chip[data-oc])::before{width:6px;height:6px;margin-right:4px}}
+@media (hover:hover) and (pointer:fine){
+.chips.eq :is(.chip[data-s="m.chain"],.chip[data-oc]):not(.on):hover:not(:disabled){border-color:var(--cc)!important;box-shadow:0 10px 28px -10px var(--cc)!important}
+.chips.eq .chip.on:hover{filter:brightness(1.1)}
+}
+/* переключатели (период, По дням / По часам, Solana / Flap…): капсула */
+.seg:has(>button){border-radius:999px;padding:4px}
+.seg>button{border-radius:999px!important;transition:background-color .25s,color .2s,box-shadow .25s}
+.seg>button.on{background:var(--acc)!important;color:var(--acc-ink)!important;box-shadow:0 0 0 3px rgba(var(--rgb),.12),0 6px 20px -6px rgba(var(--rgb),.85)}
+@media(prefers-reduced-motion:reduce){:is(.nav,.dvt) button .l,:is(.nav,.dvt,.wt-seg,.seg) button{transition:none!important}}
 </style>
 </head>
 <body>
@@ -1128,10 +1198,10 @@ function wasLine(r){
   if (!ks.some(k => String(cur[k]) !== String(base[k]))) return "";
   return `<div class="was">было: ${esc(r.t === "range" ? valText(r.k, base[r.k]) + " – " + valText(r.k2, base[r.k2]) : valText(r.k, base[r.k]))}</div>`;
 }
-function fld(k, u, ph, pfx, cls){
+function fld(k, u, ph, pfx, cls, bc){
   const v = num(cur[k]) ? String(cur[k]) : "";
   const bad = k === "strat_gas_usd" && num(cur[k]) > 1;
-  return `<label class="fld ${cls || ""}${bad ? " err" : ""}">${pfx ? esc(pfx) : ""}${u === "$" ? "$" : ""}<input data-k="${k}" type="text" inputmode="decimal" placeholder="${esc(ph || "нет")}" value="${esc(v)}" aria-label="${esc(labelOf(k))}">${u && u !== "$" ? `<span class="u">${esc(u)}</span>` : ""}</label>`;
+  return `<label class="fld ${cls || ""}${bad ? " err" : ""}">${pfx ? esc(pfx) : ""}${u === "$" ? "$" : ""}<input data-k="${k}" type="text" inputmode="decimal" placeholder="${esc(ph || "нет")}" value="${esc(v)}" aria-label="${esc(labelOf(k))}">${u && u !== "$" ? `<span class="u">${esc(u)}</span>` : ""}${bc ? `<span class="bcn" data-bc="${k}"></span>` : ""}</label>`;
 }
 function rowHTML(r){
   const ch = (r.t === "range" ? [r.k, r.k2] : [r.k]).some(k => String(cur[k]) !== String(base[k]));
@@ -1139,14 +1209,15 @@ function rowHTML(r){
   let body = "";
   if (r.t === "num"){
     const wide = (r.u || "").length > 3 || (r.e || "").length > 4;   // «любая» + «SOL» не влезали в узкое поле
-    body = wide ? head("") + fld(r.k, r.u, r.e, "", "fldw") : head(fld(r.k, r.u, r.e, "", "one"));
+    const bc = BC_ROWS.includes(r.k);
+    body = wide ? head("") + fld(r.k, r.u, r.e, "", "fldw", bc) : head(fld(r.k, r.u, r.e, "", "one", bc));
     if (r.quick) body += `<div class="qk">${r.quick.map(q => `<button class="chip${num(cur[r.k]) === q ? " on" : ""}" data-q="${r.k}" data-v="${q}">${q || "выкл"}</button>`).join("")}</div>`;
   } else if (r.t === "range"){
     const sl = SLIDERS[r.k];
     body = head(sl ? `<span class="bigv" data-big="${r.k}">${num(cur[r.k]) ? "от " + fmtN(cur[r.k]) + "%" : "любой"}</span>` : "");
     if (sl) body += `<input type="range" min="0" max="100" step="5" value="${num(cur[r.k])}" data-sl="${r.k}" style="--p:${num(cur[r.k])}%" aria-label="${esc(r.l)} от">
       <div class="qk">${sl.map(q => `<button class="chip${num(cur[r.k]) === q ? " on" : ""}" data-q="${r.k}" data-v="${q}">${q}%</button>`).join("")}</div>`;
-    body += `<div class="two">${fld(r.k, r.u, r.e, "от ")}<span class="dash">–</span>${fld(r.k2, r.u, r.e, "до ")}</div>`;
+    body += `<div class="two">${fld(r.k, r.u, r.e, "от ", "", BC_ROWS.includes(r.k))}<span class="dash">–</span>${fld(r.k2, r.u, r.e, "до ")}</div>`;
   } else if (r.t === "toggle"){
     body = head(`${r.on ? `<span class="swt" data-swt="${r.k}">${esc(num(cur[r.k]) ? r.on : r.off)}</span>` : ""}<label class="sw"><input type="checkbox" data-k="${r.k}"${num(cur[r.k]) ? " checked" : ""} aria-label="${esc(r.l)}"><span></span></label>`);
   } else if (r.t === "seg"){
@@ -1208,7 +1279,7 @@ function homeHTML(){
   <div class="hero"><div class="glow"></div>${tick ? `<div class="mark" aria-hidden="true">${esc(tick)}</div>` : ""}<div class="dots"></div>
     <div><div class="lbl">Где ищем</div>${hollowHTML(cName + " · " + String(cur["m.period"]).replace("h", "ч"))}</div>
     <div><div class="rowlbl">Сеть</div><div class="chips eq" style="grid-template-columns:repeat(${chains.length},minmax(0,1fr))">${chains.map(([v, l]) => `<button class="chip${cur["m.chain"] === v ? " on" : ""}" data-s="m.chain" data-v="${esc(v)}">${esc(l)}</button>`).join("")}</div></div>
-    <div><div class="rowlbl">Период</div><div class="chips eq" style="grid-template-columns:repeat(${periods.length},minmax(0,1fr))">${periods.map(([v, l]) => `<button class="chip${cur["m.period"] === v ? " on" : ""}" data-s="m.period" data-v="${esc(v)}">${esc(l)}</button>`).join("")}</div></div>
+    <div><div class="rowlbl">Период</div><div class="chips eq" style="grid-template-columns:repeat(${periods.length},minmax(0,1fr))">${periods.map(([v, l]) => `<button class="chip${cur["m.period"] === v ? " on" : ""}" data-s="m.period" data-v="${esc(v)}">${esc(l)}<span class="bcp" data-bcp="${esc(v)}"></span></button>`).join("")}</div><div class="bcl" data-bcl></div></div>
     <button class="cta" data-act="find">${svg("search")}Найти токены</button>
   </div>
   ${jobHTML()}</div><div class="dr">
@@ -1808,12 +1879,12 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-tstable]")){ TS.table = !TS.table; render(true); }
 });
 // ───────── Dev → «База»: что уже лежит в своей базе (/api/basepeek, только владелец, на время теста)
-const BP = {d: null, err: "", loading: false, n: 15};
+const BP = {d: null, err: "", loading: false, n: 15, ch: "sol"};
 async function bpLoad(fresh){
   if (!P.sa){ BP.err = "Нужен сервер бота (STRAT_API_URL в .env)"; render(true); return; }
   BP.loading = true; if (screen === "leaders") render(true);
   try {
-    const r = await fetch(P.sa + "/api/basepeek?n=" + BP.n + (fresh ? "&fresh=1" : "") + "&k=" + encodeURIComponent(P.sk || ""), {cache: "no-store"});
+    const r = await fetch(P.sa + "/api/basepeek?n=" + BP.n + "&ch=" + BP.ch + (fresh ? "&fresh=1" : "") + "&k=" + encodeURIComponent(P.sk || ""), {cache: "no-store"});
     if (r.status === 403) throw new Error("Только для владельца бота");
     if (!r.ok) throw new Error(await r.text() || ("сервер ответил " + r.status));
     BP.d = await r.json(); BP.err = BP.d.ok ? "" : (BP.d.err || "ошибка");
@@ -1821,26 +1892,26 @@ async function bpLoad(fresh){
   BP.loading = false;
   if (screen === "leaders") render(true);
 }
-const bpSol = v => (v < 0 ? "−" : "") + Math.abs(v).toFixed(2) + " SOL";
+const bpSol = v => (v < 0 ? "−" : "") + Math.abs(v).toFixed(BP.ch === "bsc" ? 3 : 2) + (BP.ch === "bsc" ? " BNB" : " SOL");
 const bpT = t => t ? new Date(t * 1000).toLocaleString("ru-RU", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}) : "—";
-const bpTok = a => `<span class="x-gma" role="link" href="https://gmgn.ai/sol/token/${esc(a)}" data-xgm="1" title="открыть на GMGN">${xShort(a)} ↗</span>`;
+const bpTok = a => `<span class="x-gma" role="link" href="https://gmgn.ai/${BP.ch}/token/${esc(a)}" data-xgm="1" title="открыть на GMGN">${xShort(a)} ↗</span>`;
 function baseHTML(){
   if (!BP.d && !BP.loading && !BP.err) setTimeout(bpLoad, 0);
   const d = BP.d;
   let L = `<div class="sec">Своя база</div><div class="sdesc">Что уже собрал сборщик. Только чтение, обновляется раз в 2 мин</div>`;
-  L += `<div class="card"><div class="row"><div class="seg">${[15, 30, 50].map(v => `<button data-bpn="${v}" class="${BP.n === v ? "on" : ""}">по ${v}</button>`).join("")}</div>
+  L += `<div class="card"><div class="row"><div class="seg" style="margin-bottom:8px">${[["sol", "Solana"], ["bsc", "Flap · BNB"]].map(([v, l]) => `<button data-bpch="${v}" class="${BP.ch === v ? "on" : ""}">${l}</button>`).join("")}</div><div class="seg">${[15, 30, 50].map(v => `<button data-bpn="${v}" class="${BP.n === v ? "on" : ""}">по ${v}</button>`).join("")}</div>
     <button class="btn" data-bpre="1" style="width:100%;margin-top:10px"${BP.loading ? " disabled" : ""}>${BP.loading ? "Считаю…" : "Обновить"}</button></div>`;
   if (BP.err) return `<div class="dk dkl"><div class="dl">${L}<div class="row x-m" style="color:#ff6b6b">${esc(BP.err)}</div></div></div><div class="dr"></div></div>`;
   if (!d) return `<div class="dk dkl"><div class="dl">${L}<div class="row x-m"><span class="spin">⠋</span> считаю…</div></div></div><div class="dr"></div></div>`;
   L += `<div class="row"><div class="sb-big">${fmtN(d.swaps)} <small>сделок</small></div>
     <div class="x-m">кошельков ${fmtN(d.wallets)} · токенов ${fmtN(d.tokens)} · создано за окно ${fmtN(d.created)}</div>
     <div class="x-m">${esc(bpT(d.from))} — ${esc(bpT(d.to))} · ${d.from ? ((d.to - d.from) / 3600).toFixed(1) : 0} ч · ${d.size_mb} МБ · запрос ${d.took} с</div></div></div>`;
-  L += `<div class="sec">Реализованный PnL<i>${d.pnl.length}</i></div><div class="sdesc">Только токены, купленные при работающем сборщике, и не меньше 3 продаж. В SOL с комиссиями</div>`;
-  L += d.pnl.length ? `<div class="x-card x-list">${d.pnl.map((r, i) => `<div class="x-it x-iw"><span class="x-m">${i + 1}</span><div style="min-width:0">${xGmS(r.a, "sol")}
+  L += `<div class="sec">Реализованный PnL<i>${d.pnl.length}</i></div><div class="sdesc">Только токены, купленные при работающем сборщике, и не меньше 3 продаж. В ${BP.ch === "bsc" ? "BNB" : "SOL"} с комиссиями</div>`;
+  L += d.pnl.length ? `<div class="x-card x-list">${d.pnl.map((r, i) => `<div class="x-it x-iw"><span class="x-m">${i + 1}</span><div style="min-width:0">${xGmS(r.a, BP.ch)}
       <div class="x-m">вложил ${bpSol(r.spent)} · токенов ${r.toks} · продал ${r.sold} · в плюс ${Math.round(r.win * 100)}%</div></div>
       <b style="color:${r.pnl >= 0 ? "var(--acc-l)" : "var(--bad-l)"}">${bpSol(r.pnl)}</b></div>`).join("")}</div>` : `<div class="x-card x-m">Пока мало продаж</div>`;
   let R = `<div class="sec">Снайперы<i>${d.snipers.length}</i></div><div class="sdesc">Чаще всех покупают в первые ~10 с после создания токена</div>`;
-  R += d.snipers.length ? `<div class="x-card x-list">${d.snipers.map((r, i) => `<div class="x-it x-iw"><span class="x-m">${i + 1}</span><div style="min-width:0">${xGmS(r.a, "sol")}
+  R += d.snipers.length ? `<div class="x-card x-list">${d.snipers.map((r, i) => `<div class="x-it x-iw"><span class="x-m">${i + 1}</span><div style="min-width:0">${xGmS(r.a, BP.ch)}
       <div class="x-m">${r.toks} ток. · ${bpSol(r.sol)} · через ${r.sec.toFixed(1)} с</div></div><span></span></div>`).join("")}</div>` : `<div class="x-card x-m">Нет событий создания токенов</div>`;
   R += `<div class="sec">Горячие токены<i>${d.hot.length}</i></div><div class="sdesc">Больше всего разных покупателей</div>`;
   R += `<div class="x-card x-list">${d.hot.map((r, i) => `<div class="x-it x-iw"><span class="x-m">${i + 1}</span><div style="min-width:0">${bpTok(r.a)}${r.mig ? ` <span class="x-m" style="color:var(--acc-l)">мигрировал</span>` : ""}
@@ -1849,6 +1920,7 @@ function baseHTML(){
 }
 document.addEventListener("click", e => {
   const n = e.target.closest("[data-bpn]"); if (n){ BP.n = +n.dataset.bpn; BP.d = null; bpLoad(); return; }
+  const ch = e.target.closest("[data-bpch]"); if (ch){ if (BP.ch !== ch.dataset.bpch){ BP.ch = ch.dataset.bpch; BP.d = null; BP.err = ""; bpLoad(); } return; }
   if (e.target.closest("[data-bpre]")) bpLoad(true);
 });
 // ───────── Dev → «Сервер»: бот и сборщики на VPS — статус, Старт/Стоп/Перезапуск, новый файл, откат, лог (/api/srv, только владелец)
@@ -2051,7 +2123,7 @@ function leadersHTML(){
   const rowH = (t, sub, right) => `<div class="rh"><div class="rl"><b>${esc(t)}</b>${sub ? `<span>${sub}</span>` : ""}</div>${right || ""}</div>`;
   const TB = [["lead", "search", "Лидеры"], ["subs", "wallet", "Подписки"], ["spend", "chart", "Расход"], ["base", "layers", "База"], ["srv", "server", "Сервер"]];   // разделы Dev: независимые категории; авто-поиск — внутри «Лидеров»
   const soon = SB.d && SB.d.items ? SB.d.items.filter(x => !x.off && x.left != null && x.left <= 3).length : 0;
-  let h = topHTML("Dev Mode", "tab", 1) + `<div class="dvt" role="tablist">${TB.map(([k, i, n]) => `<button role="tab" aria-selected="${LD.tab === k}" class="${LD.tab === k ? "on" : ""}" data-devtab="${k}">${svg(i, 20)}<span>${n}</span>${k === "lead" && (run || A.run) ? `<i class="spin">⠋</i>` : k === "subs" && soon ? `<i class="w">${soon}</i>` : k === "srv" && SV.d && SV.d.items.some(x => !x.running) ? `<i class="w">!</i>` : ""}</button>`).join("")}</div>`;
+  let h = topHTML("Dev Mode", "tab", 1) + `<div class="dvt" role="tablist">${TB.map(([k, i, n]) => `<button role="tab" aria-selected="${LD.tab === k}" class="${LD.tab === k ? "on" : ""}" data-devtab="${k}" title="${n}">${svg(i, 20)}<span class="l">${n}</span>${k === "lead" && (run || A.run) ? `<i class="spin">⠋</i>` : k === "subs" && soon ? `<i class="w">${soon}</i>` : k === "srv" && SV.d && SV.d.items.some(x => !x.running) ? `<i class="w">!</i>` : ""}</button>`).join("")}</div>`;
   if (LD.tab === "subs") return h + `<div class="dk dkl"><div class="dl">${subsHTML()}</div><div class="dr"></div></div>`;
   if (LD.tab === "spend") return h + `<div class="dk dkl"><div class="dl">${spendHTML()}</div><div class="dr"></div></div>`;
   if (LD.tab === "base") return h + baseHTML();
@@ -2212,7 +2284,7 @@ document.addEventListener("click", e => {
     bootEmpty("Ты вышел на этом устройстве.<br><br>Войти снова — кнопка «🌐 Web App» в боте (или /web)."); }
 });
 // метка сборки: видно внизу «Ещё» и в консоли — сразу понятно, открылась ли новая версия, а не старая из кэша
-const BUILD = "17.12 · 01:30 · «Из базы» для BNB (весь Flap или только мигрировавшие) · Неоновая подсветка кнопок · Excel: плавное перетаскивание с инерцией · Полный парс «Из базы»: кошельки и статистика из своей базы · фильтр «Возраст до» · Dev → База: PnL, снайперы, горячие токены · Dev → Расход: график Triton по дням и часам · Dev только владельцу · Слежка → Копии: свои кошельки, PnL по лидерам, почему минус · Твой вход на графике · Газ продажи отдельно · Фильтр «Тейк после входа» · Слежка: находки, алерты в Telegram · Dev по разделам (Лидеры, Подписки) · Ещё по папкам · темы окна, Excel «Бирюзовая», значок M";
+const BUILD = "17.12 · 03:30 · Счётчик кошельков из базы: у периода, в полях фильтров и на «Сохранить» · Капсулы: нижнее меню, вкладки Dev и Слежки, выбор сети, переключатели · Dev → База: Solana и Flap (BNB) · «Из базы» для BNB (весь Flap или только мигрировавшие) · Неоновая подсветка кнопок · Excel: плавное перетаскивание с инерцией · Полный парс «Из базы»: кошельки и статистика из своей базы · фильтр «Возраст до» · Dev → База: PnL, снайперы, горячие токены · Dev → Расход: график Triton по дням и часам · Dev только владельцу · Слежка → Копии: свои кошельки, PnL по лидерам, почему минус · Твой вход на графике · Газ продажи отдельно · Фильтр «Тейк после входа» · Слежка: находки, алерты в Telegram · Dev по разделам (Лидеры, Подписки) · Ещё по папкам · темы окна, Excel «Бирюзовая», значок M";
 try { console.log("LUPA build", BUILD); } catch (e) {}
 let MORE_F = (() => { try { return localStorage.getItem("more_f") || ""; } catch (e) { return ""; } })();   // открытая папка «Ещё»
 const MORE_DIRS = () => {
@@ -2273,7 +2345,7 @@ function navHTML(){
   if (P && P.sa && !WT.d && !WT.loading && !WT.boot){ WT.boot = 1; setTimeout(wtLoad, 1500); }   // для числа новых находок на «Слежке»
   return it.map(([s, i, l]) => { const n = s === "home" ? scrCount("home") + scrCount("filters") + scrCount("presets") : s === "watch" ? (WT.d ? wtNew() : 0) : scrCount(s);
     const on = screen === s || (s === "home" && (screen === "filters" || screen === "presets" || (screen === "xl" && XL.kind !== "lead"))) || (s === "leaders" && screen === "xl" && XL.kind === "lead");
-    return `<button class="${on ? "on" : ""}" data-go="${s}">${svg(i, 20)}${l}${n ? `<span class="n">${n}</span>` : ""}</button>`; }).join("");
+    return `<button class="${on ? "on" : ""}${s === "leaders" ? " dev" : ""}" data-go="${s}" aria-label="${l}" title="${l}">${svg(i, 20)}<span class="l">${l}</span>${n ? `<span class="n">${n}</span>` : ""}</button>`; }).join("");
 }
 const THEME_OF = {sol: "sol", bsc: "bsc", robinhood: "rh", arc: "arc", elysium: "ely"};
 // Dev → «Тема интерфейса» (только владелец): net — по сети (как было), dev — бирюзовая, lag/dus/aur — новые, fix:<тема> — цвет одной сети
@@ -2421,8 +2493,45 @@ function updateDock(){
   document.getElementById("nav").innerHTML = navHTML();
   npBar();
   const ab = document.getElementById("abar"); ab.classList.toggle("on", n > 0 && (!AUTO() || !!AS.fail));
-  document.getElementById("bsave").textContent = `Сохранить (${n})`;
+  document.getElementById("bsave").innerHTML = `Сохранить (${n})<span class="bsn" id="bsn"></span>`;
   document.getElementById("app").style.paddingBottom = NP.on ? "290px" : ab.classList.contains("on") ? "230px" : "170px";
+  bcQueue();
+}
+// ───────── 17.12 Счётчик кошельков из своей базы (/api/basecount): сколько торговало за период и сколько проходит
+// фильтры — у кнопок периода, в поле «от» каждого фильтра (по цепочке сверху вниз) и на «Сохранить». Только SOL и BNB (Flap).
+const BC_ROWS = ["min_pnl_usd", "min_winrate_pct", "min_pnl_pct", "min_x2_n", "min_x5_n", "min_x10_n", "min_tokens_traded", "min_total_cost", "min_trades", "min_wallet_age_days"];
+const BC_KEYS = BC_ROWS.concat(["max_pnl_usd", "max_winrate_pct", "max_tokens_traded", "max_wallet_age_days"]);
+const BC = {r: null, key: "", tm: 0};
+const bcOn = () => !!(P.sa && P.sk && ["sol", "bsc"].includes(cur["m.chain"]));
+const bcK = x => x >= 10000 ? Math.round(x / 1000) + "K" : x >= 1000 ? (Math.round(x / 100) / 10).toLocaleString("ru-RU") + "K" : String(x);   // в поле — коротко
+const bcFmt = x => x >= 10000 ? Math.round(x / 1000) + " тыс." : x >= 1000 ? (Math.round(x / 100) / 10).toLocaleString("ru-RU") + " тыс." : String(x);
+function bcKey(){ const f = {}; BC_KEYS.forEach(k => { if (num(cur[k])) f[k] = num(cur[k]); }); return JSON.stringify([cur["m.chain"], cur["m.period"], f]); }
+function bcQueue(){
+  bcPaint();
+  if (!bcOn() || bcKey() === BC.key) return;
+  clearTimeout(BC.tm); BC.tm = setTimeout(bcLoad, BC.r ? 300 : 0);
+}
+async function bcLoad(){
+  const key = bcKey(), [ch, per, f] = JSON.parse(key);
+  try {
+    const r = await (await fetch(P.sa + "/api/basecount?ch=" + ch + "&per=" + encodeURIComponent(per) + "&f=" + encodeURIComponent(JSON.stringify(f)) + "&k=" + encodeURIComponent(P.sk || ""), {cache: "no-store"})).json();
+    if (r.wait){ clearTimeout(BC.tm); BC.tm = setTimeout(bcLoad, 2000); return; }   // бот собирает таблицу (первый раз ~несколько секунд)
+    if (bcKey() !== key) return;          // пока ждали, поменяли фильтр — уже стоит новый запрос
+    BC.key = key; BC.r = r.ok ? r : null;
+  } catch (e) { BC.key = key; BC.r = null; }
+  bcPaint();
+}
+function bcPaint(){
+  const r = bcOn() && BC.r && BC.r.chain === cur["m.chain"] ? BC.r : null;
+  document.querySelectorAll("[data-bc]").forEach(el => {
+    const st = r && r.steps && r.steps[el.dataset.bc], show = !!(st && (st.on || st.cut));
+    el.textContent = show ? bcK(st.left) : ""; el.classList.toggle("w", show && st.left < 20);
+    el.title = show ? `после этого фильтра и всех выше осталось ${st.left} кошельков${st.cut ? ", он убрал " + st.cut : ""}` : "";
+  });
+  document.querySelectorAll("[data-bcp]").forEach(el => { el.textContent = r && r.per ? bcFmt(r.per[el.dataset.bcp] || 0) : ""; });
+  const l = document.querySelector("[data-bcl]");
+  if (l) l.innerHTML = r ? `<span class="dot"></span><span>под фильтры пресета <b>≈ ${bcFmt(r.final)}</b> кошельков${cur["m.chain"] === "bsc" && r.old ? ` · ещё ${bcFmt(r.old)} со старой историей — через GMGN` : ""}</span>` : "";
+  const b = document.getElementById("bsn"); if (b) b.textContent = r ? bcFmt(r.final) : "";
 }
 function openRun(){
   const n = changeList().length;
