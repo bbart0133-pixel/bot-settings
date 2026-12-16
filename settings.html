@@ -1010,7 +1010,7 @@ const IC = {
 const XW = '<span class="x-wi" aria-hidden="true">!</span>';
 const xSq = c => `<span class="x-sq" style="background:${c}"></span>`;
 const svg = (n, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${IC[n]}</svg>`;
-let P = null, start = {}, base = {}, cur = {}, sel = "", screen = new URLSearchParams(location.search).get("go") === "watch" ? "watch" : "home", fsub = "", ops = [], renames = {}, review = null, picker = false, saveAsName = "", ocChain = "", runHist = "7d", runQuiet = true;
+let P = null, start = {}, base = {}, cur = {}, sel = "", screen = new URLSearchParams(location.search).get("go") === "watch" ? "watch" : "home", fsub = "", ops = [], renames = {}, review = null, picker = false, saveAsName = "", ocChain = "", runHist = "7d", runQuiet = true, runMig = false;
 
 // убрать эмодзи из текстов, которые присылает бот (этапы парса и ошибки): в апке вместо них значки и цвет
 const noEmo = t => String(t == null ? "" : t).replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{20E3}]/gu, "").replace(/(\d)\s?h\b/g, "$1ч").replace(/\s{2,}/g, " ").trim();
@@ -2004,7 +2004,7 @@ document.addEventListener("click", e => {
     bootEmpty("Ты вышел на этом устройстве.<br><br>Войти снова — кнопка «🌐 Web App» в боте (или /web)."); }
 });
 // метка сборки: видно внизу «Ещё» и в консоли — сразу понятно, открылась ли новая версия, а не старая из кэша
-const BUILD = "16.12 · 21:30 · Неоновая подсветка кнопок · Excel: плавное перетаскивание с инерцией · Полный парс «Из базы»: кошельки и статистика из своей базы · фильтр «Возраст до» · Dev → База: PnL, снайперы, горячие токены · Dev → Расход: график Triton по дням и часам · Dev только владельцу · Слежка → Копии: свои кошельки, PnL по лидерам, почему минус · Твой вход на графике · Газ продажи отдельно · Фильтр «Тейк после входа» · Слежка: находки, алерты в Telegram · Dev по разделам (Лидеры, Подписки) · Ещё по папкам · темы окна, Excel «Бирюзовая», значок M";
+const BUILD = "17.12 · 01:30 · «Из базы» для BNB (весь Flap или только мигрировавшие) · Неоновая подсветка кнопок · Excel: плавное перетаскивание с инерцией · Полный парс «Из базы»: кошельки и статистика из своей базы · фильтр «Возраст до» · Dev → База: PnL, снайперы, горячие токены · Dev → Расход: график Triton по дням и часам · Dev только владельцу · Слежка → Копии: свои кошельки, PnL по лидерам, почему минус · Твой вход на графике · Газ продажи отдельно · Фильтр «Тейк после входа» · Слежка: находки, алерты в Telegram · Dev по разделам (Лидеры, Подписки) · Ещё по папкам · темы окна, Excel «Бирюзовая», значок M";
 try { console.log("LUPA build", BUILD); } catch (e) {}
 let MORE_F = (() => { try { return localStorage.getItem("more_f") || ""; } catch (e) { return ""; } })();   // открытая папка «Ещё»
 const MORE_DIRS = () => {
@@ -2225,8 +2225,9 @@ function openRun(){
     ${n ? `<div class="chg-note">Сначала сохранятся изменения: ${n}</div>` : ""}
     <div class="opt main" role="button" tabindex="0" data-run="full">
       <div class="ot"><span class="ic">${svg("filt")}</span>Полный парс</div>
-      <div class="od">${runHist === "base" && cur["m.chain"] === "sol" ? `Все кошельки, торговавшие в своей базе за ${esc(per)} → умный фильтр → Excel. Без токенов, покупателей и GMGN — статистика и история сделок из базы.` : "Токены → покупатели → умный фильтр → Excel, как ночной парс. Бот сделает всё сам, файлы придут без звука."}<br>Фильтр: <b style="color:var(--text)">${esc(pr)}</b></div>
-      <div class="seg" role="group" aria-label="История кошельков">${[["7d", "История 7 дней"], ["30d", "История 30 дней"]].concat(cur["m.chain"] === "sol" ? [["base", "Из базы"]] : []).map(([v, l]) => `<button data-hist="${v}" class="${runHist === v || (v === "7d" && runHist === "base" && cur["m.chain"] !== "sol") ? "on" : ""}">${l}</button>`).join("")}</div>
+      <div class="od">${runHist === "base" && ["sol", "bsc"].includes(cur["m.chain"]) ? `Все кошельки, торговавшие в своей базе${cur["m.chain"] === "bsc" ? " Flap" : ""} за ${esc(per)} → умный фильтр → Excel. Без токенов, покупателей и GMGN — статистика и история сделок из базы.` : "Токены → покупатели → умный фильтр → Excel, как ночной парс. Бот сделает всё сам, файлы придут без звука."}<br>Фильтр: <b style="color:var(--text)">${esc(pr)}</b></div>
+      <div class="seg" role="group" aria-label="История кошельков">${[["7d", "История 7 дней"], ["30d", "История 30 дней"]].concat(["sol", "bsc"].includes(cur["m.chain"]) ? [["base", "Из базы"]] : []).map(([v, l]) => `<button data-hist="${v}" class="${runHist === v || (v === "7d" && runHist === "base" && !["sol", "bsc"].includes(cur["m.chain"])) ? "on" : ""}">${l}</button>`).join("")}</div>
+      ${runHist === "base" && cur["m.chain"] === "bsc" ? `<div class="qrow" data-mig="1"><span class="qi">${svg("filt")}</span><span class="qt"><b>Только мигрировавшие</b><span>${runMig ? "кошельки по токенам Flap, дошедшим до PancakeSwap" : "весь Flap: все токены, и мигрировавшие, и нет"}</span></span><label class="sw" data-mig="1"><input type="checkbox"${runMig ? " checked" : ""} aria-label="Только мигрировавшие"><span></span></label></div>` : ""}
       <div class="qrow" data-quiet="1"><span class="qi">${svg("belloff")}</span><span class="qt"><b>Тихо</b><span>в чат только txt и Excel, ход работы — тут, на главной</span></span><label class="sw" data-quiet="1"><input type="checkbox"${runQuiet ? " checked" : ""} aria-label="Тихий режим"><span></span></label></div>
     </div>
     <button class="opt" data-run="find">
@@ -2274,7 +2275,7 @@ function send(kind){
   out.m = {chain: cur["m.chain"], period: cur["m.period"]};
   if (saveAsName) out.save_as = saveAsName;
   if (kind === "find" || kind === "full") out.run = kind;
-  if (kind === "full"){ out.hist = runHist === "base" && cur["m.chain"] !== "sol" ? "7d" : runHist; out.quiet = runQuiet; }
+  if (kind === "full"){ out.hist = runHist === "base" && !["sol", "bsc"].includes(cur["m.chain"]) ? "7d" : runHist; out.quiet = runQuiet; if (out.hist === "base" && cur["m.chain"] === "bsc") out.mig = runMig ? 1 : 0; }
   if (P.sa && P.sk){ sendLive(out); return; }   // через сервер бота — окно не закрывается
   sendChat(out);
 }
@@ -2334,6 +2335,7 @@ document.addEventListener("click", e => {
   const g = e.target.closest("[data-go]"); if (g){ go(g.dataset.go, g.dataset.to); return; }
   const sb = e.target.closest("[data-sub]"); if (sb){ fsub = sb.dataset.sub; render(); return; }
   const ac = e.target.closest("[data-act]"); if (ac){ openRun(); return; }
+  const qm = e.target.closest("[data-mig]"); if (qm){ e.preventDefault(); runMig = !runMig; try { localStorage.setItem("runMig", runMig ? "1" : "0"); } catch (x) {} openRun(); return; }
   const qq = e.target.closest("[data-quiet]"); if (qq){ e.preventDefault(); runQuiet = !runQuiet; try { localStorage.setItem("runQuiet", runQuiet ? "1" : "0"); } catch (x) {} openRun(); return; }
   const rh = e.target.closest("[data-hist]"); if (rh){ runHist = rh.dataset.hist; openRun(); return; }
   const rn = e.target.closest("[data-run]"); if (rn){ send(rn.dataset.run); return; }
@@ -2481,6 +2483,7 @@ function bootWith(x){
   start = Object.assign({}, P.s, {"m.chain": (P.m || {}).chain || "sol", "m.period": (P.m || {}).period || "6h"});
   sel = P.p || ""; base = Object.assign({}, start); cur = Object.assign({}, start);
   try { const q = localStorage.getItem("runQuiet"); if (q !== null) runQuiet = q === "1"; } catch (x) {}
+  try { runMig = localStorage.getItem("runMig") === "1"; } catch (x) {}
   render();
   setTimeout(() => liveState(), 300);   // после загрузки всего скрипта
 }
