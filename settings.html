@@ -845,7 +845,7 @@ table.xl{border-collapse:separate;border-spacing:0;table-layout:fixed;font:12px/
 .xl td.fz{position:sticky;z-index:1}
 .xl td a,.xl td .lk{color:#0563c1;text-decoration:underline;cursor:pointer}
 .xl td.srt{cursor:pointer}
-.xl-wrap{cursor:grab}.xl-wrap.xl-grabbing,.xl-wrap.xl-grabbing *{cursor:grabbing!important;user-select:none}
+.xl-wrap{cursor:grab}.xl-wrap.xl-grabbing,.xl-wrap.xl-grabbing *{cursor:grabbing!important;user-select:none}.xl-wrap.xl-grabbing *{pointer-events:none}
 .xl-wrap a,.xl-wrap .lk,.xl-wrap td.srt{cursor:pointer}
 .xl th.fz{z-index:4}
 .xl-fs{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);font:600 12.5px var(--hd);cursor:pointer}
@@ -927,6 +927,34 @@ html:has(body[data-scr="xl"]){scrollbar-width:none}
 .xl-tabs button.pk:not(.on){opacity:.92}.xl-tabs button.pk:hover{opacity:1}
 .xl-tabs .sep{flex:0 0 1px;align-self:stretch;margin:5px 4px;background:var(--line)}
 @media (min-width:900px){body.wide[data-scr="xl"] .app{max-width:none}}
+/* ===== Неоновая подсветка кнопок при наведении (только мышь; на телефоне не срабатывает) ===== */
+@media (hover:hover) and (pointer:fine){
+.chip,.x-chip,.x-tab,.btn,.cta,.iconbtn,.pill,.mf,.mfb,.tile,.x-tile,.x-btn,.x-back,.wt-b,.seg button,.nav button,.li,button.x-it,.li .ic,.li .chev,.nav button svg{transition:box-shadow .2s,background-color .2s,border-color .2s,transform .2s,color .2s,filter .2s}
+/* обычные кнопки, чипы, вкладки, папки: бирюзовая рамка, свечение, приподнимается */
+:is(.chip,.x-chip,.x-tab,.btn:not(.pri):not(.red),.cta.ghost,.iconbtn,.pill,.mf,.mfb,.x-back,.x-btn:not(.x-solid),.wt-b:not(.wt-pri)):hover:not(:disabled){
+  border-color:var(--acc)!important;color:var(--text)!important;background-color:rgba(var(--rgb),.10)!important;
+  box-shadow:0 0 0 1px rgba(var(--rgb),.35),0 10px 30px -10px rgba(var(--rgb),.6)!important;transform:translateY(-2px)}
+.seg button:not(.on):hover:not(:disabled){color:var(--text)!important;background:rgba(var(--rgb),.12)!important;box-shadow:inset 0 0 0 1px rgba(var(--rgb),.6),0 0 16px -4px rgba(var(--rgb),.6)!important}
+/* плитки с цифрами: светится вся карточка */
+:is(button.tile,a.tile,button.x-tile):hover:not(:disabled){
+  background:rgba(var(--rgb),.09)!important;box-shadow:inset 0 0 0 1px var(--acc),0 12px 34px -10px rgba(var(--rgb),.65)!important;transform:translateY(-3px)}
+/* залитые кнопки («Найти токены», «Сохранить»): ярче и с ореолом */
+:is(.cta:not(.ghost),.btn.pri,.x-solid,.wt-b.wt-pri):hover:not(:disabled){
+  filter:brightness(1.12);box-shadow:0 0 0 4px rgba(var(--rgb),.18),0 12px 36px -8px rgba(var(--rgb),.8)!important;transform:translateY(-2px)}
+/* красная кнопка светится красным */
+.btn.red:hover:not(:disabled){border-color:var(--bad-l)!important;box-shadow:0 0 0 1px rgba(248,113,113,.35),0 10px 30px -10px rgba(248,113,113,.6)!important;transform:translateY(-2px)}
+/* строки списка: полоска слева, иконка заливается, стрелка сдвигается */
+:is(.li,button.x-it):hover:not(:disabled){background:rgba(var(--rgb),.08)!important;box-shadow:inset 3px 0 0 var(--acc)!important}
+.li:hover:not(:disabled) .ic{background:var(--acc);color:var(--acc-ink);box-shadow:0 0 16px rgba(var(--rgb),.7)}
+.li:hover:not(:disabled) .chev{color:var(--acc-l);transform:translateX(4px)}
+/* нижнее меню */
+.nav button:hover{transform:translateY(-2px)}
+.nav button:not(.on):hover{color:var(--text)}
+.nav button:hover svg{color:var(--acc-l);filter:drop-shadow(0 0 6px rgba(var(--rgb),.9))}
+/* нажатие — кнопка «опускается» обратно */
+:is(.chip,.x-chip,.x-tab,.btn,.cta,.iconbtn,.pill,.mf,.mfb,.tile,.x-tile,.x-btn,.x-back,.wt-b,.nav button):active{transform:translateY(0)!important}
+}
+@media (prefers-reduced-motion:reduce){:is(.chip,.x-chip,.x-tab,.btn,.cta,.iconbtn,.pill,.mf,.mfb,.tile,.x-tile,.x-btn,.x-back,.wt-b,.nav button,.li .chev):hover{transform:none!important}}
 </style>
 </head>
 <body>
@@ -1976,7 +2004,7 @@ document.addEventListener("click", e => {
     bootEmpty("Ты вышел на этом устройстве.<br><br>Войти снова — кнопка «🌐 Web App» в боте (или /web)."); }
 });
 // метка сборки: видно внизу «Ещё» и в консоли — сразу понятно, открылась ли новая версия, а не старая из кэша
-const BUILD = "15.12 · 16:30 · Полный парс «Из базы»: кошельки и статистика из своей базы · фильтр «Возраст до» · Dev → База: PnL, снайперы, горячие токены · Dev → Расход: график Triton по дням и часам · Dev только владельцу · Слежка → Копии: свои кошельки, PnL по лидерам, почему минус · Твой вход на графике · Газ продажи отдельно · Фильтр «Тейк после входа» · Слежка: находки, алерты в Telegram · Dev по разделам (Лидеры, Подписки) · Ещё по папкам · темы окна, Excel «Бирюзовая», значок M";
+const BUILD = "16.12 · 21:30 · Неоновая подсветка кнопок · Excel: плавное перетаскивание с инерцией · Полный парс «Из базы»: кошельки и статистика из своей базы · фильтр «Возраст до» · Dev → База: PnL, снайперы, горячие токены · Dev → Расход: график Triton по дням и часам · Dev только владельцу · Слежка → Копии: свои кошельки, PnL по лидерам, почему минус · Твой вход на графике · Газ продажи отдельно · Фильтр «Тейк после входа» · Слежка: находки, алерты в Telegram · Dev по разделам (Лидеры, Подписки) · Ещё по папкам · темы окна, Excel «Бирюзовая», значок M";
 try { console.log("LUPA build", BUILD); } catch (e) {}
 let MORE_F = (() => { try { return localStorage.getItem("more_f") || ""; } catch (e) { return ""; } })();   // открытая папка «Ещё»
 const MORE_DIRS = () => {
@@ -4963,36 +4991,74 @@ function xlAthFill(v){ for (const [t, f] of XL_ATH) if (v >= t) return f; return
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && e.target.id === "xl-imp"){ e.preventDefault(); xlImport(); } });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && screen === "xl" && XL.full && XL.id && !(typeof XG === "object" && XG.el && !XG.el.hidden)) xlFull(false); });
 // Таблицу можно таскать мышью (зажал и тянешь в любую сторону) и листать стрелками на клавиатуре
-const XL_DRAG = {on: false, moved: false, x: 0, y: 0, l: 0, t: 0, el: null, until: 0};
+const XL_DRAG = {on: false, moved: false, x: 0, y: 0, l: 0, t: 0, el: null, until: 0,
+  tx: 0, ty: 0, cx: 0, cy: 0, k: 1, vx: 0, vy: 0, hist: [], raf: 0, last: 0, coast: false};
+// Плавность: позиция мягко догоняет мышь (без рывков на каждом событии мыши), после отпускания — докат по инерции
+function xlDragStop(){ const d = XL_DRAG; if (d.raf) cancelAnimationFrame(d.raf); d.raf = 0; d.coast = false; }
+function xlDragTick(now){
+  const d = XL_DRAG, w = d.el; d.raf = 0; if (!w || !w.isConnected){ d.coast = false; return; }
+  const dt = Math.min(48, Math.max(1, now - (d.last || now - 16))); d.last = now;
+  const maxL = w.scrollWidth - w.clientWidth, maxT = w.scrollHeight - w.clientHeight;
+  if (d.coast){   // инерция: цель едет дальше с гаснущей скоростью (как на телефоне), позиция плавно её догоняет
+    const f = Math.exp(-dt / 280);
+    d.tx += d.vx * dt; d.ty += d.vy * dt; d.vx *= f; d.vy *= f;
+    if (d.tx <= 0 || d.tx >= maxL) d.vx = 0; if (d.ty <= 0 || d.ty >= maxT) d.vy = 0;
+    d.tx = Math.max(0, Math.min(maxL, d.tx)); d.ty = Math.max(0, Math.min(maxT, d.ty));
+    if (Math.abs(d.vx) + Math.abs(d.vy) < 0.02) d.coast = false;
+  }
+  const a = 1 - Math.pow(0.55, dt / 16.7);   // доля пути до мыши за кадр (~45% при 60 Гц) — мягко, но без ощутимой задержки
+  d.cx += (d.tx - d.cx) * a; d.cy += (d.ty - d.cy) * a;
+  if (Math.abs(d.tx - d.cx) < 0.3) d.cx = d.tx; if (Math.abs(d.ty - d.cy) < 0.3) d.cy = d.ty;
+  w.scrollLeft = d.cx; w.scrollTop = d.cy;
+  if (d.coast || d.cx !== d.tx || d.cy !== d.ty) d.raf = requestAnimationFrame(xlDragTick);
+}
+function xlDragKick(){ const d = XL_DRAG; if (!d.raf){ d.last = 0; d.raf = requestAnimationFrame(xlDragTick); } }
 document.addEventListener("mousedown", e => {
   if (e.button !== 0 || screen !== "xl") return;
   const w = e.target.closest("#xl-wrap"); if (!w) return;
+  const wasCoasting = XL_DRAG.coast; xlDragStop();   // нажатие во время докатки — просто остановить её
   if (e.target === w && (e.offsetX >= w.clientWidth || e.offsetY >= w.clientHeight)) return;   // нажали на полосу прокрутки — пусть браузер тащит её сам
   e.preventDefault();   // без выделения текста и без «перетаскивания ссылки» браузером — иначе страница уезжает вбок
-  Object.assign(XL_DRAG, {on: true, moved: false, x: e.clientX, y: e.clientY, l: w.scrollLeft, t: w.scrollTop, el: w});
+  const k = w.getBoundingClientRect().width / (w.offsetWidth || 1) || 1;   // zoom на ПК
+  Object.assign(XL_DRAG, {on: true, moved: false, x: e.clientX, y: e.clientY, l: w.scrollLeft, t: w.scrollTop, el: w, k,
+    tx: w.scrollLeft, ty: w.scrollTop, cx: w.scrollLeft, cy: w.scrollTop, vx: 0, vy: 0, hist: [{t: e.timeStamp, x: e.clientX, y: e.clientY}]});
+  if (wasCoasting) XL_DRAG.until = Date.now() + 250;   // остановка докатки — это не клик по ячейке
 });
 document.addEventListener("mousemove", e => {
   const d = XL_DRAG; if (!d.on) return;
-  if (!(e.buttons & 1)){ d.on = false; return; }
+  if (!(e.buttons & 1)){ d.on = false; d.el.classList.remove("xl-grabbing"); return; }
   const dx = e.clientX - d.x, dy = e.clientY - d.y;
   if (!d.moved && Math.abs(dx) + Math.abs(dy) < 6) return;
   if (!d.moved){ d.moved = true; d.el.classList.add("xl-grabbing"); const sel = window.getSelection && window.getSelection(); if (sel) sel.removeAllRanges(); }
-  const k = d.el.getBoundingClientRect().width / (d.el.offsetWidth || 1) || 1;   // zoom на ПК
-  d.el.scrollLeft = d.l - dx / k; d.el.scrollTop = d.t - dy / k; e.preventDefault();
+  const w = d.el;
+  d.tx = Math.max(0, Math.min(w.scrollWidth - w.clientWidth, d.l - dx / d.k));
+  d.ty = Math.max(0, Math.min(w.scrollHeight - w.clientHeight, d.t - dy / d.k));
+  d.hist.push({t: e.timeStamp, x: e.clientX, y: e.clientY}); if (d.hist.length > 20) d.hist.shift();
+  xlDragKick(); e.preventDefault();
 });
 document.addEventListener("dragstart", e => { if (screen === "xl" && e.target.closest && e.target.closest("#xl-wrap")) e.preventDefault(); });
 function xlUnshift(){   // если страница всё же уехала вбок/вниз (обёртки с overflow:hidden) — вернуть на место
   for (const el of [document.scrollingElement, document.body, document.querySelector(".app")]) if (el && (el.scrollLeft || (el !== document.scrollingElement && el.scrollTop))){ el.scrollLeft = 0; if (el !== document.scrollingElement) el.scrollTop = 0; }
 }
-document.addEventListener("mouseup", () => { xlUnshift(); const d = XL_DRAG; if (!d.on) return; d.on = false;
-  if (d.moved){ d.until = Date.now() + 250; d.el.classList.remove("xl-grabbing"); } });
+document.addEventListener("mouseup", e => { xlUnshift(); const d = XL_DRAG; if (!d.on) return; d.on = false;
+  if (!d.moved) return;
+  d.until = Date.now() + 250; d.el.classList.remove("xl-grabbing");
+  // скорость по последним ~100 мс движения; если мышь перед отпусканием остановилась — без докатки
+  const now = e.timeStamp, h = d.hist.filter(p => now - p.t < 100);
+  let vx = 0, vy = 0;
+  if (h.length >= 2){ const a = h[0], b = h[h.length - 1], dt = Math.max(16, b.t - a.t);
+    if (now - b.t < 50){ vx = -(b.x - a.x) / dt / d.k; vy = -(b.y - a.y) / dt / d.k; } }
+  const sp = Math.hypot(vx, vy), cap = 6; if (sp > cap){ vx *= cap / sp; vy *= cap / sp; }
+  if (sp > 0.15){ d.vx = vx; d.vy = vy; d.coast = true; }
+  xlDragKick(); });
+document.addEventListener("wheel", e => { if (XL_DRAG.raf && !XL_DRAG.on && e.target.closest && e.target.closest("#xl-wrap")) xlDragStop(); }, {passive: true});
 document.addEventListener("click", e => { if (Date.now() < XL_DRAG.until && e.target.closest("#xl-wrap")){ e.preventDefault(); e.stopPropagation(); } }, true);
 document.addEventListener("keydown", e => {
   if (screen !== "xl" || !XL.id || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
   const w = document.getElementById("xl-wrap"); if (!w) return;
   const st = {ArrowLeft: [-120, 0], ArrowRight: [120, 0], ArrowUp: [0, -60], ArrowDown: [0, 60], PageDown: [0, w.clientHeight * 0.85], PageUp: [0, -w.clientHeight * 0.85], Home: [-1e6, 0], End: [1e6, 0]}[e.key];
-  if (!st) return; e.preventDefault(); w.scrollBy(st[0], st[1]);
+  if (!st) return; e.preventDefault(); xlDragStop(); w.scrollBy({left: st[0], top: st[1], behavior: e.repeat ? "auto" : "smooth"});
 });
 // Пачки — как в Excel: цвет ячейки «Кошелёк» на листе «Топ» (ссылка ведёт на лист досье), подпись — колонка «Пачка»
 function xlPacks(){
