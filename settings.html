@@ -1107,6 +1107,25 @@ html,body{transition:none!important}
 :is(.dkf,.dkl) .rl span{font-size:13px;margin-top:3px}
 :is(.dkf,.dkl) .two{margin-top:14px}
 :is(.dkf,.dkl) .row :is(.seg,.qk){margin-top:12px}
+
+/* Тише: «Стратегия» в Слежке без свечения (градиент только при наведении), цифры 16px */
+.wt-act .wt-b.wt-pri{background:transparent!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:none!important;color:var(--acc-l)!important}
+.wt-act .wt-b.wt-pri:hover:not(:disabled){border-color:transparent!important;box-shadow:none!important;
+  background:linear-gradient(rgba(var(--rgb),.08),rgba(var(--rgb),.08)) padding-box,linear-gradient(var(--card),var(--card)) padding-box,var(--mk) border-box!important}
+.wt-stats b{font-size:16px}
+/* Активная вкладка (нижнее меню, Слежка, Dev): градиентная обводка темы вместо заливки со свечением */
+:is(.nav,.dvt,.wt-seg) button.on{border:1px solid transparent!important;color:var(--acc-l)!important;
+  background:linear-gradient(rgba(var(--rgb),.08),rgba(var(--rgb),.08)) padding-box,linear-gradient(var(--card),var(--card)) padding-box,var(--mk) border-box!important;
+  box-shadow:0 0 14px -6px rgba(var(--rgb),.6)!important}
+:is(.nav,.dvt) button.on svg{color:var(--acc-l)!important}
+:is(.nav button.on .n,.dvt button.on i,.wt-seg button.on i){background:rgba(var(--rgb),.25)!important;color:var(--acc-xl)!important}
+
+/* Dev: выбранный сегмент и главная кнопка тоже тише — градиентная обводка темы вместо заливки со свечением */
+.dkl :is(.seg>button.on,.btn.pri){border:1px solid transparent!important;color:var(--acc-l)!important;filter:none!important;
+  background:linear-gradient(rgba(var(--rgb),.08),rgba(var(--rgb),.08)) padding-box,linear-gradient(var(--card),var(--card)) padding-box,var(--mk) border-box!important;
+  box-shadow:0 0 14px -6px rgba(var(--rgb),.6)!important}
+.dkl .btn.pri:hover:not(:disabled){background:linear-gradient(rgba(var(--rgb),.14),rgba(var(--rgb),.14)) padding-box,linear-gradient(var(--card),var(--card)) padding-box,var(--mk) border-box!important}
+.dkl .btn.pri:disabled{opacity:.6;box-shadow:none!important}
 </style>
 </head>
 <body>
@@ -2352,7 +2371,7 @@ document.addEventListener("click", e => {
     bootEmpty("Ты вышел на этом устройстве.<br><br>Войти снова — кнопка «🌐 Web App» в боте (или /web)."); }
 });
 // метка сборки: видно внизу «Ещё» и в консоли — сразу понятно, открылась ли новая версия, а не старая из кэша
-const BUILD = "17.12 · 11:50 · Фильтры и Dev: больше воздуха · Градиентная обводка темы: выбранные сеть и период, «Проверить», «Обновить», «Найти токены» внизу · Слежка: карточки находок и копий в стиле главной, «Стратегия» с градиентной обводкой темы, ★ и ✕ в шапке · Дизайн: единые размеры текста, скругления и высоты кнопок, плавное меню и переходы · Спокойный интерфейс: без подпрыгиваний, короткие переходы, ровные цифры · Счётчик кошельков из базы: у периода, в полях фильтров и на «Сохранить» · Капсулы: нижнее меню, вкладки Dev и Слежки, выбор сети, переключатели · Dev → База: Solana и Flap (BNB) · «Из базы» для BNB (весь Flap или только мигрировавшие) · Неоновая подсветка кнопок · Excel: плавное перетаскивание с инерцией · Полный парс «Из базы»: кошельки и статистика из своей базы · фильтр «Возраст до» · Dev → База: PnL, снайперы, горячие токены · Dev → Расход: график Triton по дням и часам · Dev только владельцу · Слежка → Копии: свои кошельки, PnL по лидерам, почему минус · Твой вход на графике · Газ продажи отдельно · Фильтр «Тейк после входа» · Слежка: находки, алерты в Telegram · Dev по разделам (Лидеры, Подписки) · Ещё по папкам · темы окна, Excel «Бирюзовая», значок M";
+const BUILD = "17.12 · 12:05 · Dev: выбранный период и «Найти лидеров» тоже с обводкой, без заливки · Тише: «Стратегия» в Слежке без свечения, активные вкладки и нижнее меню с градиентной обводкой вместо заливки · Фильтры и Dev: больше воздуха · Градиентная обводка темы: выбранные сеть и период, «Проверить», «Обновить», «Найти токены» внизу · Слежка: карточки находок и копий в стиле главной, «Стратегия» с градиентной обводкой темы, ★ и ✕ в шапке · Дизайн: единые размеры текста, скругления и высоты кнопок, плавное меню и переходы · Спокойный интерфейс: без подпрыгиваний, короткие переходы, ровные цифры · Счётчик кошельков из базы: у периода, в полях фильтров и на «Сохранить» · Капсулы: нижнее меню, вкладки Dev и Слежки, выбор сети, переключатели · Dev → База: Solana и Flap (BNB) · «Из базы» для BNB (весь Flap или только мигрировавшие) · Неоновая подсветка кнопок · Excel: плавное перетаскивание с инерцией · Полный парс «Из базы»: кошельки и статистика из своей базы · фильтр «Возраст до» · Dev → База: PnL, снайперы, горячие токены · Dev → Расход: график Triton по дням и часам · Dev только владельцу · Слежка → Копии: свои кошельки, PnL по лидерам, почему минус · Твой вход на графике · Газ продажи отдельно · Фильтр «Тейк после входа» · Слежка: находки, алерты в Telegram · Dev по разделам (Лидеры, Подписки) · Ещё по папкам · темы окна, Excel «Бирюзовая», значок M";
 try { console.log("LUPA build", BUILD); } catch (e) {}
 let MORE_F = (() => { try { return localStorage.getItem("more_f") || ""; } catch (e) { return ""; } })();   // открытая папка «Ещё»
 const MORE_DIRS = () => {
