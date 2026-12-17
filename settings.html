@@ -1064,6 +1064,49 @@ html,body{transition:none!important}
 /* заголовки строк и подписи — один вес и размер */
 .rowlbl{font-size:12px}
 @media(prefers-reduced-motion:reduce){.nav button,.nav button .l{transition:none!important}.scr-in{animation:none}}
+
+/* Слежка: карточки находок и копий в стиле главной (вариант F) — цифры строкой, «Стратегия» с градиентной обводкой темы */
+.wt-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:12px;padding:10px 0;border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08)}
+.wt-stats div{border:0;border-radius:0;background:none;padding:0 12px;min-width:0}
+.wt-stats div:first-child{padding-left:0}
+.wt-stats div+div{border-left:1px solid rgba(255,255,255,.08)}
+.wt-stats small{font-size:12px}
+.wt-stats b{display:block;font-size:18px;font-weight:700;font-family:var(--hd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.x-card>.wt-stats:only-child{margin:0;padding:0;border:0}
+.wt-act{grid-template-columns:repeat(auto-fit,minmax(0,1fr));margin-top:12px}
+.wt-act .wt-b{height:42px;border-radius:999px;border-color:rgba(255,255,255,.14)!important;background:transparent!important;font-weight:700!important}
+.wt-act .wt-b:hover:not(:disabled){border-color:rgba(var(--rgb),.7)!important}
+.wt-b.wt-pri,.wt-act .wt-b.wt-pri{border:1px solid transparent!important;color:var(--acc-l)!important;
+  background:linear-gradient(rgba(var(--rgb),.07),rgba(var(--rgb),.07)) padding-box,linear-gradient(var(--card),var(--card)) padding-box,var(--mk) border-box!important;
+  box-shadow:0 0 16px -6px rgba(var(--rgb),.75)!important}
+.wt-b.wt-pri:hover:not(:disabled),.wt-act .wt-b.wt-pri:hover:not(:disabled){filter:none;border-color:transparent!important;
+  background:linear-gradient(rgba(var(--rgb),.13),rgba(var(--rgb),.13)) padding-box,linear-gradient(var(--card),var(--card)) padding-box,var(--mk) border-box!important;
+  box-shadow:0 0 20px -4px rgba(var(--rgb),.8)!important}
+.wt-hi{flex:none;width:32px;height:32px;margin-left:-2px;border:0;border-radius:10px;background:none;color:var(--dim);font-size:15px;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;transition:background-color .2s,color .2s}
+.wt-hi:hover{background:rgba(255,255,255,.06);color:var(--text)}
+.wt-hi.on{color:var(--x-warn)}
+.wt-hi:focus-visible{outline:2px solid var(--acc-l);outline-offset:1px}
+@media (max-width:420px){.wt-stats div{padding:0 8px}.wt-stats b{font-size:16px}}
+
+/* Градиентная обводка темы (как у «Стратегии» в Слежке): выбранные чипы (сеть, период и др.), «+»/«Проверить»/«Обновить», «Найти токены» внизу, акцентные кнопки */
+:is(.chip.on,.chips.eq .chip.on,.cta.ghost,.ocref,.btn.acc){border:1px solid transparent!important;
+  background:linear-gradient(rgba(var(--rgb),.08),rgba(var(--rgb),.08)) padding-box,linear-gradient(var(--card),var(--card)) padding-box,var(--mk) border-box!important;
+  box-shadow:0 0 16px -6px rgba(var(--rgb),.75)!important}
+:is(.cta.ghost,.ocref,.btn.acc){color:var(--acc-l)!important}
+:is(.chip.on,.cta.ghost,.ocref,.btn.acc):hover:not(:disabled){filter:none;border-color:transparent!important;
+  background:linear-gradient(rgba(var(--rgb),.14),rgba(var(--rgb),.14)) padding-box,linear-gradient(var(--card),var(--card)) padding-box,var(--mk) border-box!important;
+  box-shadow:0 0 20px -4px rgba(var(--rgb),.8)!important}
+.ocref:disabled{opacity:.6;box-shadow:none!important}
+
+/* Фильтры и Dev: больше воздуха — крупнее заголовки разделов, шире отступы в строках */
+:is(.dkf,.dkl) .sec{font-size:18px;font-weight:700;color:var(--text);letter-spacing:0;margin:24px 4px 4px}
+:is(.dkf,.dkl)>div>.sec:first-child{margin-top:8px}
+:is(.dkf,.dkl) .sdesc{margin:0 4px 14px}
+:is(.dkf,.dkl) .row{padding:18px 20px}
+:is(.dkf,.dkl) .rl b{font-size:16px}
+:is(.dkf,.dkl) .rl span{font-size:13px;margin-top:3px}
+:is(.dkf,.dkl) .two{margin-top:14px}
+:is(.dkf,.dkl) .row :is(.seg,.qk){margin-top:12px}
 </style>
 </head>
 <body>
@@ -1558,13 +1601,11 @@ function wtFind(a, f){
   const st = (lbl, v, cls) => `<div><small>${lbl}</small><b class="${cls || ""}">${v}</b></div>`;
   return `<div class="x-card wt-f${f.star ? " wt-star" : ""}">
     <div class="wt-fh">${!f.seen ? `<span class="x-dot" style="background:var(--x-acc)" title="ещё не смотрел"></span>` : ""}${xGmS(a, "sol")}
-      <span class="wt-pill ${f.sc >= 4 ? "g" : "y"}">${f.sc >= 4 ? "точно он" : "возможно"}</span><span class="x-m wt-ago">${wtAgo(f.t)} назад</span></div>
+      <span class="wt-pill ${f.sc >= 4 ? "g" : "y"}">${f.sc >= 4 ? "точно он" : "возможно"}</span><span class="x-m wt-ago">${wtAgo(f.t)} назад</span><button class="wt-hi${f.star ? " on" : ""}" data-wtstar="${esc(a)}" aria-label="${f.star ? "Убрать из избранного" : "В избранное"}">${f.star ? "★" : "☆"}</button><button class="wt-hi" data-wthide="${esc(a)}" aria-label="Скрыть">✕</button></div>
     ${f.f ? `<div class="wt-from">продолжение ${xGmS(f.f, "sol")}<span class="wt-pill n">${esc(age)}</span></div>` : ""}
     <div class="x-m">${esc(why)}</div>
     <div class="wt-stats">${st("PnL 7д", wtUsd(s.pnl), s.pnl == null ? "" : s.pnl >= 0 ? "wt-up" : "wt-dn")}${st("Винрейт", s.wr == null ? "—" : Math.round(s.wr * 100) + "%")}${st("Токенов", s.tk || "—")}${st("Вход", s.inn ? "$" + fmtN(s.inn) : "—")}</div>
-    <div class="wt-act"><button class="wt-b wt-pri" data-wtq="${esc(a)}">Стратегия</button><button class="wt-b" data-wtfl="${esc(a)}">Фильтр</button>
-      <button class="wt-b wt-ic${f.star ? " on" : ""}" data-wtstar="${esc(a)}" aria-label="${f.star ? "Убрать из избранного" : "В избранное"}">${f.star ? "★" : "☆"}</button>
-      <button class="wt-b wt-ic" data-wthide="${esc(a)}" aria-label="Скрыть">✕</button></div></div>`;
+    <div class="wt-act"><button class="wt-b wt-pri" data-wtq="${esc(a)}">Стратегия</button><button class="wt-b" data-wtfl="${esc(a)}">Фильтр</button></div></div>`;
 }
 function wtAlerts(){
   const al = WT.d.al || {};
@@ -2311,7 +2352,7 @@ document.addEventListener("click", e => {
     bootEmpty("Ты вышел на этом устройстве.<br><br>Войти снова — кнопка «🌐 Web App» в боте (или /web)."); }
 });
 // метка сборки: видно внизу «Ещё» и в консоли — сразу понятно, открылась ли новая версия, а не старая из кэша
-const BUILD = "17.12 · 04:15 · Дизайн: единые размеры текста, скругления и высоты кнопок, плавное меню и переходы · Спокойный интерфейс: без подпрыгиваний, короткие переходы, ровные цифры · Счётчик кошельков из базы: у периода, в полях фильтров и на «Сохранить» · Капсулы: нижнее меню, вкладки Dev и Слежки, выбор сети, переключатели · Dev → База: Solana и Flap (BNB) · «Из базы» для BNB (весь Flap или только мигрировавшие) · Неоновая подсветка кнопок · Excel: плавное перетаскивание с инерцией · Полный парс «Из базы»: кошельки и статистика из своей базы · фильтр «Возраст до» · Dev → База: PnL, снайперы, горячие токены · Dev → Расход: график Triton по дням и часам · Dev только владельцу · Слежка → Копии: свои кошельки, PnL по лидерам, почему минус · Твой вход на графике · Газ продажи отдельно · Фильтр «Тейк после входа» · Слежка: находки, алерты в Telegram · Dev по разделам (Лидеры, Подписки) · Ещё по папкам · темы окна, Excel «Бирюзовая», значок M";
+const BUILD = "17.12 · 11:50 · Фильтры и Dev: больше воздуха · Градиентная обводка темы: выбранные сеть и период, «Проверить», «Обновить», «Найти токены» внизу · Слежка: карточки находок и копий в стиле главной, «Стратегия» с градиентной обводкой темы, ★ и ✕ в шапке · Дизайн: единые размеры текста, скругления и высоты кнопок, плавное меню и переходы · Спокойный интерфейс: без подпрыгиваний, короткие переходы, ровные цифры · Счётчик кошельков из базы: у периода, в полях фильтров и на «Сохранить» · Капсулы: нижнее меню, вкладки Dev и Слежки, выбор сети, переключатели · Dev → База: Solana и Flap (BNB) · «Из базы» для BNB (весь Flap или только мигрировавшие) · Неоновая подсветка кнопок · Excel: плавное перетаскивание с инерцией · Полный парс «Из базы»: кошельки и статистика из своей базы · фильтр «Возраст до» · Dev → База: PnL, снайперы, горячие токены · Dev → Расход: график Triton по дням и часам · Dev только владельцу · Слежка → Копии: свои кошельки, PnL по лидерам, почему минус · Твой вход на графике · Газ продажи отдельно · Фильтр «Тейк после входа» · Слежка: находки, алерты в Telegram · Dev по разделам (Лидеры, Подписки) · Ещё по папкам · темы окна, Excel «Бирюзовая», значок M";
 try { console.log("LUPA build", BUILD); } catch (e) {}
 let MORE_F = (() => { try { return localStorage.getItem("more_f") || ""; } catch (e) { return ""; } })();   // открытая папка «Ещё»
 const MORE_DIRS = () => {
