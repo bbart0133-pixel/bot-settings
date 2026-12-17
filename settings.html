@@ -3848,6 +3848,17 @@ function xSettings(rows){
     return `<button class="x-s" data-xcp="${j}"><span class="x-k">${esc(r[0])}</span><span class="x-v${off ? " x-off" : ""}">${esc(xNice(r[1]))}</span><span class="x-cp">⧉</span></button>`;
   }).join("")}</div><button class="x-btn x-solid" data-xcpall="1" style="margin-top:10px">Скопировать все настройки</button></div>`;
 }
+// Мгновенный пересчёт при смене Buy Amount: сделки и свечи уже есть — пересчитываем выбранную стратегию с новой
+// суммой (свой сдвиг цены на кривой pump.fun + газ в доле от суммы), без нового поиска.
+function xLive(D, sd, p){
+  const k = D.c === "bsc" ? "strat_buy_bnb" : D.c === "sol" ? "strat_buy_sol" : null, c = sd && sd.cost;
+  const b = k ? num(cur[k]) : 0;
+  if (!c || !(b > 0) || p.bsol || Math.abs(b - (+c.buy || 0)) < 1e-9) return {sd, p};
+  const tokens = sd.tokens.map(t => !t.cp ? t : Object.assign(Object.create(t), {cp: t.cp / (t.oi || 1) * (t.va ? 1 + b * 0.99 / t.va : 1)}));
+  const sd2 = Object.assign(Object.create(sd), {tokens, stake: b * (sd.native || c.nat || 0) || sd.stake});
+  return {sd: sd2, p: {...p, bsol: b, tipb: c.tip || 0, prb: c.prio || 0, tips: c.sell_tip != null ? c.sell_tip : (c.tip || 0),
+    prs: c.sell_prio != null ? c.sell_prio : (c.prio || 0)}};
+}
 function xRawParams(r){
   r = r || [0, 0, 0, 0, 3, 0, 1, 1, [0, 0], []];
   return {cap: r[0], cap_min: r[1], age: r[2], age_min: r[3], min_usd: r[4], max_usd: r[5], once: !!r[6], follow: !!r[7],
@@ -3984,7 +3995,7 @@ function stDetail(D){
   let eqHtml = xChart(v.eq, v.mk, M.c);
   const sdD = D.api && ST.sd[D.api];
   let calHtml = "";
-  if (sdD && v.raw){ try { const o = SIM.backtest(sdD, xRawParams(v.raw)), pts = xEqPts(o, sdD.stake || 100); eqHtml = xEqBox(pts, o.mark, M.c); calHtml = xCalHTML(pts, D.p); } catch (e) {} }
+  if (sdD && v.raw){ try { const L = xLive(D, sdD, xRawParams(v.raw)), o = SIM.backtest(L.sd, L.p), pts = xEqPts(o, L.sd.stake || 100); eqHtml = xEqBox(pts, o.mark, M.c); calHtml = xCalHTML(pts, D.p); } catch (e) {} }
   h += `<div class="x-card" style="margin-top:10px;padding:12px 14px 8px"><div class="x-mh" style="padding:0"><b style="font-size:13px">Баланс копии</b> · ${stakeLbl(sdD)} на сделку</div>${eqHtml}</div>` + calHtml;
   h += `<div class="x-sec">Вход и выход</div>${xEnEx(v.en, v.ex)}`;
   h += `<button class="x-btn x-ghost" data-xbt="1" style="margin-top:12px">${svg("flask", 17)}Свой бэктест на этих сделках</button>`;
@@ -3994,7 +4005,7 @@ function stDetail(D){
   if (D.api){
     const sd = ST.sd[D.api];
     if (!sd){ stLoadSim(D); h += `<div class="x-sec">Сделки копии</div><div class="x-card x-m">${ST.sdErr ? esc(ST.sdErr) : "Загружаю сделки…"}</div>`; }
-    else h += xTrades(D, SIM.backtest(sd, xRawParams(v.raw)), M.c, xRawParams(v.raw));
+    else { const L = xLive(D, sd, xRawParams(v.raw)); h += xTrades(D, SIM.backtest(L.sd, L.p), M.c, L.p); }
   }
   return h + `</div></div>`;
 }
@@ -4339,7 +4350,7 @@ function xBuyEd(){
   return `<div class="x-card" style="margin:8px 10px;padding:12px" id="xbuyf"><div class="x-m" style="margin-bottom:8px">Сколько ${k[1]} копия тратит на каждую покупку</div>
     <div style="display:flex;gap:8px"><input class="x-in" id="xbuyin" inputmode="decimal" style="margin:0;flex:1" placeholder="например 0.1" value="${num(cur[k[0]]) || ""}">
     <button class="x-btn x-solid" data-xbuysave="1" style="width:auto;padding:0 16px;height:46px">Сохранить</button></div>
-    <div class="x-m" style="margin-top:6px;font-size:12px">Итоги этого поиска посчитаны со старой суммой — пересчитаются при следующем поиске.</div></div>`;
+    <div class="x-m" style="margin-top:6px;font-size:12px">Сделки и баланс копии пересчитаются сразу под новую сумму; плитки итогов сверху — при следующем поиске.</div></div>`;
 }
 async function xBuySave(){
   const D = xD(); if (!D) return;
