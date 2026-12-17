@@ -2012,7 +2012,7 @@ document.addEventListener("click", e => {
 });
 // ───────── Dev → «Сервер»: бот и сборщики на VPS — статус, Старт/Стоп/Перезапуск, новый файл, откат, лог (/api/srv, только владелец)
 const SV = {d: null, err: "", loading: false, poll: 0, sure: "", sureT: 0, log: "", lines: null, down: 0, downPid: 0};
-const SV_FILE = {bot: "bot.py", collector: "collector.py", flap: "flap_collector.py"};
+const SV_FILE = {bot: "bot.py", collector: "collector.py", flap: "flap_collector.py", tpacks: "tpacks.py"};
 async function svLoad(q){
   if (!P.sa){ SV.err = "Нужен сервер бота (STRAT_API_URL в .env)"; render(true); return; }
   SV.loading = true; clearTimeout(SV.poll);
@@ -2083,6 +2083,7 @@ function srvHTML(){
     if (bot || x.only_restart) btns += svBtn("restart", x.id, "Перезапустить");
     else btns += (x.running ? svBtn("restart", x.id, "Перезапустить") + svBtn("stop", x.id, "Остановить") : `<button class="btn pri" data-svact="start" data-svw="${x.id}">Запустить</button>`);
     if (SV_FILE[x.id]) btns += `<label class="btn acc sv-up">Новый ${esc(SV_FILE[x.id])}<input type="file" accept=".py,text/x-python" data-svfile="${x.id}" hidden></label>`;
+    if (bot) btns += `<label class="btn sv-up" title="Пачки для расширения — ставится без перезапуска бота">Новый tpacks.py<input type="file" accept=".py,text/x-python" data-svfile="tpacks" hidden></label>`;
     if (b0) btns += svBtn("rollback", x.id, "Вернуть " + (b0.ver || "прошлый"));
     btns += `<button class="btn" data-svlog="${x.id}">${SV.log === x.id ? "Скрыть лог" : "Лог"}</button>`;
     let last = "";
