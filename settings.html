@@ -2151,7 +2151,7 @@ async function evSave(body){
   try {
     const r = await svPost("/api/env", JSON.stringify(Object.assign({file: EV.file}, body)), "text/plain");
     if (!r.ok){ asToast(r.err || "не сохранилось", null, 4000, true); return false; }
-    asToast(r.msg || "Сохранено", null, 3000); EV.need = r.need || null; EV.edit = ""; EV.val = ""; EV.nk = ""; EV.nv = "";
+    asToast(r.msg || "Сохранено", null, 3000); EV.need = r.need && r.need.length ? r.need : null; EV.edit = ""; EV.val = ""; EV.nk = ""; EV.nv = "";
     evLoad(); return true;
   } catch (e) { asToast(e.message || "нет связи с ботом", null, 4000, true); return false; }
 }
