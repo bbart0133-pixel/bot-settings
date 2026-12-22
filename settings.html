@@ -2387,7 +2387,7 @@ document.addEventListener("click", e => {
     bootEmpty("Ты вышел на этом устройстве.<br><br>Войти снова — кнопка «🌐 Web App» в боте (или /web)."); }
 });
 // метка сборки: видно внизу «Ещё» и в консоли — сразу понятно, открылась ли новая версия, а не старая из кэша
-const BUILD = "22.12 · 14:00 · Экспорт одного пресета";
+const BUILD = "22.12 · 14:30 · Кнопка «Открыть в окне» под Excel";
 try { console.log("LUPA build", BUILD); } catch (e) {}
 let MORE_F = (() => { try { return localStorage.getItem("more_f") || ""; } catch (e) { return ""; } })();   // открытая папка «Ещё»
 const MORE_DIRS = () => {
@@ -2916,6 +2916,8 @@ function bootWith(x){
   try { runMig = localStorage.getItem("runMig") === "1"; } catch (x) {}
   render();
   setTimeout(() => liveState(), 300);   // после загрузки всего скрипта
+  // кнопка «Открыть в окне» под Excel в чате (?go=xl) — сразу «Результаты парса», один раз за открытие
+  if (!bootWith.went && new URLSearchParams(location.search).get("go") === "xl"){ bootWith.went = 1; setTimeout(() => go("xl"), 0); }
 }
 // Кнопка «Открыть» у чата (главное мини-приложение): данных в адресе нет — берём их у сервера бота по initData.
 // Адрес сервера — в параметре ?sa= ссылки, которую вписали в BotFather.
