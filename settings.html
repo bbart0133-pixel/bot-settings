@@ -1138,7 +1138,7 @@ html,body{transition:none!important}
 </div></div>
 <div class="sheet" id="sheet"><div class="sh glass" id="sh"></div></div>
 <script>
-const SCHEMA = [{"id": "search", "i": "🔎", "t": "Поиск", "groups": [{"t": "Где ищем", "rows": [{"t": "seg", "k": "m.chain", "l": "Сеть", "opts": "chains"}, {"t": "seg", "k": "m.period", "l": "Период", "opts": "periods"}]}, {"t": "Площадки Solana", "d": "работает только для сети SOL", "rows": [{"t": "toggle", "k": "sol_pumpfun", "l": "Pump.fun", "h": ""}, {"t": "seg", "k": "sol_meteora", "l": "Meteora", "h": "«без рагов»: без площадки-помойки и рагнутых, ранние покупатели после запуска пула", "opts": [[0, "выкл"], [1, "без рагов"], [2, "только etchy"]]}, {"t": "num", "k": "met_entry_mc", "l": "Meteora: капа входа до", "h": "ранние покупатели после запуска пула; 0 — общая «капа входа»", "u": "$", "e": "общая"}, {"t": "num", "k": "met_early_min", "l": "Meteora: окно", "h": "сколько минут после запуска пула брать покупателей", "u": "мин", "e": "60"}, {"t": "num", "k": "met_min_mc", "l": "Meteora: рагнут, если капа ниже", "h": "токен с капой сейчас ниже — не берём", "u": "$", "e": "нет"}]}, {"t": "Какие токены брать", "rows": [{"t": "range", "k": "min_token_market_cap", "k2": "max_token_market_cap", "l": "Капа токена", "h": "отсечь рагнутые и уже запампленные", "u": "$", "e": "нет"}, {"t": "num", "k": "max_entry_mc", "l": "Капа входа до", "h": "покупатели, зашедшие дешевле этой капы", "u": "$", "e": "нет"}, {"t": "range", "k": "min_bond_minutes", "k2": "max_bond_minutes", "l": "Bond", "h": "от создания токена до миграции", "u": "мин", "e": "нет"}, {"t": "num", "k": "max_tokens_per_chain", "l": "Токенов на сеть", "h": "0 = все найденные", "u": "", "e": "все"}]}]}, {"id": "filters", "i": "🧹", "t": "Фильтры", "groups": [{"t": "📈 Прибыль", "d": "насколько он прибыльный за период", "rows": [{"t": "range", "k": "min_pnl_usd", "k2": "max_pnl_usd", "l": "PnL", "h": "заработал за период, $", "u": "$", "e": "нет"}, {"t": "range", "k": "min_winrate_pct", "k2": "max_winrate_pct", "l": "Винрейт", "h": "доля прибыльных токенов", "u": "%", "e": "нет"}, {"t": "range", "k": "min_median_roi_pct", "k2": "max_median_roi_pct", "l": "Мед. ROI", "h": "обычная сделка в плюсе, а не только редкие иксы", "u": "%", "e": "нет"}, {"t": "num", "k": "min_pnl_pct", "l": "ROI от", "h": "прибыль к вложенному", "u": "%", "e": "нет"}, {"t": "num", "k": "min_x2_exit_pct", "l": "Выход ×2 от", "h": "как часто продаёт на x2+", "u": "%", "e": "нет"}, {"t": "num", "k": "max_best_day_pct", "l": "Лучший день до", "h": "доля прибыли за один день — больше = разовая удача", "u": "%", "e": "нет"}]}, {"t": "💥 Крупные выигрыши", "d": "есть ли у него иксы, а не только средний плюс — по его выходам, без пыли", "rows": [{"t": "num", "k": "min_bigwin_pct", "l": "Сделки с профитом от", "h": "что считать крупным выигрышем", "u": "%", "e": "выкл"}, {"t": "num", "k": "min_bigwin_n", "l": "Таких сделок от", "h": "сколько их должно быть", "u": "", "e": "1"}, {"t": "num", "k": "min_x2_n", "l": "Иксов ×2 от", "h": "токенов, проданных с ×2+", "u": "", "e": "нет"}, {"t": "num", "k": "min_x5_n", "l": "Иксов ×5 от", "h": "токенов, проданных с ×5+", "u": "", "e": "нет"}, {"t": "num", "k": "min_x10_n", "l": "Иксов ×10 от", "h": "токенов, проданных с ×10+", "u": "", "e": "нет"}]}, {"t": "🚀 Входы", "d": "рано ли он заходит: пик токена за 24 ч после его покупки. Считается по досье, нужен «ATH после входа» в Excel", "rows": [{"t": "num", "k": "min_entry_x_med", "l": "X от входа от", "h": "медиана по его токенам", "u": "x", "e": "нет"}, {"t": "num", "k": "min_entry_x2_pct", "l": "×2 от входа от", "h": "доля токенов, сделавших ×2 от его входа", "u": "%", "e": "нет"}]}, {"t": "🎯 Тейк после входа", "d": "для копии с выходом на тейке: часто ли токен после его покупки дорастает до тейка от цены копии (его вход + проскальзывание входа). По 1-мин свечам досье, от 5 проверенных токенов", "rows": [{"t": "num", "k": "tp_hit_pct", "l": "Тейк", "h": "рост от цены копии", "u": "%", "e": "50"}, {"t": "seg", "k": "tp_hit_min", "l": "За сколько", "h": "минут после его покупки", "opts": [[2, "2 мин"], [5, "5 мин"], [15, "15 мин"], [30, "30 мин"]]}, {"t": "num", "k": "min_tp_hit_share", "l": "Тейк дошёл от", "h": "в какой доле его токенов", "u": "%", "e": "выкл"}]}, {"t": "🔁 Активность", "d": "сколько и как часто торгует", "rows": [{"t": "range", "k": "min_tokens_traded", "k2": "max_tokens_traded", "l": "Токенов за период", "h": "меньше — ничего не понять", "u": "", "e": "нет"}, {"t": "num", "k": "min_total_cost", "l": "Оборот от", "h": "сколько всего вложил", "u": "$", "e": "нет"}, {"t": "num", "k": "dust_usd", "l": "Пыль до", "h": "покупки меньше — не считать", "u": "$", "e": "нет"}, {"t": "num", "k": "min_trades", "l": "Сделок от", "h": "покупки + продажи (не токены!)", "u": "", "e": "нет"}]}, {"t": "👛 Кошелёк", "d": "сам кошелёк и размер его входов", "rows": [{"t": "range", "k": "min_wallet_age_days", "k2": "max_wallet_age_days", "l": "Возраст", "h": "от первой сделки; «до» в парсе «Из базы» — по своей базе, иначе по дате создания у GMGN", "u": "дн", "e": "нет"}, {"t": "num", "k": "min_native_balance", "l": "Баланс от", "h": "SOL/BNB на кошельке", "u": "SOL", "e": "нет"}, {"t": "range", "k": "min_median_buy_usd", "k2": "max_median_buy_usd", "l": "Обычный вход", "h": "обычный размер входа", "u": "$", "e": "нет"}]}, {"t": "⏱ Стиль", "d": "как долго держит и продаёт ли", "rows": [{"t": "range", "k": "min_hold_min", "k2": "max_hold_min", "l": "Холд", "h": "до первой продажи", "u": "мин", "e": "нет"}, {"t": "num", "k": "max_no_sell_pct", "l": "Без продаж до", "h": "токены, которые так и не продал", "u": "%", "e": "нет"}, {"t": "seg", "k": "fast_trade_s", "l": "Быстрая сделка — до", "h": "от покупки до первой продажи", "opts": [[30, "30 с"], [60, "1 мин"], [300, "5 мин"]]}, {"t": "range", "k": "min_fast_pct", "k2": "max_fast_pct", "l": "Быстрых сделок", "h": "копия не успевает за быстрыми", "u": "%", "e": "нет"}, {"t": "seg", "k": "quick_exit_s", "l": "Быстрый выход — до", "h": "от покупки до первой продажи", "opts": [[10, "10 с"], [30, "30 с"], [60, "1 мин"]]}, {"t": "num", "k": "max_quick_pct", "l": "Быстрых выходов до", "h": "режет, только если копия на них не в плюсе (с «вход дороже» и комиссиями)", "u": "%", "e": "выкл"}]}, {"t": "🛡 Скам", "d": "девы, бандлы, раггеры, спам", "rows": [{"t": "toggle", "k": "drop_inconsistent", "l": "Анти-дев", "h": "прибыль у GMGN есть, а продаж нет"}, {"t": "toggle", "k": "exclude_ruggers", "l": "Раггеры", "h": "убирать раггеров из топа"}, {"t": "num", "k": "max_snipe_pct", "l": "Снайп/бандл до", "h": "вход в первые 3 с жизни токена", "u": "%", "e": "нет"}, {"t": "num", "k": "max_rug_token_pct", "l": "Раг-токенов до", "h": "токены, рухнувшие −90% после входа", "u": "%", "e": "нет"}, {"t": "num", "k": "max_not_bought_pct", "l": "Спам до", "h": "токены, которые он не покупал (аирдропы)", "u": "%", "e": "нет"}]}, {"t": "🎯 Мои условия", "d": "какие его сделки повторил бы копи-бот с твоими настройками", "rows": [{"t": "toggle", "k": "cc_enabled", "l": "Условия", "h": "оценивать по сделкам под твои условия"}, {"t": "num", "k": "cc_max_mc", "l": "Капа до", "h": "капа токена при его входе", "u": "$", "e": "любая"}, {"t": "num", "k": "cc_max_age_min", "l": "Возраст ток. до", "h": "возраст токена при его входе", "u": "мин", "e": "любой"}, {"t": "num", "k": "cc_min_buy_native", "l": "Покупка от", "h": "его покупка не меньше", "u": "SOL", "e": "любая"}, {"t": "toggle", "k": "cc_first_buy_only", "l": "Только 1-я", "h": "копировать только 1-ю покупку"}, {"t": "num", "k": "cc_min_trades", "l": "Мин. сделок", "h": "закрытых сделок под условия", "u": "", "e": "нет"}, {"t": "num", "k": "cc_min_share_pct", "l": "Доля под усл. от", "h": "какая доля его сделок подходит", "u": "%", "e": "нет"}]}, {"t": "📥 Сбор", "d": "откуда берём кошельки", "rows": [{"t": "toggle", "k": "token_count_by_gmgn", "l": "Токены", "h": "как считать токены на SOL", "on": "по GMGN", "off": "по истории"}]}]}, {"id": "strat", "i": "🧠", "t": "Стратегия", "groups": [{"t": "Где копирую", "d": "что умеет твой копи-бот — стратегия перебирает только то, что можно настроить", "rows": [{"t": "toggle", "k": "strat_timeouts", "l": "Таймауты", "h": "продажа через N мин — есть в TradeWiz, нет в GMGN. Для SOL/BNB; Elysium и Robinhood всегда считаются как GMGN", "on": "TradeWiz", "off": "GMGN"}]}, {"t": "Издержки копировщика", "d": "для «Поиск стратегии»: сколько теряет копия на каждой сделке", "rows": [{"t": "num", "k": "strat_slip_in_pct", "l": "Проскальзывание входа", "h": "копия покупает дороже кошелька", "u": "%", "e": "нет"}, {"t": "num", "k": "strat_slip_out_pct", "l": "Проскальзывание выхода", "h": "и продаёт дешевле", "u": "%", "e": "нет"}, {"t": "num", "k": "strat_fee_pct", "l": "Комиссия", "h": "комиссия бота за сделку", "u": "%", "e": "нет"}, {"t": "num", "k": "strat_max_slip_pct", "l": "Макс. проскальзывание", "h": "выше — копия не прошла бы", "u": "%", "e": "нет"}]}, {"t": "Покупка и газ · Solana", "d": "как в TradeWiz: на сколько покупаешь и сколько платишь газа на покупку и на каждую продажу", "rows": [{"t": "num", "k": "strat_buy_sol", "l": "Сумма покупки", "h": "Buy Amount копии", "u": "SOL", "e": "$100"}, {"t": "num", "k": "strat_prio_sol", "l": "Priority Fee покупки", "h": "Buy Priority Fee", "u": "SOL", "e": "нет"}, {"t": "num", "k": "strat_tip_sol", "l": "Tip покупки", "h": "Buy Tip (Jito)", "u": "SOL", "e": "нет"}, {"t": "num", "k": "strat_sell_prio_sol", "l": "Priority Fee продажи", "h": "Sell Priority Fee, за каждую продажу", "u": "SOL", "e": "нет"}, {"t": "num", "k": "strat_sell_tip_sol", "l": "Tip продажи", "h": "Sell Tip, за каждую продажу", "u": "SOL", "e": "нет"}]}, {"t": "Покупка и газ · BNB", "d": "то же для BSC", "rows": [{"t": "num", "k": "strat_buy_bnb", "l": "Сумма покупки", "h": "Buy Amount копии", "u": "BNB", "e": "$100"}, {"t": "num", "k": "strat_prio_bnb", "l": "Gas Fee", "h": "за транзакцию", "u": "BNB", "e": "нет"}, {"t": "num", "k": "strat_tip_bnb", "l": "Tip / Bribe", "h": "за транзакцию", "u": "BNB", "e": "нет"}]}, {"t": "Другие сети", "d": "Robinhood, Arc, Elysium", "rows": [{"t": "num", "k": "strat_gas_usd", "l": "Газ за транзакцию", "h": "в $, ставка — условные $100", "u": "$", "e": "нет"}]}]}, {"id": "excel", "i": "📊", "t": "Excel", "groups": [{"t": "Отчёт", "d": "больше досье и расчётов — подробнее, но дольше", "rows": [{"t": "num", "k": "excel_cards_max", "l": "Досье кошельков", "h": "по скольким кошелькам делать подробные листы", "u": "", "e": "нет", "quick": [0, 50, 100, 200, 300]}, {"t": "toggle", "k": "excel_ath", "l": "ATH после входа", "h": "пик цены за 24 ч после входа"}, {"t": "toggle", "k": "excel_token_age", "l": "Возраст токена", "h": "сколько жил токен при покупке"}]}]}, {"id": "presets", "i": "📦", "t": "Пресеты", "groups": []}];
+const SCHEMA = [{"id": "search", "i": "🔎", "t": "Поиск", "groups": [{"t": "Где ищем", "rows": [{"t": "seg", "k": "m.chain", "l": "Сеть", "opts": "chains"}, {"t": "seg", "k": "m.period", "l": "Период", "opts": "periods"}]}, {"t": "Площадки Solana", "d": "", "rows": [{"t": "toggle", "k": "sol_pumpfun", "l": "Pump.fun", "h": ""}, {"t": "seg", "k": "sol_meteora", "l": "Meteora", "h": "«без рагов» — без рагнутых токенов", "opts": [[0, "выкл"], [1, "без рагов"], [2, "только etchy"]]}, {"t": "num", "k": "met_entry_mc", "l": "Meteora: капа входа до", "h": "0 — как общая «Капа входа»", "u": "$", "e": "общая"}, {"t": "num", "k": "met_early_min", "l": "Meteora: окно", "h": "после запуска пула", "u": "мин", "e": "60"}, {"t": "num", "k": "met_min_mc", "l": "Meteora: рагнут, если капа ниже", "h": "", "u": "$", "e": "нет"}]}, {"t": "Какие токены брать", "rows": [{"t": "range", "k": "min_token_market_cap", "k2": "max_token_market_cap", "l": "Капа токена", "h": "", "u": "$", "e": "нет"}, {"t": "num", "k": "max_entry_mc", "l": "Капа входа до", "h": "капа токена при покупке", "u": "$", "e": "нет"}, {"t": "range", "k": "min_bond_minutes", "k2": "max_bond_minutes", "l": "Bond", "h": "от создания до миграции", "u": "мин", "e": "нет"}, {"t": "num", "k": "max_tokens_per_chain", "l": "Токенов на сеть", "h": "0 — все", "u": "", "e": "все"}]}]}, {"id": "filters", "i": "🧹", "t": "Фильтры", "groups": [{"t": "📈 Прибыль", "d": "", "rows": [{"t": "range", "k": "min_pnl_usd", "k2": "max_pnl_usd", "l": "PnL", "h": "", "u": "$", "e": "нет"}, {"t": "range", "k": "min_winrate_pct", "k2": "max_winrate_pct", "l": "Винрейт", "h": "", "u": "%", "e": "нет"}, {"t": "range", "k": "min_median_roi_pct", "k2": "max_median_roi_pct", "l": "Мед. ROI", "h": "ROI обычной сделки", "u": "%", "e": "нет"}, {"t": "num", "k": "min_pnl_pct", "l": "ROI от", "h": "", "u": "%", "e": "нет"}, {"t": "num", "k": "min_x2_exit_pct", "l": "Выход ×2 от", "h": "доля продаж с ×2", "u": "%", "e": "нет"}, {"t": "num", "k": "max_best_day_pct", "l": "Лучший день до", "h": "доля прибыли за один день", "u": "%", "e": "нет"}]}, {"t": "💥 Крупные выигрыши", "d": "", "rows": [{"t": "num", "k": "min_bigwin_pct", "l": "Сделки с профитом от", "h": "", "u": "%", "e": "выкл"}, {"t": "num", "k": "min_bigwin_n", "l": "Таких сделок от", "h": "", "u": "", "e": "1"}, {"t": "num", "k": "min_x2_n", "l": "Иксов ×2 от", "h": "проданных токенов", "u": "", "e": "нет"}, {"t": "num", "k": "min_x5_n", "l": "Иксов ×5 от", "h": "проданных токенов", "u": "", "e": "нет"}, {"t": "num", "k": "min_x10_n", "l": "Иксов ×10 от", "h": "проданных токенов", "u": "", "e": "нет"}]}, {"t": "🚀 Входы", "d": "Рост токена за 24 ч после его покупки. Нужен «ATH после входа» в Excel", "rows": [{"t": "num", "k": "min_entry_x_med", "l": "X от входа от", "h": "медиана по токенам", "u": "x", "e": "нет"}, {"t": "num", "k": "min_entry_x2_pct", "l": "×2 от входа от", "h": "доля токенов", "u": "%", "e": "нет"}]}, {"t": "🎯 Тейк после входа", "d": "Дорастает ли токен до твоего тейка. Считается от 5 проверенных токенов", "rows": [{"t": "num", "k": "tp_hit_pct", "l": "Тейк", "h": "от цены копии", "u": "%", "e": "50"}, {"t": "seg", "k": "tp_hit_min", "l": "За сколько", "h": "", "opts": [[2, "2 мин"], [5, "5 мин"], [15, "15 мин"], [30, "30 мин"]]}, {"t": "num", "k": "min_tp_hit_share", "l": "Тейк дошёл от", "h": "доля токенов", "u": "%", "e": "выкл"}]}, {"t": "🔁 Активность", "d": "", "rows": [{"t": "range", "k": "min_tokens_traded", "k2": "max_tokens_traded", "l": "Токенов за период", "h": "", "u": "", "e": "нет"}, {"t": "num", "k": "min_total_cost", "l": "Оборот от", "h": "сколько вложил", "u": "$", "e": "нет"}, {"t": "num", "k": "dust_usd", "l": "Пыль до", "h": "меньше — не считать", "u": "$", "e": "нет"}, {"t": "num", "k": "min_trades", "l": "Сделок от", "h": "покупки и продажи", "u": "", "e": "нет"}]}, {"t": "👛 Кошелёк", "d": "", "rows": [{"t": "range", "k": "min_wallet_age_days", "k2": "max_wallet_age_days", "l": "Возраст", "h": "от первой сделки", "u": "дн", "e": "нет"}, {"t": "num", "k": "min_native_balance", "l": "Баланс от", "h": "SOL или BNB", "u": "SOL", "e": "нет"}, {"t": "range", "k": "min_median_buy_usd", "k2": "max_median_buy_usd", "l": "Обычный вход", "h": "", "u": "$", "e": "нет"}]}, {"t": "⏱ Стиль", "d": "", "rows": [{"t": "range", "k": "min_hold_min", "k2": "max_hold_min", "l": "Холд", "h": "до первой продажи", "u": "мин", "e": "нет"}, {"t": "num", "k": "max_no_sell_pct", "l": "Без продаж до", "h": "доля токенов", "u": "%", "e": "нет"}, {"t": "seg", "k": "fast_trade_s", "l": "Быстрая сделка — до", "h": "от покупки до первой продажи", "opts": [[30, "30 с"], [60, "1 мин"], [300, "5 мин"]]}, {"t": "range", "k": "min_fast_pct", "k2": "max_fast_pct", "l": "Быстрых сделок", "h": "", "u": "%", "e": "нет"}, {"t": "seg", "k": "quick_exit_s", "l": "Быстрый выход — до", "h": "от покупки до первой продажи", "opts": [[10, "10 с"], [30, "30 с"], [60, "1 мин"]]}, {"t": "num", "k": "max_quick_pct", "l": "Быстрых выходов до", "h": "только если копия на них не в плюсе", "u": "%", "e": "выкл"}]}, {"t": "🛡 Скам", "d": "", "rows": [{"t": "toggle", "k": "drop_inconsistent", "l": "Анти-дев", "h": "прибыль есть, а продаж нет"}, {"t": "toggle", "k": "exclude_ruggers", "l": "Раггеры", "h": ""}, {"t": "num", "k": "max_snipe_pct", "l": "Снайп/бандл до", "h": "вход в первые 3 с", "u": "%", "e": "нет"}, {"t": "num", "k": "max_rug_token_pct", "l": "Раг-токенов до", "h": "упали на 90% после входа", "u": "%", "e": "нет"}, {"t": "num", "k": "max_not_bought_pct", "l": "Спам до", "h": "аирдропы, сам не покупал", "u": "%", "e": "нет"}]}, {"t": "🎯 Мои условия", "d": "Сделки, которые повторил бы твой копи-бот", "rows": [{"t": "toggle", "k": "cc_enabled", "l": "Условия", "h": ""}, {"t": "num", "k": "cc_max_mc", "l": "Капа до", "h": "при его входе", "u": "$", "e": "любая"}, {"t": "num", "k": "cc_max_age_min", "l": "Возраст ток. до", "h": "при его входе", "u": "мин", "e": "любой"}, {"t": "num", "k": "cc_min_buy_native", "l": "Покупка от", "h": "", "u": "SOL", "e": "любая"}, {"t": "toggle", "k": "cc_first_buy_only", "l": "Только 1-я", "h": ""}, {"t": "num", "k": "cc_min_trades", "l": "Мин. сделок", "h": "закрытых, под условия", "u": "", "e": "нет"}, {"t": "num", "k": "cc_min_share_pct", "l": "Доля под усл. от", "h": "", "u": "%", "e": "нет"}]}, {"t": "📥 Сбор", "d": "", "rows": [{"t": "toggle", "k": "token_count_by_gmgn", "l": "Токены", "h": "как считать на SOL", "on": "по GMGN", "off": "по истории"}]}]}, {"id": "strat", "i": "🧠", "t": "Стратегия", "groups": [{"t": "Где копирую", "d": "", "rows": [{"t": "toggle", "k": "strat_timeouts", "l": "Таймауты", "h": "есть в TradeWiz, нет в GMGN", "on": "TradeWiz", "off": "GMGN"}]}, {"t": "Издержки копировщика", "d": "Сколько копия теряет на каждой сделке", "rows": [{"t": "num", "k": "strat_slip_in_pct", "l": "Проскальзывание входа", "h": "копия покупает дороже", "u": "%", "e": "нет"}, {"t": "num", "k": "strat_slip_out_pct", "l": "Проскальзывание выхода", "h": "и продаёт дешевле", "u": "%", "e": "нет"}, {"t": "num", "k": "strat_fee_pct", "l": "Комиссия", "h": "", "u": "%", "e": "нет"}, {"t": "num", "k": "strat_max_slip_pct", "l": "Макс. проскальзывание", "h": "выше — копия не пройдёт", "u": "%", "e": "нет"}]}, {"t": "Покупка и газ · Solana", "d": "", "rows": [{"t": "num", "k": "strat_buy_sol", "l": "Сумма покупки", "h": "", "u": "SOL", "e": "$100"}, {"t": "num", "k": "strat_prio_sol", "l": "Priority Fee покупки", "h": "", "u": "SOL", "e": "нет"}, {"t": "num", "k": "strat_tip_sol", "l": "Tip покупки", "h": "Jito", "u": "SOL", "e": "нет"}, {"t": "num", "k": "strat_sell_prio_sol", "l": "Priority Fee продажи", "h": "за каждую продажу", "u": "SOL", "e": "нет"}, {"t": "num", "k": "strat_sell_tip_sol", "l": "Tip продажи", "h": "за каждую продажу", "u": "SOL", "e": "нет"}]}, {"t": "Покупка и газ · BNB", "d": "", "rows": [{"t": "num", "k": "strat_buy_bnb", "l": "Сумма покупки", "h": "", "u": "BNB", "e": "$100"}, {"t": "num", "k": "strat_prio_bnb", "l": "Gas Fee", "h": "за транзакцию", "u": "BNB", "e": "нет"}, {"t": "num", "k": "strat_tip_bnb", "l": "Tip / Bribe", "h": "за транзакцию", "u": "BNB", "e": "нет"}]}, {"t": "Другие сети", "d": "Robinhood, Arc, Elysium", "rows": [{"t": "num", "k": "strat_gas_usd", "l": "Газ за транзакцию", "h": "при ставке $100", "u": "$", "e": "нет"}]}]}, {"id": "excel", "i": "📊", "t": "Excel", "groups": [{"t": "Отчёт", "d": "", "rows": [{"t": "num", "k": "excel_cards_max", "l": "Досье кошельков", "h": "сколько разобрать подробно", "u": "", "e": "нет", "quick": [0, 50, 100, 200, 300]}, {"t": "toggle", "k": "excel_ath", "l": "ATH после входа", "h": "пик за 24 ч"}, {"t": "toggle", "k": "excel_token_age", "l": "Возраст токена", "h": "при покупке"}]}]}, {"id": "presets", "i": "📦", "t": "Пресеты", "groups": []}];
 const tg = window.Telegram && window.Telegram.WebApp;
 const inTG = !!(tg && tg.platform && tg.platform !== "unknown");
 // Telegram на ПК не даёт мини-приложениям читать буфер — кнопку там не показываем, в поле подсказка Ctrl+V
@@ -1268,17 +1268,17 @@ function warnings(r){
   for (const [c, sym] of [["sol", "SOL"], ["bnb", "BNB"]]){
     if (r.k !== "strat_buy_" + c && r.k !== "strat_tip_" + c) continue;
     const buy = num(cur["strat_buy_" + c]), g = num(cur["strat_prio_" + c]) + num(cur["strat_tip_" + c]);
-    if (r.k === "strat_buy_" + c && !buy) w.push(["", "Не указана — считаю как будто покупаешь на $100; газ в % от покупки может быть не твой"]);
+    if (r.k === "strat_buy_" + c && !buy) w.push(["", "Не указана, считаю на $100"]);
     const gs = c === "sol" ? num(cur.strat_sell_prio_sol) + num(cur.strat_sell_tip_sol) : g;
     if (r.k === "strat_tip_" + c && buy && g){ const pct = (g + gs) / buy * 100;
-      w.push([pct > 10 ? "bad" : "", (c === "sol" ? `Покупка ${fmtN(g)} + продажа ${fmtN(gs)} ${sym}` : `Fee + Tip ${fmtN(g)} ${sym} за транзакцию`) + ` = ${pct.toFixed(1)}% от покупки за вход + выход` + (pct > 10 ? " — съедает большую часть прибыли" : "")]); }
+      w.push([pct > 10 ? "bad" : "", (c === "sol" ? `Покупка ${fmtN(g)} + продажа ${fmtN(gs)} ${sym}` : `Fee + Tip ${fmtN(g)} ${sym} за транзакцию`) + ` = ${pct.toFixed(1)}% от покупки за вход + выход` + (pct > 10 ? "" : "")]); }
   }
-  if (r.k === "min_winrate_pct" && num(cur[r.k]) >= 85) w.push(["", "Очень жёстко — пройдут единицы"]);
-  if (r.k === "min_pnl_usd" && num(cur[r.k]) >= 5000) w.push(["", "Очень жёстко — останутся только киты"]);
-  if (r.k === "min_tokens_traded" && num(cur.max_tokens_traded) && num(cur.max_tokens_traded) < 4) w.push(["", "Меньше 4 токенов — по кошельку ничего не понять"]);
-  if (r.k === "excel_cards_max" && num(cur[r.k]) > 300) w.push(["", "Больше 300 досье — Excel будет собираться долго"]);
-  if (r.k === "sol_pumpfun" && !num(cur.sol_pumpfun) && !num(cur.sol_meteora) && ["sol", "all"].includes(cur["m.chain"])) w.push(["bad", "На Solana не выбрана ни одна площадка — токенов не будет"]);
-  if (r.k === "cc_enabled" && !num(cur.cc_enabled)) w.push(["", "Выключено — кошельки оцениваются по всем сделкам, а не по тем, что ты бы скопировал"]);
+  if (r.k === "min_winrate_pct" && num(cur[r.k]) >= 85) w.push(["", "Пройдут единицы"]);
+  if (r.k === "min_pnl_usd" && num(cur[r.k]) >= 5000) w.push(["", "Останутся только киты"]);
+  if (r.k === "min_tokens_traded" && num(cur.max_tokens_traded) && num(cur.max_tokens_traded) < 4) w.push(["", "Меньше 4 токенов мало для оценки"]);
+  if (r.k === "excel_cards_max" && num(cur[r.k]) > 300) w.push(["", "Excel будет собираться долго"]);
+  if (r.k === "sol_pumpfun" && !num(cur.sol_pumpfun) && !num(cur.sol_meteora) && ["sol", "all"].includes(cur["m.chain"])) w.push(["bad", "Не выбрана ни одна площадка"]);
+  if (r.k === "cc_enabled" && !num(cur.cc_enabled)) w.push(["", "Выключено: считаются все его сделки"]);
   return w;
 }
 const warnHTML = r => warnings(r).map(([c, t]) => `<div class="warn ${c}">${esc(t)}</div>`).join("");
@@ -1340,7 +1340,7 @@ function jobHTML(){
     ${noEmo(j.st) ? `<div class="js">${stepHTML(j.st)}</div>` : (noEmo(j.cur) ? `<div class="js">${stepHTML(j.cur)}</div>` : "")}
     ${pct !== null && j.total > 1 ? segHTML(pct) : ""}
     ${noEmo(j.queue) ? `<div class="js">в очереди: ${String(j.queue).split(/\s*[,;]\s*/).map(stepHTML).filter(Boolean).join(", ")}</div>` : ""}
-    <div class="jf">${j.started ? "начат в " + hm(j.started) + " · " : ""}${P.sa && P.sk ? "обновляется само" : "данные на " + hm(P.t) + " · кнопка обновляется сама раз в 3 мин — переоткрой окно"}${j.wait ? ` · в очереди ещё ${j.wait}` : ""}</div></div>`;
+    <div class="jf">${j.started ? "начат в " + hm(j.started) + " · " : ""}${P.sa && P.sk ? "обновляется само" : "данные на " + hm(P.t) + ""}${j.wait ? ` · в очереди ещё ${j.wait}` : ""}</div></div>`;
 }
 // Полый заголовок (обводка без заливки) с фирменным градиентом сети — SVG, чтобы одинаково было в iOS и Android
 function hollowHTML(t){
@@ -1378,10 +1378,10 @@ function homeHTML(){
     <button class="tile" data-go="more" data-to="excel_cards_max"><span class="a">Досье</span><span class="b">${num(cur.excel_cards_max) || "выкл"}</span><span class="c">Excel ›</span></button>
   </div>
   <div class="list">
-    <button class="li" data-go="xl"><span class="ic">${svg("grid")}</span><span class="t"><b>Результаты парса</b><span>Excel умного фильтра прямо здесь</span></span><span class="chev">›</span></button>
+    <button class="li" data-go="xl"><span class="ic">${svg("grid")}</span><span class="t"><b>Результаты парса</b></span><span class="chev">›</span></button>
     <button class="li" data-go="presets"><span class="ic">${svg("layers")}</span><span class="t"><b>Пресеты</b><span>${Object.keys(P.ps || {}).length} сохранено · ${esc(sel ? "выбран " + (renames[sel] || sel) : "пресет не выбран")}</span></span><span class="chev">›</span></button>
     <button class="li" data-go="more" data-to="sol_pumpfun"><span class="ic">${svg("coins")}</span><span class="t"><b>Площадки и капа токенов</b><span>${esc(plat)} · капа ${esc(valText("min_token_market_cap", cur.min_token_market_cap))}–${esc(valText("max_token_market_cap", cur.max_token_market_cap))}</span></span><span class="chev">›</span></button>
-    <button class="li" data-go="more" data-to="strat_slip_in_pct"><span class="ic">${svg("chart")}</span><span class="t"><b>Поиск стратегии</b><span>издержки копировщика</span></span><span class="chev">›</span></button>
+    <button class="li" data-go="more" data-to="strat_slip_in_pct"><span class="ic">${svg("chart")}</span><span class="t"><b>Поиск стратегии</b></span><span class="chev">›</span></button>
   </div></div></div>`;
 }
 function filtersHTML(){
@@ -1553,7 +1553,7 @@ const wtSol = x => x === null || x === undefined ? "—" : (+x >= 100 ? Math.rou
 const wtUsd = x => x === null || x === undefined ? "—" : (x > 0 ? "+" : x < 0 ? "−" : "") + "$" + fmtN(Math.round(Math.abs(x)));
 const wtNew = () => { const f = (WT.d && WT.d.finds) || {}; return Object.values(f).filter(x => !x.hide && !x.seen).length; };
 async function wtLoad(){
-  if (!P.sa){ WT.err = "Нужен сервер бота (STRAT_API_URL в .env)"; return; }
+  if (!P.sa){ WT.err = "Сервер бота не подключён"; return; }
   WT.loading = true; WT.err = "";
   try {
     const init = (tg && tg.initData) || "";
@@ -1630,12 +1630,12 @@ function wtAlerts(){
   const al = WT.d.al || {};
   const row = (k, t, sub) => `<div class="wt-tg"><div>${t}<div class="x-m">${sub}</div></div><button class="wt-sw${al[k] ? " on" : ""}" data-wtal="${k}" role="switch" aria-checked="${al[k] ? "true" : "false"}" aria-label="${esc(t)}"></button></div>`;
   return `<div class="x-sec">Алерты в Telegram</div><div class="x-card x-list">`
-    + row("strong", "🟢 Сильная находка", "сразу, отдельным сообщением")
-    + row("moved", "🔀 Кошелёк переехал или замолчал", "сразу")
-    + row("maybe", "🟡 Возможные находки", "одной сводкой после проверки")
-    + row("parked", "⏳ Деньги лежат на прокладке", "обычно шум")
+    + row("strong", "Сильная находка", "сразу")
+    + row("moved", "Кошелёк переехал или замолчал", "сразу")
+    + row("maybe", "Возможные находки", "одной сводкой")
+    + row("parked", "Деньги на промежуточном кошельке", "часто ложные")
     + `<div class="wt-tg"><div>Не присылать находки с PnL 7д ниже<div class="x-m">пусто — присылать все</div></div><span class="wt-pnl">$<input id="wtpnl" inputmode="numeric" value="${al.min_pnl == null ? "" : esc(String(al.min_pnl))}" placeholder="—"></span></div>`
-    + `</div><div class="x-m" style="margin:6px 4px 0">Про каждую находку и каждый переезд бот пишет один раз.</div>`;
+    + `</div>`;
 }
 function watchHTML(){
   if (!WT.d && !WT.loading && !WT.err) setTimeout(wtLoad, 0);
@@ -1643,7 +1643,7 @@ function watchHTML(){
   const nNew = d ? wtNew() : 0;
   let h = topHTML("Слежка", "tab", 1) + `<div class="wt-bar"><span class="x-m">${d && d.run ? "проверяю…" : d && d.t ? "проверено " + wtAgo(d.t) + " назад" : ""}${nNew ? ` · <b style="color:var(--acc-l)">новых: ${nNew}</b>` : ""}</span>
     <span style="display:flex;gap:6px;flex:none"><button class="ocref ico" data-wtplus="1" aria-label="Добавить кошельки">${svg("plus", 16)}</button><button class="ocref" data-wtrun="1"${d && d.run ? " disabled" : ""}>${d && d.run ? "Проверяю…" : svg("refresh", 15) + "Проверить"}</button></span></div>`;
-  if (WT.open === "+") h += `<div class="wt-add"><textarea class="ti" id="wtin" rows="3" placeholder="адреса Solana, по одному в строке (до 30)" autocomplete="off" spellcheck="false">${esc(WT.add)}</textarea><button class="btn pri" data-wtadd="1">Добавить</button></div>`;
+  if (WT.open === "+") h += `<div class="wt-add"><textarea class="ti" id="wtin" rows="3" placeholder="адреса Solana, до 30" autocomplete="off" spellcheck="false">${esc(WT.add)}</textarea><button class="btn pri" data-wtadd="1">Добавить</button></div>`;
   if (WT.err) return h + `<div class="x"><div class="x-card x-m" style="margin-top:10px">${esc(WT.err)}</div></div>`;
   if (!d) return h + `<div class="x"><div class="x-card x-m" style="margin-top:10px">Загружаю…</div></div>`;
   const all = [...new Set([...(d.bz || []), ...(d.extra || []), ...Object.keys(d.w || {})])];
@@ -1654,7 +1654,7 @@ function watchHTML(){
   let b = `<div class="wt-seg"><button data-wttab="f" class="${T === "f" ? "on" : ""}">Находки<i>${vis.length || ""}</i></button><button data-wttab="w" class="${T === "w" ? "on" : ""}">Кошельки<i>${all.length || ""}</i></button><button data-wttab="h" class="${T === "h" ? "on" : ""}">Скрытые<i>${hid.length || ""}</i></button><button data-wttab="c" class="${T === "c" ? "on" : ""}">Копии<i>${CP.d && CP.d.warn && CP.d.warn.length ? CP.d.warn.length : ""}</i></button></div>`;
   if (T === "f"){
     b += vis.length ? `<div class="wt-grid">${vis.map(([a, f]) => wtFind(a, f)).join("")}</div>`
-      : `<div class="x-card x-m" style="text-align:center;padding:22px 14px">${all.length ? "Находок пока нет. Когда кто-то из твоих кошельков переедет, новый адрес появится здесь." : "Пусто. Кошелёк появится здесь, когда отправишь стратегию «В Blizz» или добавишь его кнопкой +."}</div>`;
+      : `<div class="x-card x-m" style="text-align:center;padding:22px 14px">${all.length ? "Находок нет" : "Добавь кошелёк кнопкой +"}</div>`;
   } else if (T === "w"){
     const cnt = k => all.filter(a => k === "all" || (k === "mine" ? (d.w[a] || {}).extra || (d.extra || []).includes(a) : wtKind(a, d.w[a]) === k)).length;
     const fl = [["all", "Все"], ["moved", "Переехали"], ["silent", "Замолчали"], ["ok", "Торгуют"], ["dead", "Не торгуют"], ["mine", "Свои"]].filter(([k]) => k === "all" || cnt(k));
@@ -1668,9 +1668,9 @@ function watchHTML(){
     b += cpHTML();
   } else {
     b += hid.length ? `<div class="x-card x-list">${hid.map(([a, f]) => `<div class="x-it x-iw">${xIdent(a, "var(--dim)")}<div style="min-width:0">${xGmS(a, "sol")}<div class="x-m">${f.f ? "от " + esc(wtShort(f.f)) : ""}${f.s && f.s.pnl != null ? " · PnL " + esc(wtUsd(f.s.pnl)) : ""}</div></div><span></span><button class="wt-b wt-sm" data-wtun="${esc(a)}">Вернуть</button></div>`).join("")}</div>`
-      : `<div class="x-card x-m" style="text-align:center;padding:22px 14px">Скрытых нет. Нажми ✕ на находке — она уйдёт сюда, и бот про неё больше не напишет.</div>`;
+      : `<div class="x-card x-m" style="text-align:center;padding:22px 14px">Скрытых нет</div>`;
   }
-  if (!d.ok) b += `<div class="x-m" style="margin:10px 4px;color:var(--x-bad)">Нет Triton/Solscan в .env — переводы не видно.</div>`;
+  if (!d.ok) b += `<div class="x-m" style="margin:10px 4px;color:var(--x-bad)">Переводы не видно: нет Triton и Solscan в .env</div>`;
   return h + `<div class="x">${b}</div>`;
 }
 document.addEventListener("input", e => { if (e.target.id === "wtin") WT.add = e.target.value; });
@@ -1706,7 +1706,7 @@ document.addEventListener("click", e => {
 // ───────── «Слежка → Копии»: свои кошельки копи-бота (у каждого свой список) → за кем заходят, PnL, почему минус (/api/copies)
 const CP = {d: null, err: "", loading: false, add: "", name: "", open: {}};
 async function cpLoad(q){
-  if (!P.sa){ CP.err = "Нужен сервер бота (STRAT_API_URL в .env)"; render(true); return; }
+  if (!P.sa){ CP.err = "Сервер бота не подключён"; render(true); return; }
   CP.loading = true; if (screen === "watch") render(true);
   try {
     const r = await fetch(P.sa + "/api/copies?k=" + encodeURIComponent(P.sk || "") + (q || ""), {cache: "no-store"});
@@ -1763,11 +1763,11 @@ function cpHTML(){
       else if (!w.groups.length) h += `<div class="x-card x-m">Сделок за 3 дня нет.</div>`;
       else h += `<div class="wt-grid">${w.groups.map(g => cpGroup(w, g, warn)).join("")}</div>`;
     }
-  } else h += `<div class="x-card x-m" style="text-align:center;padding:22px 14px">Добавь кошельки, с которых торгует копи-бот. Бот сам найдёт, за кем заходит каждая покупка, и посчитает, кто приносит, а кто сливает.</div>`;
-  if (W.length < (d.max || 10)) h += `<div class="x-sec">Добавить свой кошелёк</div><div class="wt-add"><textarea class="ti" id="cpin" rows="2" placeholder="адрес кошелька (можно несколько, по одному в строке)" autocomplete="off" spellcheck="false">${esc(CP.add)}</textarea><input class="ti" id="cpnm" placeholder="имя (необязательно)" value="${esc(CP.name)}"><button class="btn pri" data-cpadd="1">Добавить</button></div>`;
-  h += `<div class="x-sec">Алерты в Telegram</div><div class="x-card x-list"><div class="wt-tg"><div>Предупреждать, если копия сливает<div class="x-m">проверка раз в 30 мин, сводка в ${d.hour || 10}:00 МСК · только тебе</div></div><button class="wt-sw${d.off ? "" : " on"}" data-cpal="1" role="switch" aria-checked="${d.off ? "false" : "true"}" aria-label="Предупреждать по копиям"></button></div>
+  } else h += `<div class="x-card x-m" style="text-align:center;padding:22px 14px">Добавь кошелёк, с которого торгует копи-бот</div>`;
+  if (W.length < (d.max || 10)) h += `<div class="x-sec">Добавить свой кошелёк</div><div class="wt-add"><textarea class="ti" id="cpin" rows="2" placeholder="адрес кошелька" autocomplete="off" spellcheck="false">${esc(CP.add)}</textarea><input class="ti" id="cpnm" placeholder="имя (необязательно)" value="${esc(CP.name)}"><button class="btn pri" data-cpadd="1">Добавить</button></div>`;
+  h += `<div class="x-sec">Алерты в Telegram</div><div class="x-card x-list"><div class="wt-tg"><div>Предупреждать, если копия сливает<div class="x-m">сводка в ${d.hour || 10}:00 МСК</div></div><button class="wt-sw${d.off ? "" : " on"}" data-cpal="1" role="switch" aria-checked="${d.off ? "false" : "true"}" aria-label="Предупреждать по копиям"></button></div>
     <div class="wt-tg"><div>Предел минуса за сутки по всем кошелькам<div class="x-m">пусто — не следить</div></div><span class="wt-pnl"><input id="cplim" inputmode="decimal" value="${d.day_loss == null ? "" : esc(String(d.day_loss))}" placeholder="—"> SOL</span></div></div>
-    <div class="x-m" style="margin:6px 4px 0">Видны только твои кошельки. PnL — по балансу SOL в каждой сделке, с газом и tip. Ордера бот не трогает.</div>`;
+    <div class="x-m" style="margin:6px 4px 0">PnL с газом и tip</div>`;
   return h;
 }
 document.addEventListener("input", e => { if (e.target.id === "cpin") CP.add = e.target.value; if (e.target.id === "cpnm") CP.name = e.target.value; });
@@ -1793,7 +1793,7 @@ const ldPct = x => x === null || x === undefined ? "—" : Math.round(x * 100) +
 const ldUsd = x => x === null || x === undefined ? "—" : (x < 0 ? "−$" : "$") + fmtN(Math.round(Math.abs(x)));
 const ldDur = s => s === null || s === undefined ? "—" : s < 90 ? Math.round(s) + " с" : s < 5400 ? Math.round(s / 60) + " мин" : (s / 3600).toFixed(1) + " ч";
 async function ldLoad(q){
-  if (!P.sa){ LD.err = "Нужен сервер бота (STRAT_API_URL в .env)"; render(true); return; }
+  if (!P.sa){ LD.err = "Сервер бота не подключён"; render(true); return; }
   LD.loading = true; LD.err = "";
   try {
     const r = await fetch(P.sa + "/api/leaders?k=" + encodeURIComponent(P.sk || "") + (q || ""), {cache: "no-store"});
@@ -1819,7 +1819,7 @@ function ldRow(r){
 // ───────── Dev → «Подписки»: сколько стоит бот, даты оплат, напоминания (/api/subs, только владелец)
 const SB = {d: null, err: "", loading: false, edit: "", f: {}};
 async function sbLoad(q){
-  if (!P.sa){ SB.err = "Нужен сервер бота (STRAT_API_URL в .env)"; render(true); return; }
+  if (!P.sa){ SB.err = "Сервер бота не подключён"; render(true); return; }
   SB.loading = true;
   try {
     const r = await fetch(P.sa + "/api/subs?k=" + encodeURIComponent(P.sk || "") + (q || ""), {cache: "no-store"});
@@ -1843,7 +1843,7 @@ function sbForm(x){
 }
 function subsHTML(){
   if (!SB.d && !SB.loading && !SB.err) setTimeout(sbLoad, 0);
-  let h = `<div class="sec">Подписки</div><div class="sdesc">Сколько стоит бот в месяц и когда платить. Напоминания приходят в чат</div>`;
+  let h = `<div class="sec">Подписки</div>`;
   if (SB.err) return h + `<div class="x-card x-m" style="color:#ff6b6b">${esc(SB.err)}</div>`;
   const d = SB.d; if (!d) return h + `<div class="x-card x-m"><span class="spin">⠋</span> загружаю…</div>`;
   const tr = d.triton, act = d.items.filter(x => !x.off);
@@ -1868,7 +1868,7 @@ function subsHTML(){
     const pct = tr.days_left == null ? 0 : Math.min(100, tr.days_left / 90 * 100);
     h += `<div class="card" style="margin-top:12px"><div class="row sb-it"><div><b>Triton RPC</b><div class="x-m">по факту · $10 / млн запросов + $0.08 / ГБ</div></div>
       <div class="sb-r"><b>${tr.left == null ? "баланс?" : sbUsd(tr.left)}</b><div class="x-m">~${sbUsd(tr.day)}/сут${tr.end ? " · до " + sbFd(tr.end) : ""}</div></div>
-      <div style="grid-column:1/-1">${tr.days_left != null ? `<div class="sb-m"><span style="width:${pct}%"></span></div><div class="x-m" style="margin-top:6px">хватит на ~${tr.days_left} дн · потолок $${tr.cap}/сут</div>` : `<div class="x-m">Впиши остаток с сайта Triton — посчитаю, на сколько хватит</div>`}</div>
+      <div style="grid-column:1/-1">${tr.days_left != null ? `<div class="sb-m"><span style="width:${pct}%"></span></div><div class="x-m" style="margin-top:6px">хватит на ~${tr.days_left} дн · потолок $${tr.cap}/сут</div>` : `<div class="x-m">Впиши остаток с сайта Triton</div>`}</div>
       <div class="sb-a"><input class="ti" data-sbf="bal" inputmode="decimal" placeholder="остаток, $" value="${esc(SB.f.bal ?? "")}" style="max-width:140px"><button class="btn acc" data-sbbal="1">Пополнил: записать</button></div></div></div>`;
   }
   const c = d.cfg, dd = [[3, "за 3 дня"], [1, "за 1 день"], [0, "в день оплаты"]];
@@ -1905,7 +1905,7 @@ document.addEventListener("click", e => {
 const TS = {d: null, err: "", loading: false, by: "day", sel: -1, table: false};
 const TS_SER = [["rpc", "Запросы бота", "#338ced"], ["curves", "Поток: кривые Pump/DBC", "#e76624"], ["pools", "Поток: пулы PumpSwap", "#00a888"]];
 async function tsLoad(){
-  if (!P.sa){ TS.err = "Нужен сервер бота (STRAT_API_URL в .env)"; render(true); return; }
+  if (!P.sa){ TS.err = "Сервер бота не подключён"; render(true); return; }
   TS.loading = true;
   try {
     const r = await fetch(P.sa + "/api/tspend?by=" + TS.by + "&k=" + encodeURIComponent(P.sk || ""), {cache: "no-store"});
@@ -1926,18 +1926,18 @@ function tsTip(r){
 }
 function spendHTML(){
   if (!TS.d && !TS.loading && !TS.err) setTimeout(tsLoad, 0);
-  let h = `<div class="sec">Расход Triton</div><div class="sdesc">Запросы бота и поток своей базы. Цена Triton: $10 за млн запросов + $0.08 за ГБ (сжатый)</div>`;
+  let h = `<div class="sec">Расход Triton</div><div class="sdesc">$10 за млн запросов + $0.08 за ГБ</div>`;
   h += `<div class="card"><div class="row"><div class="seg">${[["day", "По дням"], ["hour", "По часам"]].map(([v, t]) => `<button data-tsby="${v}" class="${TS.by === v ? "on" : ""}">${t}</button>`).join("")}</div></div>`;
   if (TS.err) return h + `<div class="row x-m" style="color:#ff6b6b">${esc(TS.err)}</div></div>`;
   const d = TS.d; if (!d || TS.loading && !d) return h + `<div class="row x-m"><span class="spin">⠋</span> загружаю…</div></div>`;
   const rows = d.rows || [];
-  if (!rows.length) return h + `<div class="row x-m">Пока нет данных — почасовой учёт копится с этой версии бота.</div></div>`;
+  if (!rows.length) return h + `<div class="row x-m">Данных пока нет</div></div>`;
   const tot = rows.reduce((a, r) => a + r.usd, 0), mx = Math.max(...rows.map(r => r.usd), 1e-9);
   const full = TS.by === "day" ? rows.slice(0, -1) : rows.slice(-25, -1);   // последний день/час — неполный
   const avg = full.length ? full.reduce((a, r) => a + r.usd, 0) / full.length : rows[rows.length - 1].usd;
   const perDay = TS.by === "day" ? avg : avg * 24;
   h += `<div class="row"><div class="ts-sum"><div class="sb-big">${tsUsd(perDay)} <small>/ сут</small></div><div class="x-m">≈ ${tsUsd(perDay * 30)} / мес · ${TS.by === "day" ? "среднее за полные дни" : "по последним 24 ч"} · всего на графике ${tsUsd(tot)}</div></div>
-    ${d.stream ? "" : `<div class="x-m" style="margin-top:6px">Потока своей базы не видно (нет collector\\logs\\wire_hours.json) — показаны только запросы бота</div>`}`;
+    ${d.stream ? "" : `<div class="x-m" style="margin-top:6px">Только запросы бота: нет collector\\logs\\wire_hours.json</div>`}`;
   // шкала: 3 линии сетки
   const step = (() => { const raw = mx / 3, p = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 2.5, 5, 10].map(m => m * p).find(v => v >= raw); })();
   const top = Math.max(step * 3, mx);
@@ -1968,7 +1968,7 @@ document.addEventListener("click", e => {
 // ───────── Dev → «База»: что уже лежит в своей базе (/api/basepeek, только владелец, на время теста)
 const BP = {d: null, err: "", loading: false, n: 15, ch: "sol"};
 async function bpLoad(fresh){
-  if (!P.sa){ BP.err = "Нужен сервер бота (STRAT_API_URL в .env)"; render(true); return; }
+  if (!P.sa){ BP.err = "Сервер бота не подключён"; render(true); return; }
   BP.loading = true; if (screen === "leaders") render(true);
   try {
     const r = await fetch(P.sa + "/api/basepeek?n=" + BP.n + "&ch=" + BP.ch + (fresh ? "&fresh=1" : "") + "&k=" + encodeURIComponent(P.sk || ""), {cache: "no-store"});
@@ -1985,7 +1985,7 @@ const bpTok = a => `<span class="x-gma" role="link" href="https://gmgn.ai/${BP.c
 function baseHTML(){
   if (!BP.d && !BP.loading && !BP.err) setTimeout(bpLoad, 0);
   const d = BP.d;
-  let L = `<div class="sec">Своя база</div><div class="sdesc">Что уже собрал сборщик. Только чтение, обновляется раз в 2 мин</div>`;
+  let L = `<div class="sec">Своя база</div>`;
   L += `<div class="card"><div class="row"><div class="seg" style="margin-bottom:8px">${[["sol", "Solana"], ["bsc", "Flap · BNB"]].map(([v, l]) => `<button data-bpch="${v}" class="${BP.ch === v ? "on" : ""}">${l}</button>`).join("")}</div><div class="seg">${[15, 30, 50].map(v => `<button data-bpn="${v}" class="${BP.n === v ? "on" : ""}">по ${v}</button>`).join("")}</div>
     <button class="btn" data-bpre="1" style="width:100%;margin-top:10px"${BP.loading ? " disabled" : ""}>${BP.loading ? "Считаю…" : "Обновить"}</button></div>`;
   if (BP.err) return `<div class="dk dkl"><div class="dl">${L}<div class="row x-m" style="color:#ff6b6b">${esc(BP.err)}</div></div></div><div class="dr"></div></div>`;
@@ -1993,11 +1993,11 @@ function baseHTML(){
   L += `<div class="row"><div class="sb-big">${fmtN(d.swaps)} <small>сделок</small></div>
     <div class="x-m">кошельков ${fmtN(d.wallets)} · токенов ${fmtN(d.tokens)} · создано за окно ${fmtN(d.created)}</div>
     <div class="x-m">${esc(bpT(d.from))} — ${esc(bpT(d.to))} · ${d.from ? ((d.to - d.from) / 3600).toFixed(1) : 0} ч · ${d.size_mb} МБ · запрос ${d.took} с</div></div></div>`;
-  L += `<div class="sec">Реализованный PnL<i>${d.pnl.length}</i></div><div class="sdesc">Только токены, купленные при работающем сборщике, и не меньше 3 продаж. В ${BP.ch === "bsc" ? "BNB" : "SOL"} с комиссиями</div>`;
+  L += `<div class="sec">Реализованный PnL<i>${d.pnl.length}</i></div><div class="sdesc">От 3 продаж, в ${BP.ch === "bsc" ? "BNB" : "SOL"} с комиссиями</div>`;
   L += d.pnl.length ? `<div class="x-card x-list">${d.pnl.map((r, i) => `<div class="x-it x-iw"><span class="x-m">${i + 1}</span><div style="min-width:0">${xGmS(r.a, BP.ch)}
       <div class="x-m">вложил ${bpSol(r.spent)} · токенов ${r.toks} · продал ${r.sold} · в плюс ${Math.round(r.win * 100)}%</div></div>
       <b style="color:${r.pnl >= 0 ? "var(--acc-l)" : "var(--bad-l)"}">${bpSol(r.pnl)}</b></div>`).join("")}</div>` : `<div class="x-card x-m">Пока мало продаж</div>`;
-  let R = `<div class="sec">Снайперы<i>${d.snipers.length}</i></div><div class="sdesc">Чаще всех покупают в первые ~10 с после создания токена</div>`;
+  let R = `<div class="sec">Снайперы<i>${d.snipers.length}</i></div><div class="sdesc">Покупают в первые ~10 с</div>`;
   R += d.snipers.length ? `<div class="x-card x-list">${d.snipers.map((r, i) => `<div class="x-it x-iw"><span class="x-m">${i + 1}</span><div style="min-width:0">${xGmS(r.a, BP.ch)}
       <div class="x-m">${r.toks} ток. · ${bpSol(r.sol)} · через ${r.sec.toFixed(1)} с</div></div><span></span></div>`).join("")}</div>` : `<div class="x-card x-m">Нет событий создания токенов</div>`;
   R += `<div class="sec">Горячие токены<i>${d.hot.length}</i></div><div class="sdesc">Больше всего разных покупателей</div>`;
@@ -2014,7 +2014,7 @@ document.addEventListener("click", e => {
 const SV = {d: null, err: "", loading: false, poll: 0, sure: "", sureT: 0, log: "", lines: null, down: 0, downPid: 0};
 const SV_FILE = {bot: "bot.py", collector: "collector.py", flap: "flap_collector.py", tpacks: "tpacks.py"};
 async function svLoad(q){
-  if (!P.sa){ SV.err = "Нужен сервер бота (STRAT_API_URL в .env)"; render(true); return; }
+  if (!P.sa){ SV.err = "Сервер бота не подключён"; render(true); return; }
   SV.loading = true; clearTimeout(SV.poll);
   try {
     const r = await fetch(P.sa + "/api/srv?k=" + encodeURIComponent(P.sk || "") + (q || ""), {cache: "no-store"});
@@ -2058,12 +2058,12 @@ function svBtn(act, what, label, cls){
 }
 function srvHTML(){
   if (!SV.d && !SV.loading && !SV.err) setTimeout(svLoad, 0);
-  let h = `<div class="sec">Сервер</div><div class="sdesc">Бот и сборщики на VPS: работают ли, какая версия, перезапуск и новый файл без cmd</div>`;
+  let h = `<div class="sec">Сервер</div>`;
   if (SV.err) h += `<div class="x-card x-m" style="color:#ff6b6b;margin-bottom:10px">${esc(SV.err)}</div>`;
   const d = SV.d;
   if (!d) return h + (SV.err ? "" : `<div class="x-card x-m"><span class="spin">⠋</span> загружаю…</div>`);
   const busy = SV.down || (d.job && d.job.state === "run");
-  if (SV.down) h += `<div class="x-card x-m sv-job"><span class="spin">⠋</span> Бот перезапускается — жду, когда вернётся (обычно 15–40 с)…</div>`;
+  if (SV.down) h += `<div class="x-card x-m sv-job"><span class="spin">⠋</span> Бот перезапускается, обычно 15–40 с</div>`;
   else if (d.job && d.job.msg && Date.now() / 1000 - d.job.t < 600)
     h += `<div class="x-card x-m sv-job" style="${d.job.state === "err" ? "color:#ff6b6b" : d.job.state === "ok" ? "color:var(--acc-l)" : ""}">${d.job.state === "run" ? `<span class="spin">⠋</span> ` : ""}${esc(d.job.msg)}</div>`;
   if (d.ps_err) h += `<div class="x-card x-m" style="color:var(--warn)">Не вижу процессы Windows: ${esc(d.ps_err)}</div>`;
@@ -2073,10 +2073,10 @@ function srvHTML(){
     const word = x.running ? "работает" : st === "Disabled" ? "остановлен" : st === "нет задачи" ? "нет задачи Windows" : "не запущен";
     const sub = [x.ver ? "версия " + x.ver : "", x.running ? "работает " + svUp(x.up_s) : "", x.copies > 1 ? `копий: ${x.copies}` : "", x.pid ? "pid " + x.pid : ""].filter(Boolean).join(" · ");
     let warn = "";
-    if (bot && !x.supervised) warn = "Бот запущен руками (cmd). Перезапуск и обновление отсюда заработают после install_bot_windows.ps1";
+    if (bot && !x.supervised) warn = "Запущен из cmd. Для перезапуска отсюда нужен install_bot_windows.ps1";
     else if (bot && x.file_ver && x.file_ver !== x.ver) warn = `На диске другая версия (${x.file_ver}) — перезапусти`;
-    else if (x.stale) warn = "Файл на диске новее, чем запущенный сборщик — перезапусти";
-    else if (x.id === "caddy" && st === "нет задачи") warn = "Caddy запущен руками — после перезагрузки VPS сам не поднимется. Один раз запусти install_caddy_windows.ps1";
+    else if (x.stale) warn = "На диске новая версия — перезапусти";
+    else if (x.id === "caddy" && st === "нет задачи") warn = "После перезагрузки VPS сам не поднимется. Запусти install_caddy_windows.ps1";
     if (bot && x.jobs) warn += (warn ? ". " : "") + `Сейчас идёт задач: ${x.jobs} — перезапуск их прервёт`;
     const b0 = x.backups && x.backups[0];
     let btns = "";
@@ -2098,7 +2098,7 @@ function srvHTML(){
   h += `<div class="card"><div class="row"><div class="rh"><div class="rl"><b>Диск</b><span>свободно ${dk.free_gb} из ${dk.total_gb} ГБ</span></div></div>
     <div class="sb-m"><span style="width:${used.toFixed(1)}%;${dk.free_gb < 5 ? "background:var(--bad-l)" : ""}"></span></div></div>
     <div class="row"><button class="btn" data-svre="1" style="width:100%"${SV.loading ? " disabled" : ""}>${SV.loading ? "Обновляю…" : "Обновить статус"}</button></div></div>`;
-  h += `<div class="sdesc" style="margin:10px 4px">Новый файл сначала проверяется (синтаксис и что это тот самый файл), прошлый сохраняется в srv\\backup. Если новый не запустился, возвращается прошлый сам, итог приходит в чат.</div>`;
+  h += `<div class="sdesc" style="margin:10px 4px">Если новый файл не запустится, вернётся прошлый</div>`;
   return h;
 }
 document.addEventListener("change", async e => {
@@ -2156,7 +2156,7 @@ async function evSave(body){
   } catch (e) { asToast(e.message || "нет связи с ботом", null, 4000, true); return false; }
 }
 function envHTML(){
-  let h = `<div class="sec">Настройки .env</div><div class="sdesc">Ключи и пароли не показываются — только начало и конец. Новое значение вписывай целиком. Перед сохранением делается копия</div>`;
+  let h = `<div class="sec">Настройки .env</div><div class="sdesc">Новое значение вписывай целиком</div>`;
   if (!EV.open) return h + `<div class="card"><div class="row"><button class="btn acc" data-evopen="1" style="width:100%;height:44px">Открыть .env</button></div></div>`;
   if (EV.err) return h + `<div class="x-card x-m" style="color:#ff6b6b">${esc(EV.err)}</div>`;
   if (!EV.d) return h + `<div class="x-card x-m"><span class="spin">⠋</span> загружаю…</div>`;
@@ -2218,29 +2218,29 @@ function leadersHTML(){
   if (LD.tab === "srv") return h + `<div class="dk dkl"><div class="dl">${srvHTML()}</div><div class="dr">${envHTML()}</div></div>`;
   h += `<div class="dk dkl"><div class="dl">`;
   // ── ручной поиск
-  h += `<div class="sec">За кем заходит копитрейдер</div><div class="sdesc">Кто покупает тот же токен прямо перед ним — и чьи покупки он повторяет</div>
-    <div class="card"><div class="row">${rowH("Кошелёк копитрейдера", "до 5 адресов через пробел")}
+  h += `<div class="sec">За кем заходит копитрейдер</div>
+    <div class="card"><div class="row">${rowH("Кошелёк копитрейдера", "до 5 через пробел")}
       <input class="ti" id="ldin" placeholder="адрес Solana" value="${esc(LD.addr)}" autocomplete="off" spellcheck="false" style="margin-top:10px"></div>
-    <div class="row">${rowH("Период", "сколько дней его покупок смотреть")}<div class="seg">${[3, 7, 14].map(v => `<button data-lddays="${v}" class="${LD.days === v ? "on" : ""}">${v === 3 ? "3 дня" : v + " дней"}</button>`).join("")}</div></div>
+    <div class="row">${rowH("Период", "")}<div class="seg">${[3, 7, 14].map(v => `<button data-lddays="${v}" class="${LD.days === v ? "on" : ""}">${v === 3 ? "3 дня" : v + " дней"}</button>`).join("")}</div></div>
     <div class="row"><button class="btn pri" data-ldgo="1" style="width:100%;height:44px"${run ? " disabled" : ""}>${run ? "Ищу…" : "Найти лидеров"}</button>
       <div class="x-m" style="margin-top:8px">${run ? `<span class="spin">⠋</span> ${esc((d.addrs || []).map(xShort).join(", "))}: ${esc(d.msg || "")}`
-        : d.helius ? `Helius: сегодня ${fmtN(d.today || 0)} из ${fmtN(d.cap || 0)} кредитов` : "Helius не подключён — окно токена берётся из Solscan"}</div></div></div>`;
-  h += `<div class="list" style="margin-top:12px"><button class="li" data-go="xl" data-to="lead"><span class="ic">${svg("grid")}</span><span class="t"><b>Таблицы лидеров</b><span>Excel каждого поиска прямо здесь · наведи на токен — график</span></span><span class="chev">›</span></button></div>`;
+        : d.helius ? `Helius: сегодня ${fmtN(d.today || 0)} из ${fmtN(d.cap || 0)} кредитов` : "Helius не подключён"}</div></div></div>`;
+  h += `<div class="list" style="margin-top:12px"><button class="li" data-go="xl" data-to="lead"><span class="ic">${svg("grid")}</span><span class="t"><b>Таблицы лидеров</b></span><span class="chev">›</span></button></div>`;
   if (LD.err) h += `<div class="sdesc" style="margin:10px 4px;color:#ff6b6b">${esc(LD.err)}</div>`;
   if (d.state === "err") h += `<div class="sdesc" style="margin:10px 4px;color:#ff6b6b">Упало: ${esc(d.err || "")}</div>`;
   if (d.state === "done" && d.res){
     const R = d.res, L = R.leaders || [];
     const good = L.filter(r => "✅~".includes((r.verdict || "?")[0])), rest = L.filter(r => !good.includes(r));
     h += `<div class="x"><div class="sec">Лидеры${good.length ? `<i>${good.length}</i>` : ""}</div><div class="sdesc">${esc((R.copiers || []).map(xShort).join(", "))} · ${R.days} дн · покупок ${R.n_buys} · кандидатов ${R.cands}${R.cap_hit ? " · " + esc(R.cap_hit) : ""}</div>`;
-    h += good.length ? `<div class="x-card x-list">${good.map(ldRow).join("")}</div>` : `<div class="x-card x-m">Явных лидеров нет — кандидаты не прошли обратную проверку.</div>`;
+    h += good.length ? `<div class="x-card x-list">${good.map(ldRow).join("")}</div>` : `<div class="x-card x-m">Лидеров не нашёл</div>`;
     if (rest.length) h += `<div class="sec">Отсеяны<i>${rest.length}</i></div><div class="x-card x-list">${rest.map(ldRow).join("")}</div>`;
-    h += `<div class="sdesc" style="margin:8px 4px">Excel и txt с адресами — в чате с ботом.${WEBMODE ? ` <a href="${esc(P.sa + "/api/leaders?xlsx=1&k=" + encodeURIComponent(P.sk || ""))}" target="_blank" rel="noopener">Скачать Excel</a>` : ""}</div></div>`;
+    h += `<div class="sdesc" style="margin:8px 4px">Excel в чате с ботом.${WEBMODE ? ` <a href="${esc(P.sa + "/api/leaders?xlsx=1&k=" + encodeURIComponent(P.sk || ""))}" target="_blank" rel="noopener">Скачать Excel</a>` : ""}</div></div>`;
   }
   h += `</div><div class="dr">`;
   // ── авто раз в сутки (часть поиска лидеров)
-  h += `<div class="sec">Авто раз в сутки</div><div class="sdesc">Пользователи Blizz за сутки → лучшие по прибыли за 7 дней → их лидеры. Отчёт приходит в чат</div>
+  h += `<div class="sec">Авто раз в сутки</div><div class="sdesc">Лидеры лучших копитрейдеров Blizz. Отчёт в чат</div>
     <div class="card"><div class="row">${rowH("Каждый день", A.on ? `в ${A.hour}:00 МСК` : "выключено", `<label class="sw"><input type="checkbox" data-ldsw="1"${A.on ? " checked" : ""} aria-label="Авто каждый день"><span></span></label>`)}</div>
-    <div class="row">${rowH("Копитрейдеров за раз", "≈2–3 тыс. кредитов Helius на каждого")}<div class="seg">${[3, 5, 8, 12].map(v => `<button data-ldn="${v}" class="${A.n === v ? "on" : ""}">${v}</button>`).join("")}</div></div>
+    <div class="row">${rowH("Копитрейдеров за раз", "≈2–3 тыс. кредитов Helius на одного")}<div class="seg">${[3, 5, 8, 12].map(v => `<button data-ldn="${v}" class="${A.n === v ? "on" : ""}">${v}</button>`).join("")}</div></div>
     <div class="row">${rowH("Время запуска", "по Москве")}<div class="seg">${[3, 6, 9, 12].map(v => `<button data-ldh="${v}" class="${A.hour === v ? "on" : ""}">${v}:00</button>`).join("")}</div></div>
     <div class="row"><button class="btn" data-ldrun="1" style="width:100%;height:44px"${A.run ? " disabled" : ""}>${A.run ? "Идёт…" : "Запустить сейчас"}</button>
       <div class="x-m" style="margin-top:8px">${A.run || A.msg ? (A.run ? '<span class="spin">⠋</span> ' : "") + esc(A.msg || "") : A.src ? "копитрейдеров ищу через " + esc(A.src) : "нужен ключ Solscan или Helius"}</div></div></div>`;
@@ -2264,13 +2264,13 @@ function uiThemeHTML(){
     const sw = a => `<span class="sw2">${a.map(c => `<i style="background:${c}"></i>`).join("")}</span>`;
     const op = (k, t, sub, right) => { const on = k === "fix" ? UIT.startsWith("fix:") : UIT === k;
       return `<button class="ut${on ? " on" : ""}" data-uit="${k}" aria-pressed="${on}"><span class="rd"></span><span class="rl"><b>${t}</b><span>${sub}</span></span>${right || ""}</button>`; };
-    h += `<div class="sec">Тема интерфейса</div><div class="sdesc">Цвет всего окна. Dev всегда бирюзовый. Видишь только ты</div><div class="card">`
-      + op("net", "По сети", "как раньше: каждая сеть в своём цвете", sw(nets.map(x => x[2])))
-      + op("dev", "Бирюзовая (как Dev)", "всё окно в бирюзовом на чёрном", sw(["#2dd4bf", "#020304"]))
-      + op("lag", "Лагуна", "бирюзовые кнопки, сине-фиолетовые акценты", sw(["#86b2ff", "#2dd4bf", "#5eead4"]))
-      + op("dus", "Сумерки", "главный сине-фиолетовый, мятные акценты", sw(["#8b9dff", "#5eead4", "#0d0e1f"]))
-      + op("aur", "Аврора", "три цвета переливом, кнопки градиентом", `<span class="sw2"><i style="background:linear-gradient(90deg,#86b2ff,#2dd4bf,#5eead4);width:48px"></i></span>`)
-      + op("fix", "Цвет одной сети", "выбранный цвет везде, при любой сети")
+    h += `<div class="sec">Тема интерфейса</div><div class="sdesc">Dev всегда бирюзовый</div><div class="card">`
+      + op("net", "По сети", "у каждой сети свой цвет", sw(nets.map(x => x[2])))
+      + op("dev", "Бирюзовая (как Dev)", "бирюзовый на чёрном", sw(["#2dd4bf", "#020304"]))
+      + op("lag", "Лагуна", "бирюзовый и синий", sw(["#86b2ff", "#2dd4bf", "#5eead4"]))
+      + op("dus", "Сумерки", "синий и мятный", sw(["#8b9dff", "#5eead4", "#0d0e1f"]))
+      + op("aur", "Аврора", "градиент", `<span class="sw2"><i style="background:linear-gradient(90deg,#86b2ff,#2dd4bf,#5eead4);width:48px"></i></span>`)
+      + op("fix", "Цвет одной сети", "один цвет везде")
       + (UIT.startsWith("fix:") ? `<div class="utf">${nets.map(([k, n, c]) => `<button class="${UIT === "fix:" + k ? "on" : ""}" data-uitf="${k}"><i style="background:${c}"></i>${n}</button>`).join("")}</div>` : "")
       + `</div>`; }
   return h;
@@ -2384,18 +2384,18 @@ document.addEventListener("click", e => {
 document.addEventListener("change", e => { if (e.target.id === "pimpf" && e.target.files && e.target.files[0]) pxImport(e.target.files[0]); });
 document.addEventListener("click", e => {
   if (e.target.closest("[data-weblogout]")){ lsS(WEBK, ""); lsS(WEBS, ""); WEBMODE = false; P = null;
-    bootEmpty("Ты вышел на этом устройстве.<br><br>Войти снова — кнопка «🌐 Web App» в боте (или /web)."); }
+    bootEmpty("Ты вышел<br><br>Войти снова: кнопка «Web App» в боте"); }
 });
 // метка сборки: видно внизу «Ещё» и в консоли — сразу понятно, открылась ли новая версия, а не старая из кэша
-const BUILD = "22.12 · 14:30 · Кнопка «Открыть в окне» под Excel";
+const BUILD = "22.12 · 15:30 · Меньше текста и без эмодзи";
 try { console.log("LUPA build", BUILD); } catch (e) {}
 let MORE_F = (() => { try { return localStorage.getItem("more_f") || ""; } catch (e) { return ""; } })();   // открытая папка «Ещё»
 const MORE_DIRS = () => {
   const S = T("search").groups.slice(1), C = T("strat").groups, X = T("excel").groups;
   return [
     {k: "look", n: "Внешний вид", d: (P && P.dv ? "тема окна, " : "") + "тема Excel" + (isPC() ? ", размер текста" : ""), i: "eye", c: "#86b2ff"},
-    {k: "parse", n: "Парс", d: "площадки Solana, какие токены брать", i: "search", c: "#14f195", g: S},
-    {k: "copy", n: "Копитрейдинг и бэктест", d: "копи-бот, издержки, сумма и газ", i: "target", c: "#2dd4bf", g: C},
+    {k: "parse", n: "Парс", d: "площадки и токены", i: "search", c: "#14f195", g: S},
+    {k: "copy", n: "Копитрейдинг и бэктест", d: "издержки, сумма, газ", i: "target", c: "#2dd4bf", g: C},
     {k: "xl", n: "Excel-отчёт", d: "досье, ATH, возраст токена", i: "table", c: "#fbbf24", g: X},
   ].concat(WEBMODE ? [{k: "web", n: "Веб-версия", d: "выход на этом устройстве", i: "wallet", c: "#e06cf5"}] : []);
 };
@@ -2404,10 +2404,10 @@ function moreHTML(){ const z = zoomGet(), D = MORE_DIRS(), f = D.find(x => x.k =
   let h = topHTML("Ещё", true) + `<button class="mfb" data-moref="">${svg("back", 16)}<span>Ещё</span></button><div class="mft">${f.n}</div>`;
   if (f.k === "look"){
     if (P && P.dv) h += uiThemeHTML();
-    h += `<div class="sec">Тема Excel</div><div class="sdesc">Как выглядят таблицы в окне. Кнопка над таблицей тоже остаётся</div><div class="card"><div class="row"><div class="seg">${[["light", "Excel"], ["soft", "Мягкая"], ["ink", "Текст"], ["tif", "Бирюзовая"]].map(([k, n]) => `<button class="${XL.theme === k ? "on" : ""}" data-xlth2="${k}">${n}</button>`).join("")}</div></div></div>`;
-    h += (isPC() ? `<div class="sec">Размер текста на ПК</div><div class="card" style="margin-bottom:4px"><div class="row"><div class="rh"><div class="rl"><b>Весь интерфейс</b><span>только на компьютере — на телефоне всегда обычный</span></div></div>
+    h += `<div class="sec">Тема Excel</div><div class="card"><div class="row"><div class="seg">${[["light", "Excel"], ["soft", "Мягкая"], ["ink", "Текст"], ["tif", "Бирюзовая"]].map(([k, n]) => `<button class="${XL.theme === k ? "on" : ""}" data-xlth2="${k}">${n}</button>`).join("")}</div></div></div>`;
+    h += (isPC() ? `<div class="sec">Размер текста на ПК</div><div class="card" style="margin-bottom:4px"><div class="row"><div class="rh"><div class="rl"><b>Весь интерфейс</b></div></div>
     <div class="seg">${ZOOMS.map(([v, l]) => `<button data-zoom="${v}" class="${Math.abs(z - v) < .01 ? "on" : ""}">${l}</button>`).join("")}</div></div></div>` : "");
-  } else if (f.k === "web") h += (WEBMODE ? `<div class="sec">Веб-версия</div><div class="card" style="margin-bottom:4px"><div class="pc"><button class="btn" data-weblogout="1" style="width:100%;height:44px">Выйти на этом устройстве</button><div class="sm">Браузер забудет вход. Снова войти — кнопка «🌐 Web App» в боте.</div></div></div>` : "");
+  } else if (f.k === "web") h += (WEBMODE ? `<div class="sec">Веб-версия</div><div class="card" style="margin-bottom:4px"><div class="pc"><button class="btn" data-weblogout="1" style="width:100%;height:44px">Выйти на этом устройстве</button><div class="sm">Войти снова: кнопка «Web App» в боте</div></div></div>` : "");
   else h += `<div class="dkg">` + f.g.map(g => `<div class="dgi">${groupHTML(g, "")}</div>`).join("") + `</div>`;
   return h + `<div class="foot">сборка ${esc(BUILD)}</div>`; }
 function presetSummary(v){
@@ -2421,15 +2421,15 @@ function presetSummary(v){
 function presetsHTML(){
   const names = Object.keys(P.ps || {});
   let h = topHTML("Пресеты", true) + `<div class="dk"><div class="dl"><div class="sec">Создать пресет</div><div class="card"><div class="pc">
-    ${AUTO() ? `<button class="btn pri ibtn" data-npnew="1" style="width:100%;height:46px">${svg("plus", 18)}Создать пресет</button><div class="sm">Откроются фильтры: настрой их и нажми «Сохранить» внизу. Выбранный пресет не изменится.</div>`
-      : `<input class="ti" id="saname" maxlength="40" placeholder="например, sol1 v3" value="${esc(saveAsName)}" aria-label="Название нового пресета"><div class="sm">Сохранится вместе с остальными изменениями.</div><div class="ferr" id="saerr" style="display:none"></div>`}</div></div>
+    ${AUTO() ? `<button class="btn pri ibtn" data-npnew="1" style="width:100%;height:46px">${svg("plus", 18)}Создать пресет</button>`
+      : `<input class="ti" id="saname" maxlength="40" placeholder="например, sol1 v3" value="${esc(saveAsName)}" aria-label="Название нового пресета"><div class="sm">Сохранится с остальными изменениями</div><div class="ferr" id="saerr" style="display:none"></div>`}</div></div>
     ${AUTO() ? `<div class="sec">Перенос</div><div class="card"><div class="pc"><div style="display:flex;gap:8px">
       <button class="btn ibtn" data-pexp="1" style="white-space:nowrap;padding:0 8px">${svg("up", 17)}Экспорт всех</button><button class="btn ibtn" data-pimp="1">${svg("down", 17)}Импорт</button></div>
       <input type="file" id="pimpf" accept=".json,application/json" style="display:none">
-      <div class="sm">Один пресет — кнопка «Экспорт» у него в списке. ${inTG ? "Файл придёт в чат с ботом." : "Файл скачается."} Импорт — файл .json из экспорта: пресеты с теми же названиями перезапишутся.</div></div></div>` : ""}
+      <div class="sm">Импорт заменит пресеты с теми же названиями</div></div></div>` : ""}
     </div><div class="dr">
     <div class="sec">Мои пресеты<i>${names.length}</i></div><div class="card">`;
-  if (!names.length) h += `<div class="pc"><div class="sm">Пока нет ни одного — создай первый.</div></div>`;
+  if (!names.length) h += `<div class="pc"><div class="sm">Пресетов нет</div></div>`;
   names.forEach(n => {
     const del = ops.some(o => o[0] === "delete" && o[1] === n), ren = renames[n], isCur = sel === n;
     h += `<div class="pc" data-p="${esc(n)}"><div class="pt"><div class="nm"${del ? ' style="text-decoration:line-through;color:var(--dim)"' : ""}>${esc(ren || n)}</div>
@@ -2642,26 +2642,26 @@ function bcPaint(){
   });
   document.querySelectorAll("[data-bcp]").forEach(el => { el.textContent = r && r.per ? bcFmt(r.per[el.dataset.bcp] || 0) : ""; });
   const l = document.querySelector("[data-bcl]");
-  if (l) l.innerHTML = r ? `<span class="dot"></span><span>под фильтры пресета <b>≈ ${bcFmt(r.final)}</b> кошельков${cur["m.chain"] === "bsc" && r.old ? ` · ещё ${bcFmt(r.old)} со старой историей — через GMGN` : ""}</span>` : "";
+  if (l) l.innerHTML = r ? `<span class="dot"></span><span>подходит <b>≈ ${bcFmt(r.final)}</b> кошельков${cur["m.chain"] === "bsc" && r.old ? ` · ещё ${bcFmt(r.old)} через GMGN` : ""}</span>` : "";
   const b = document.getElementById("bsn"); if (b) b.textContent = r ? bcFmt(r.final) : "";
 }
 function openRun(){
   const n = changeList().length;
   const cName = {sol: "Solana", bsc: "BNB", robinhood: "Robinhood", arc: "Arc", elysium: "Elysium", all: "все сети"}[cur["m.chain"]] || cur["m.chain"];
   const per = String(cur["m.period"]).replace("h", "ч");
-  const pr = sel ? `пресет «${renames[sel] || sel}»` : "текущие настройки (пресет не выбран)";
+  const pr = sel ? `пресет «${renames[sel] || sel}»` : "без пресета";
   document.getElementById("sh").innerHTML = `<div class="grab"></div><h2>Что запустить?</h2><div class="d">${esc(cName)} · за ${esc(per)}</div>
     ${n ? `<div class="chg-note">Сначала сохранятся изменения: ${n}</div>` : ""}
     <div class="opt main" role="button" tabindex="0" data-run="full">
       <div class="ot"><span class="ic">${svg("filt")}</span>Полный парс</div>
-      <div class="od">${runHist === "base" && ["sol", "bsc"].includes(cur["m.chain"]) ? `Все кошельки, торговавшие в своей базе${cur["m.chain"] === "bsc" ? " Flap" : ""} за ${esc(per)} → умный фильтр → Excel. Без токенов, покупателей и GMGN — статистика и история сделок из базы.` : "Токены → покупатели → умный фильтр → Excel, как ночной парс. Бот сделает всё сам, файлы придут без звука."}<br>Фильтр: <b style="color:var(--text)">${esc(pr)}</b></div>
+      <div class="od">Фильтр: <b style="color:var(--text)">${esc(pr)}</b></div>
       <div class="seg" role="group" aria-label="История кошельков">${[["7d", "История 7 дней"], ["30d", "История 30 дней"]].concat(["sol", "bsc"].includes(cur["m.chain"]) ? [["base", "Из базы"]] : []).map(([v, l]) => `<button data-hist="${v}" class="${runHist === v || (v === "7d" && runHist === "base" && !["sol", "bsc"].includes(cur["m.chain"])) ? "on" : ""}">${l}</button>`).join("")}</div>
-      ${runHist === "base" && cur["m.chain"] === "bsc" ? `<div class="qrow" data-mig="1"><span class="qi">${svg("filt")}</span><span class="qt"><b>Только мигрировавшие</b><span>${runMig ? "кошельки по токенам Flap, дошедшим до PancakeSwap" : "весь Flap: все токены, и мигрировавшие, и нет"}</span></span><label class="sw" data-mig="1"><input type="checkbox"${runMig ? " checked" : ""} aria-label="Только мигрировавшие"><span></span></label></div>` : ""}
-      <div class="qrow" data-quiet="1"><span class="qi">${svg("belloff")}</span><span class="qt"><b>Тихо</b><span>в чат только txt и Excel, ход работы — тут, на главной</span></span><label class="sw" data-quiet="1"><input type="checkbox"${runQuiet ? " checked" : ""} aria-label="Тихий режим"><span></span></label></div>
+      ${runHist === "base" && cur["m.chain"] === "bsc" ? `<div class="qrow" data-mig="1"><span class="qi">${svg("filt")}</span><span class="qt"><b>Только мигрировавшие</b><span>${runMig ? "токены, дошедшие до PancakeSwap" : "все токены Flap"}</span></span><label class="sw" data-mig="1"><input type="checkbox"${runMig ? " checked" : ""} aria-label="Только мигрировавшие"><span></span></label></div>` : ""}
+      <div class="qrow" data-quiet="1"><span class="qi">${svg("belloff")}</span><span class="qt"><b>Тихо</b><span>в чат придёт только итог</span></span><label class="sw" data-quiet="1"><input type="checkbox"${runQuiet ? " checked" : ""} aria-label="Тихий режим"><span></span></label></div>
     </div>
     <button class="opt" data-run="find">
       <div class="ot"><span class="ic">${svg("search")}</span>Только токены</div>
-      <div class="od">Список мигрировавших токенов. Покупателей и фильтр запускаешь потом сам в боте.</div>
+      <div class="od">Список без покупателей и фильтра</div>
     </button>
     <div class="shb"><button class="cta ghost" id="cb" style="width:100%">Отмена</button></div>`;
   picker = true;
@@ -2672,8 +2672,8 @@ function openRun(){
 function openPicker(){
   const names = Object.keys(P.ps || {});
   const row = (v, name, sub) => `<button class="pkrow${sel === v ? " on" : ""}" data-pv="${esc(v)}"><span class="t"><b>${esc(name)}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</span><span class="ck">${svg("check", 20)}</span></button>`;
-  document.getElementById("sh").innerHTML = `<div class="grab"></div><h2>Пресет</h2><div class="d">Настройки ниже показываются и сохраняются для выбранного пресета.</div>
-    <div class="pk">${row("", "Без пресета", "изменения не пишутся ни в один пресет")}${names.map(n => row(n, renames[n] || n, presetSummary(P.ps[n]))).join("")}</div>
+  document.getElementById("sh").innerHTML = `<div class="grab"></div><h2>Пресет</h2>
+    <div class="pk">${row("", "Без пресета", "")}${names.map(n => row(n, renames[n] || n, presetSummary(P.ps[n]))).join("")}</div>
     <div class="shb"><button class="cta ghost" id="cb" style="width:100%">Закрыть</button></div>`;
   picker = true;
   document.getElementById("sheet").classList.add("on");
@@ -2685,7 +2685,7 @@ function openReview(kind){
   if (!list.length){ send(kind); return; }
   review = kind;
   document.getElementById("sh").innerHTML = `<h2>${kind === "find" ? "Сохранить и найти токены" : "Сохранить изменения"}</h2>
-    <div class="d">Проверь, что меняется${saveAsName ? ` — правки уйдут в новый пресет «${esc(saveAsName)}», старый не изменится` : sel ? ` — запишется в пресет «${esc(renames[sel] || sel)}»` : " — пресет не выбран"}.</div>
+    <div class="d">${saveAsName ? `Новый пресет «${esc(saveAsName)}»` : sel ? `Пресет «${esc(renames[sel] || sel)}»` : "Без пресета"}</div>
     <div class="card">${list.map(([l, o, n]) => `<div class="ci"><span>${esc(l)}</span><span>${o !== null ? `<span class="o">${esc(o)}</span>` : ""}${n !== null ? `<span class="n">${esc(n)}</span>` : ""}</span></div>`).join("")}</div>
     <div class="shb"><button class="cta ghost" id="cb" style="width:auto;padding:0 18px">Назад</button><button class="cta" id="cf">${kind === "find" ? "Сохранить и найти" : "Подтвердить"}</button></div>`;
   document.getElementById("sheet").classList.add("on");
@@ -2734,8 +2734,8 @@ async function sendLive(out){
   closeReview(); render(true);
   try { inTG && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred(r.run === "busy" ? "warning" : "success"); } catch (e) {}
   const msg = r.run === "busy" ? "Сохранено. Но уже идёт парс — дождись его"
-    : r.run === "find" ? "Ищу токены — файл придёт в чат"
-    : r.run === "full" ? "Полный парс запущен — ход виден на главной, Excel придёт в чат"
+    : r.run === "find" ? "Ищу токены"
+    : r.run === "full" ? "Парс запущен"
     : r.n ? "Сохранено" : "Ничего не изменилось";
   xToast(msg, r.run ? 3200 : 1600);
 }
@@ -2902,7 +2902,7 @@ document.getElementById("bfind").onclick = () => openRun();
 document.getElementById("sheet").addEventListener("click", e => { if (e.target.id === "sheet") closeReview(); });
 
 function bootEmpty(msg){
-  document.getElementById("app").innerHTML = '<div class="empty">' + (msg || 'Открой это окно кнопкой «📱 Open App» в боте.<br><br>Если открыл ею, а видишь это — отправь боту /app и нажми новую кнопку.') + '</div>';
+  document.getElementById("app").innerHTML = '<div class="empty">' + (msg || 'Отправь боту /app и открой окно новой кнопкой') + '</div>';
   document.querySelector(".dock").style.display = "none";
 }
 function bootWith(x){
@@ -2944,25 +2944,25 @@ async function bootFromServer(){
         const r = await fetch(sa.replace(/\/$/, "") + "/api/login", {method: "POST", headers: {"Content-Type": "text/plain"}, body: JSON.stringify({t}), cache: "no-store"});
         const j = r.ok ? await r.json() : null;
         clean();
-        if (!j || !j.k){ if (!lsG(WEBK)){ bootEmpty("Ссылка уже использована или устарела.<br><br>Нажми «🌐 Web App» в боте (или /web) — придёт новая."); return; } }
+        if (!j || !j.k){ if (!lsG(WEBK)){ bootEmpty("Ссылка устарела<br><br>Новая: кнопка «Web App» в боте"); return; } }
         else { key = j.k; lsS(WEBK, key); lsS(WEBS, sa); }
-      } catch (e) { bootEmpty("Сервер бота не отвечает. Попробуй ещё раз чуть позже."); return; }
+      } catch (e) { bootEmpty("Бот не отвечает. Попробуй позже"); return; }
     } else if (key && /^https:\/\//.test(sa)){ lsS(WEBK, key); lsS(WEBS, sa); clean(); }   // старая ссылка с ключом
     if (!key) key = lsG(WEBK);
     WEBMODE = !!key;
   }
-  if (!/^https:\/\//.test(sa) || (!init && !key)){ bootEmpty(web ? "Открой веб-версию кнопкой «🌐 Web App» в боте (или команда /web)." : ""); return; }
+  if (!/^https:\/\//.test(sa) || (!init && !key)){ bootEmpty(web ? "Войди через кнопку «Web App» в боте" : ""); return; }
   document.getElementById("app").innerHTML = '<div class="empty">Загружаю…</div>';
   try {
     const r = await fetch(sa.replace(/\/$/, "") + "/api/boot?" + (init ? "init=" + encodeURIComponent(init) : "k=" + encodeURIComponent(key)), {cache: "no-store"});
-    if (r.status === 403 && WEBMODE){ lsS(WEBK, ""); bootEmpty("Вход устарел или сброшен.<br><br>Нажми «🌐 Web App» в боте (или /web) — придёт новая ссылка."); return; }
-    if (r.status === 403){ bootEmpty(init ? "Бот тебя не узнал. Открой окно кнопкой «📱 Open App» в чате с ботом."
-      : "Ключ не подошёл или устарел. Отправь боту /ext и вставь новый ключ в параметрах расширения."); return; }
+    if (r.status === 403 && WEBMODE){ lsS(WEBK, ""); bootEmpty("Вход устарел<br><br>Новая ссылка: кнопка «Web App» в боте"); return; }
+    if (r.status === 403){ bootEmpty(init ? "Бот тебя не узнал. Открой окно из чата с ботом"
+      : "Ключ устарел. Отправь боту /ext и вставь новый в расширение"); return; }
     const j = await r.json();
     if (EXT){ screen = "strat"; if (/^0x/.test(EXT.addr) && ["bsc", "robinhood", "arc", "elysium"].includes(EXT.chain)) EXT.setChain = EXT.chain; }
     bootWith(decode(j.d));
     if (EXT && EXT.setChain) cur["m.chain"] = EXT.setChain;
-  } catch (e) { bootEmpty("Сервер бота не отвечает" + (init ? ". Открой окно кнопкой «📱 Open App» в чате с ботом." : " — проверь «Сервер бота» в параметрах расширения.")); }
+  } catch (e) { bootEmpty(init ? "Бот не отвечает. Попробуй позже" : "Бот не отвечает. Проверь «Сервер бота» в расширении"); }
 }
 // ===== Размер текста: на ПК окно бота — узкая панель, всё мелко. Масштабируем весь интерфейс пропорционально.
 // По умолчанию на ПК «Крупнее», на телефоне «Обычный». Выбор в «Ещё», запоминается в этом браузере.
@@ -3691,7 +3691,7 @@ function stJobHTML(){
   const pc = Math.round(100 * (j.done || 0) / (j.total || 5)), sec = Math.round(Date.now() / 1000 - (j.t || 0));
   return `<div class="x-card x-vd x-g" id="xjob" style="margin-bottom:6px"><div class="x-vt"><span class="spin">⠋</span>${j.n > 1 ? `Пачка ${(j.i || 0) + 1}/${j.n} · ` : ""}Считаю ${xShort(j.addr || "")} · ${String(j.period).replace("d", " дн")}</div>
     <div class="x-vs">${stepHTML(j.msg)}${noEmo(j.msg) ? " · " : ""}${sec} с</div>${segHTML(pc)}
-    <div class="x-note" style="margin:8px 0 0">${j.n > 1 ? "Кошельки по очереди, 1–3 минуты на каждый. Каждый появится в «Мои поиски», сравнение пачки (кого копировать) придёт в чат." : "Окно можно не закрывать — результат откроется сам. Обычно 1–3 минуты."}</div></div>`;
+    <div class="x-note" style="margin:8px 0 0">${j.n > 1 ? "1–3 минуты на кошелёк, сравнение придёт в чат" : "Обычно 1–3 минуты"}</div></div>`;
 }
 function stJobPatch(){ const el = document.getElementById("xjob"); if (!el) { render(true); return; } const tmp = document.createElement("div"); tmp.innerHTML = stJobHTML(); if (tmp.firstElementChild) el.replaceWith(tmp.firstElementChild); }
 async function stLoadSim(d){
@@ -3749,17 +3749,17 @@ function stList(){
     <div class="x-chips">${per.map(p => `<button class="x-chip${ST.per === p ? " on" : ""}" data-xper="${p}">${p.replace("d", " дн")}</button>`).join("")}</div>
     <button class="x-btn x-solid" data-xrun="1" style="margin-top:10px">${svg("search", 17)}<span>${xRunLbl(xParseW(ST.addr).length)}</span></button>
     ${P.sa && P.sk ? `<button class="x-btn x-ghost" data-qopen="addr" style="margin-top:8px;height:44px">${svg("bolt", 17)}Быстро: сделки кошелька</button>` : ""}
-    <div class="x-note" style="margin:8px 2px 0">${P.sa && P.sk ? "Можно пачку до 15 адресов, каждый с новой строки. Считается прямо здесь — окно не закроется." : "Окно закроется, бот посчитает и пришлёт итог в чат; потом он появится здесь в списке."}</div></div>`;
+    <div class="x-note" style="margin:8px 2px 0">${P.sa && P.sk ? "До 15 адресов, каждый с новой строки" : "Итог придёт в чат"}</div></div>`;
   const nL = ST.list ? ST.list.length : 0;
   const qOpen_ = ST.qo || !!ST.q;
   h += `<div class="x-sec x-sech"><span>Мои поиски</span>${nL > 3 ? (qOpen_
       ? `<span class="x-qw">${svg("search", 14)}<input id="xq" placeholder="адрес" value="${esc(ST.q || "")}" autocomplete="off" spellcheck="false"><button data-xqx="1" aria-label="Закрыть поиск">${svg("close", 15)}</button></span>`
       : `<button class="x-qb" data-xqo="1" aria-label="поиск по адресу">${svg("search", 15)}</button>`) : ""}</div>`;
-  if (ST.err === "nosrv") return h + `<div class="x-card x-m">Сервер для вкладки не подключён: в .env бота нужна строка STRAT_API_URL=https://… (адрес DuckDNS).</div>`;
-  if (ST.err === "auth") return h + `<div class="x-card x-m">Сервер не узнал тебя — отправь боту /app и открой окно из новой кнопки «📱 Open App».</div>`;
-  if (ST.err === "net") return h + `<div class="x-card x-m">Сервер бота не отвечает (бот выключен или Caddy не запущен). <button class="x-link" data-xre="1">Повторить</button></div>`;
+  if (ST.err === "nosrv") return h + `<div class="x-card x-m">Сервер бота не подключён</div>`;
+  if (ST.err === "auth") return h + `<div class="x-card x-m">Вход устарел. Отправь боту /app</div>`;
+  if (ST.err === "net") return h + `<div class="x-card x-m">Бот не отвечает. <button class="x-link" data-xre="1">Повторить</button></div>`;
   if (!ST.list) return h + `<div class="x-card x-m">Загружаю…</div>`;
-  if (!ST.list.length) return h + `<div class="x-card x-m">Пока пусто — найди стратегию первого кошелька.</div>`;
+  if (!ST.list.length) return h + `<div class="x-card x-m">Поисков нет</div>`;
   return h + `<div id="xlist">${stListBody()}</div>`;
 }
 function stListBody(){
@@ -3805,7 +3805,7 @@ function xDelSheet(i, d){
   const col = pk.w ? "var(--x-warn)" : !pk.m ? "var(--x-bad)" : pk.m === "flip" ? "var(--x-flip)" : "var(--x-acc)";
   const when = d.t ? new Date(d.t * 1000).toLocaleDateString("ru-RU", {day: "2-digit", month: "2-digit"}) : "";
   document.getElementById("sh").innerHTML = `<div class="grab"></div><h2>Удалить поиск?</h2>
-    <div class="d">Пропадёт только из «Моих поисков» — кошелёк можно проверить заново.</div>
+    <div class="d">Кошелёк можно будет проверить заново</div>
     <div class="x"><div class="x-card x-list"><div class="x-it x-iw x-dsrow">${xIdent(d.a, col)}<div>${xGmS(d.a, d.c)} <span class="x-m">· ${esc(xCH[d.c] || d.c)} · ${esc(String(d.p).replace("d", " дн"))}</span>
       <div class="x-m">${esc(when)} · ${pk.w ? "надёжной нет" : !pk.m ? "не копировать" : pk.m === "flip" ? "флипы" : "обычный"}</div></div>
       <span></span><span class="x-num ${xCls(rep && rep.tot)}">${rep ? xUsd(rep.tot) : "—"}</span></div></div></div>
@@ -3843,7 +3843,7 @@ function stHome(D){
   for (const k of ["n", "f"]) (D.m[k] ? D.m[k].v : []).forEach((v, i) => rows.push(`<button class="x-it" data-xo="${k}:${i}">
     <span class="x-dot" style="background:${X_MODES[k].c}"></span><div>${esc(v.nm)}${xBzSame(D, k, i) ? ` <b style="color:var(--x-acc)">${svg("send", 12)} Blizz</b>` : ""}<div class="x-m">${esc(xBot(v.ex))} · ${v.n} сд.</div></div>
     <span class="x-m ${xCls(v.te)}">${v.te != null ? (v.vd && v.vd[0] === "✅" ? "✓ " : "") + xUsd(v.te) : "—"}</span><span class="x-num ${xCls(v.tot)}">${xUsd(v.tot)}</span></button>`));
-  if (rows.length) h += `<div class="x-sec">Все варианты</div><div class="x-card x-list">${rows.join("")}</div><div class="x-note">Справа — итог за период (${stakeLbl(D.api && ST.sd[D.api])} на сделку), рядом — на новых сделках.</div>`;
+  if (rows.length) h += `<div class="x-sec">Все варианты</div><div class="x-card x-list">${rows.join("")}</div><div class="x-note">Справа итог при ${stakeLbl(D.api && ST.sd[D.api])} на сделку, левее — на новых сделках</div>`;
   h += `<button class="x-delit" data-xdelit="1">Удалить из моих поисков</button>`;
   return h + `</div></div>`;
 }
@@ -3985,7 +3985,7 @@ function xTrades(D, o, color, P){
     if (xShowBad) h += `<div class="x-card x-tw" style="margin-top:8px"><table class="x-tb"><thead><tr><th class="x-st">Токен</th><th>Вход</th><th>Капа</th><th>Сумма</th><th>Почему нет</th></tr></thead><tbody>${bad.map(x => `<tr class="o">
       <td class="x-st"><div class="x-tk"><button data-xtok="${esc(x.t.a)}" class="x-tl">${esc(x.t.sym)} ↗</button></div></td><td>${dt(x.t.fb)}</td><td>${mc(x.t.mc)}</td><td>$${Math.round(x.t.usd)}</td><td class="x-m">✗ ${esc(x.why)}</td></tr>`).join("")}</tbody></table></div>`;
   }
-  return h + `<div class="x-note">Таблица листается вбок. Тап по названию — график в GMGN с его сделками, ⧉ — скопировать адрес токена, зелёная точка — новая сделка (проверка). Тап по заголовку — сортировка.${P ? " Сними галочку у токена — увидишь итог без него и какая настройка его уберёт." : ""}</div>`;
+  return h + `<div class="x-note">Зелёная точка — новая сделка.${P ? " Сними галочку, чтобы увидеть итог без токена." : ""}</div>`;
 }
 function xExBox(D, sd, P, all, EX, sum){
   if (!P || !EX.size) return "";
@@ -3995,9 +3995,9 @@ function xExBox(D, sd, P, all, EX, sum){
   const names = [...new Set(E.map(x => x.t.sym))].slice(0, 4).join(", ") + (E.length > 4 ? "…" : "");
   let h = `<div class="x-card x-exb"><div class="x-exh"><b>Без ${esc(names)}</b><button class="x-link" data-xexclr="1">вернуть все</button></div>
     <div class="x-exr">итог <b class="${xCls(sum(keep))}">${xUsd(sum(keep))}</b> вместо ${xUsd(sum(all))} · ${keep.length} сд. · WR ${wr}%</div>
-    <div class="x-m" style="margin:8px 0 4px">Это если убрать их руками. Чтобы копия их сама не брала — одна настройка:</div>`;
+    <div class="x-m" style="margin:8px 0 4px">Какая настройка их отсечёт:</div>`;
   ST.exC = xExCands(sd, P, E, keep);
-  if (!ST.exC.length) h += `<div class="x-m">Одной настройкой их не отсечь: капа, возраст и сумма входа у них такие же, как у хороших сделок.</div>`;
+  if (!ST.exC.length) h += `<div class="x-m">Одной настройкой не отсечь</div>`;
   h += ST.exC.slice(0, 4).map((c, i) => `<div class="x-exc"><div><b>${esc(c.lbl)}</b> ${esc(c.val)}<div class="x-m">итог <b class="${xCls(c.tot)}">${xUsd(c.tot)}</b> · ${c.n} сд.${c.lost.length ? ` · уберёт ещё ${c.lost.length}: ${esc(c.lost.slice(0, 3).map(x => x.t.sym).join(", "))}${c.lost.length > 3 ? "…" : ""}` : " · больше ничего не убирает"}</div></div>
     <button class="x-btn x-ghost" data-xexap="${i}" style="height:36px;width:auto;padding:0 12px;font-size:13px;flex:0 0 auto">в бэктест →</button></div>`).join("");
   return h + `</div>`;
@@ -4006,7 +4006,7 @@ function stDetail(D){
   const k = ST.m, md = D.m[k], M = X_MODES[k], v = md.v[ST.k];
   let h = xHead(M.t, `${xGmA(D.a, D.c)} · ${String(D.p).replace("d", " дн")}`, "home");
   h += `<div class="x-2"><div class="x-l">`;
-  h += `<div class="x-tabs">${md.v.map((x, i) => `<button class="x-tab${i === ST.k ? " on" : ""}" style="--mc:${M.c};--mrgb:${M.rgb}" data-xo="${k}:${i}">${esc(x.nm)}${xBzSame(D, k, i) ? " 📤" : ""}</button>`).join("")}</div>`;
+  h += `<div class="x-tabs">${md.v.map((x, i) => `<button class="x-tab${i === ST.k ? " on" : ""}" style="--mc:${M.c};--mrgb:${M.rgb}" data-xo="${k}:${i}">${esc(x.nm)}${xBzSame(D, k, i) ? " · Blizz" : ""}</button>`).join("")}</div>`;
   h += xTiles(v);
   if (v.vd) h += `${xVdNote(v.vd)}`;
   if (D.api && !ST.sd[D.api] && !ST.sdErr) stLoadSim(D);
@@ -4145,9 +4145,9 @@ function stBt(D){
     { const P0 = xRawParams(r); Object.assign(ST.bt, xListsToB({tp: P0.tp, to: P0.to, tsl: P0.tsl, smode: P0.smode, fs: P0.fs})); }
   }
   xBtMigrate(ST.bt);
-  let h = xHead("Свой бэктест", M.t, "detail") + `<div class="x-note" style="margin:-4px 2px 10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>Настройки сохраняются сами — после обновления страницы будут те же.</span><button class="x-link" data-xbtreset="1">вернуть как в варианте «${esc(base.nm)}»</button></div><div class="x-2 x-btl"><div class="x-r x-btres">`;
+  let h = xHead("Свой бэктест", M.t, "detail") + `<div class="x-note" style="margin:-4px 2px 10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span></span><button class="x-link" data-xbtreset="1">вернуть как в варианте «${esc(base.nm)}»</button></div><div class="x-2 x-btl"><div class="x-r x-btres">`;
   const sd = ST.sd[D.api];
-  if (!D.api) h += `<div class="x-card x-m">Этот поиск сделан до подключения сервера — запусти поиск заново, тогда бэктест заработает здесь.</div>`;
+  if (!D.api) h += `<div class="x-card x-m">Старый поиск. Запусти заново для бэктеста</div>`;
   else if (!sd) h += `<div class="x-card x-m">${ST.sdErr ? esc(ST.sdErr) : "Загружаю сделки кошелька…"}</div>`;
   else {
     const v = btParams(), o = SIM.backtest(sd, v);
@@ -4162,35 +4162,35 @@ function stBt(D){
   if (D.c === "sol") xBzDefaults(ST.bt, sd);
   const B = ST.bt, inp = (id, label, ph) => `<label class="x-fl">${label}<input inputmode="decimal" data-xf="${id}" value="${esc(B[id] == null ? "" : B[id])}" placeholder="${ph}"></label>`;
   h += `<div class="x-sec">Вход</div><div class="x-f">${inp("cap", "Max MC, $", "любая")}${inp("cm", "Min MC, $", "нет")}${inp("ag", "Max возраст, мин", "любой")}${inp("am", "Min возраст, мин", "нет")}${inp("mn", "Вход от, $", "любой")}${inp("mx", "Вход до, $", "любой")}${inp("sl", "Макс. проскальзывание, %", "не ограничивать")}</div>
-    <div class="x-note" style="margin:6px 2px 0">Пусто — копия берёт все сделки (по цене, замеренной по блокчейну). Число — не брать сделки, где копия дороже его входа больше чем на столько %.</div>
+    <div class="x-note" style="margin:6px 2px 0">Проскальзывание: насколько копия может купить дороже него</div>
     ${(() => { const L = {}; (sd && sd.tokens || []).forEach(t => { const l = xLp(t); L[l] = (L[l] || 0) + 1; }); const ks = Object.keys(L);
       if (ks.length < 2) return ""; const X = new Set(B.lpx || []);
       return `<div class="x-sec" style="margin-top:12px">Площадки</div><div class="x-chips" style="flex-wrap:wrap">${ks.map(l =>
         `<button class="x-chip${X.has(l) ? "" : " on"}" data-xlpb="${esc(l)}" style="height:34px;padding:0 12px;font-size:13px;white-space:nowrap;flex:0 0 auto;width:auto"><span class="x-dot" style="background:${LP_COLOR[l] || "#8a8597"}"></span>${esc(l)} ${L[l]}</button>`).join("")}</div>
-        <div class="x-note" style="margin:6px 2px 0">Выключенная площадка — сделки по её токенам не считаются; в ордер Blizz уйдёт без её пулов.</div>`; })()}
+        <div class="x-note" style="margin:6px 2px 0">Выключенные не считаются и не попадут в ордер Blizz</div>`; })()}
     <div class="x-card" style="padding:0;margin-top:8px"><button class="x-tg" data-xsw="o"><span>Только 1-я покупка (Buy Once)</span><span class="x-sw${B.o ? " on" : ""}"></span></button>
       <button class="x-tg" data-xsw="f"><span>Follow Sell — продавать за кошельком</span><span class="x-sw${B.f ? " on" : ""}"></span></button></div>
-    ${B.o ? "" : `<div class="x-note" style="margin:6px 2px 0">Buy Once выкл: копия покупает на каждую его покупку (если та проходит фильтры: сумма, капа и возраст в момент покупки) по ${stakeLbl(sd)} — у каждой свои тейки и таймаут, Follow Sell продаёт у всех ту же долю.</div>`}
-    ${!B.f && ![...Array(B.tpn || 0).keys()].some(i => +B["r" + i] > 0) && ![...Array(B.ton || 0).keys()].some(i => +B["w" + i] > 0) && !(+B.tr > 0) ? `<div class="x-card x-vd x-w" style="margin-top:8px"><div class="x-vs" style="margin:0">${XW}<b>У копии нет выхода:</b> Follow Sell выключен, а тейков и таймаута нет — копия так и держит, итог не посчитать (поэтому 0 сделок). Поставь тейк (TP1) или таймаут, или включи Follow Sell.</div></div>` : ""}
-    ${B.f ? `<div class="x-card" style="padding:0;margin-top:8px"><button class="x-tg" data-xsw="sf"><span>Follow Sell: продавать всё сразу<span class="x-m" style="display:block;font-size:12px;font-weight:400">выкл — ту же долю, что продал он (Blizz «ratio»)</span></span><span class="x-sw${B.sf ? " on" : ""}"></span></button></div>` : ""}
+    ${B.o ? "" : `<div class="x-note" style="margin:6px 2px 0">Выключено: копия берёт каждую его покупку по ${stakeLbl(sd)}</div>`}
+    ${!B.f && ![...Array(B.tpn || 0).keys()].some(i => +B["r" + i] > 0) && ![...Array(B.ton || 0).keys()].some(i => +B["w" + i] > 0) && !(+B.tr > 0) ? `<div class="x-card x-vd x-w" style="margin-top:8px"><div class="x-vs" style="margin:0">${XW}<b>У копии нет выхода:</b> поставь тейк, таймер или Follow Sell</div></div>` : ""}
+    ${B.f ? `<div class="x-card" style="padding:0;margin-top:8px"><button class="x-tg" data-xsw="sf"><span>Follow Sell: продавать всё сразу<span class="x-m" style="display:block;font-size:12px;font-weight:400">выключено — ту же долю, что он</span></span><span class="x-sw${B.sf ? " on" : ""}"></span></button></div>` : ""}
     ${D.c === "sol" ? `<div class="x-sec">Покупка и комиссии (Blizz)</div><div class="x-f">${inp("bs", B.bro ? "Макс. покупка, SOL" : "Сумма покупки, SOL", "как в настройках")}${B.bro ? inp("brp", "Доля от его покупки, %", "50") : ""}${inp("tb", "Tip покупки, SOL", "0.001")}${inp("pb", "Priority покупки, SOL", "0.0005")}${inp("ts", "Tip продажи, SOL", "0.001")}${inp("ps", "Priority продажи, SOL", "0.0005")}</div>
-    <div class="x-card" style="padding:0;margin-top:8px"><button class="x-tg" data-xsw="bro"><span>Сумма — % от его покупки<span class="x-m" style="display:block;font-size:12px;font-weight:400">как «ratio» в Blizz: он купил на 2 SOL, 30% → 0.6 SOL, но не больше макс. покупки</span></span><span class="x-sw${B.bro ? " on" : ""}"></span></button></div>
-    <div class="x-note" style="margin:6px 2px 0">Итог считается в $ по курсу SOL; комиссии — tip + priority на каждую покупку и каждую продажу${+(B.bs || 0) > 0 ? "" : ". Пустая сумма — берётся из «Ещё → Покупка и газ»"}.</div>
+    <div class="x-card" style="padding:0;margin-top:8px"><button class="x-tg" data-xsw="bro"><span>Сумма — % от его покупки<span class="x-m" style="display:block;font-size:12px;font-weight:400">он купил на 2 SOL, при 30% копия на 0.6</span></span><span class="x-sw${B.bro ? " on" : ""}"></span></button></div>
+    ${+(B.bs || 0) > 0 ? "" : `<div class="x-note" style="margin:6px 2px 0">Пустая сумма берётся из «Ещё»</div>`}
     <div class="x-sec">Паузы (Blizz)</div>
     <div class="x-f">${inp("fh", "Anti-PvP: он продал быстрее, сек", "выкл")}${inp("fb", "→ пауза покупок, сек", "600")}</div>
     <div class="x-f" style="margin-top:8px">${inp("sc", "Buy spam: токенов", "выкл")}${inp("sw", "за, сек", "60")}${inp("sb", "→ пауза, сек", "600")}</div>
     <div class="x-f" style="margin-top:8px">${inp("lt", "Стоп ордера: общий минус, SOL", "выкл")}<span></span>${inp("lsn", "Минусов подряд", "выкл")}${inp("lss", "…и вместе ≥, SOL", "0.3")}${inp("lrn", "Последних сделок", "выкл")}${inp("lrs", "…в сумме минус ≥, SOL", "0.3")}</div>
-    <div class="x-note" style="margin:6px 2px 0">Anti-PvP и buy spam — по сделкам кошелька: пока пауза, его покупки не копируются. Стоп ордера — по нашим сделкам: сработал — новых входов больше нет (в Blizz включаешь сам), открытые доживают.${ST.btTrades && ST.btTrades.paused ? ` <b class="x-bad">В этом бэктесте ордер встал: ${esc(ST.btTrades.paused.why)}.</b>` : ""}${ST.btTrades && ST.btTrades.bans ? ` Пауз покупок: ${ST.btTrades.bans}.` : ""}</div>` : ""}
+    <div class="x-note" style="margin:6px 2px 0">Стоп ордера в Blizz включаешь сам.${ST.btTrades && ST.btTrades.paused ? ` <b class="x-bad">В этом бэктесте ордер встал: ${esc(ST.btTrades.paused.why)}.</b>` : ""}${ST.btTrades && ST.btTrades.bans ? ` Пауз покупок: ${ST.btTrades.bans}.` : ""}</div>` : ""}
     <div class="x-sec">Тейки</div><div class="x-f">${[...Array(B.tpn || 1).keys()].map(i => inp("r" + i, `TP${i + 1}: рост, %`, "нет") + inp("q" + i, `TP${i + 1}: продать, %`, "100")).join("")}</div>
     <div class="x-chips" style="margin-top:6px">${(B.tpn || 1) < 8 ? `<button class="x-chip" data-xbtadd="tp">+ тейк</button>` : ""}${(B.tpn || 1) > 1 ? `<button class="x-chip" data-xbtdel="tp">− убрать последний</button>` : ""}</div>
-    <div class="x-note" style="margin:6px 2px 0">«Продать, %» — доля от того, что ещё осталось (как в Blizz). Последний тейк на 100% закрывает позицию.</div>
+    <div class="x-note" style="margin:6px 2px 0">Процент продажи — от остатка</div>
     <div class="x-sec">Trailing stop</div><div class="x-f">${inp("tr", "Откат от максимума, %", "выкл")}${inp("ta", "Включить после роста, %", "сразу")}</div>
-    <div class="x-note" style="margin:6px 2px 0">Когда цена выросла на «включить после» от входа — продать всё, если она упадёт на «откат» от максимума с покупки. Считается по открытию свечей, как стоп-лосс.</div>
+    <div class="x-note" style="margin:6px 2px 0">Продаёт всё после отката от максимума</div>
     <div class="x-sec">Таймеры продажи</div><div class="x-f">${[...Array(B.ton || 1).keys()].map(i => inp("w" + i, `${(B.ton || 1) > 1 ? i + 1 + ": " : ""}через, сек`, "выкл") + inp("z" + i, "продать, %", "100")).join("")}</div>
     <div class="x-chips" style="margin-top:6px">${(B.ton || 1) < 8 ? `<button class="x-chip" data-xbtadd="to">+ таймер</button>` : ""}${(B.ton || 1) > 1 ? `<button class="x-chip" data-xbtdel="to">− убрать последний</button>` : ""}</div>
     <div class="x-sec">Стоп-лосс</div><div class="x-f">${inp("stp", "Падение от входа, %", "нет")}</div>
-    <div class="x-note" style="margin:6px 2px 0">Цена упала на столько % от входа копии — продать всё. Считается по открытию свечей: проколы внутри свечи не видны, в жизни стоп может срабатывать чаще.</div>
-    <div class="x-note">Без Follow Sell и без таймаута копия может висеть часами, если тейк не дошёл. Расчёт — тот же, что у бота, с твоими издержками.</div>`;
+    <div class="x-note" style="margin:6px 2px 0">В жизни срабатывает чаще: проколы внутри свечи не видны</div>
+    <div class="x-note">Без Follow Sell и таймера копия может висеть часами</div>`;
   if (sd) h += `<div class="x-sec">Эти настройки для TradeWiz</div>` + xSettings(xBtRowsAll(D, base)) + xBlizzBox(D, "bt");
   h += `</div><div class="x-r x-bttab">`;
   if (sd && ST.btTrades) h += `<div id="xbtt">${xTrades(D, ST.btTrades, M.c, btParams())}</div>`;
@@ -4206,7 +4206,7 @@ function qOpen(addr, chain, per, back){
   ST.v = "q"; render(); window.scrollTo(0, 0); qLoad();
 }
 async function qLoad(){
-  if (!P.sa || !P.sk){ QK.err = "Нужен сервер бота (STRAT_API_URL в .env)"; render(true); return; }
+  if (!P.sa || !P.sk){ QK.err = "Сервер бота не подключён"; render(true); return; }
   QK.loading = true; QK.err = ""; const want = QK.addr + QK.per;
   try {
     const r = await fetch(`${P.sa}/api/trades?k=${encodeURIComponent(P.sk)}&addr=${encodeURIComponent(QK.addr)}&chain=${QK.chain}&period=${QK.per}`, {cache: "no-store"});
@@ -4368,14 +4368,14 @@ function xBuyEd(){
   return `<div class="x-card" style="margin:8px 10px;padding:12px" id="xbuyf"><div class="x-m" style="margin-bottom:8px">Сколько ${k[1]} копия тратит на каждую покупку</div>
     <div style="display:flex;gap:8px"><input class="x-in" id="xbuyin" inputmode="decimal" style="margin:0;flex:1" placeholder="например 0.1" value="${num(cur[k[0]]) || ""}">
     <button class="x-btn x-solid" data-xbuysave="1" style="width:auto;padding:0 16px;height:46px">Сохранить</button></div>
-    <div class="x-m" style="margin-top:6px;font-size:12px">Сделки и баланс копии пересчитаются сразу под новую сумму; плитки итогов сверху — при следующем поиске.</div></div>`;
+    <div class="x-m" style="margin-top:6px;font-size:12px">Плитки сверху обновятся при следующем поиске</div></div>`;
 }
 async function xBuySave(){
   const D = xD(); if (!D) return;
   const k = D.c === "bsc" ? "strat_buy_bnb" : "strat_buy_sol";
   const v = +String((document.getElementById("xbuyin") || {}).value || "").replace(",", ".");
   if (!(v > 0)){ xToast("Впиши сумму, например 0.1"); return; }
-  if (!(P.sa && P.sk)){ xToast("Нужен сервер бота — поставь в Ещё → «Покупка и газ»", 3000); return; }
+  if (!(P.sa && P.sk)){ xToast("Сервер бота не подключён", 3000); return; }
   if (AUTO()){ cur[k] = v; xBuyOpen = false; render(true); asFlush(); return; }   // общий механизм автосохранения
   try {
     const res = await fetch(`${P.sa}/api/apply?k=${encodeURIComponent(P.sk)}`, {method: "POST", headers: {"Content-Type": "text/plain"},
@@ -5146,7 +5146,7 @@ document.addEventListener("scroll", () => { if (XG.el && !XG.el.hidden && !XG.el
 const XL = {full: (() => { try { return localStorage.getItem("xl_full") === "1"; } catch (e) { return false; } })(), theme: (() => { try { const v = localStorage.getItem("xl_theme"); return !v || v === "dark" ? "tif" : v; } catch (e) { return "tif"; } })(), open: {}, showDone: false, local: false, items: null, loading: false, err: "", id: null, meta: null, names: [], sheets: {}, i: 0, sort: {}, busy: false};
 const xlLet = i => { let s = ""; i++; while (i){ const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = (i - m - 1) / 26; } return s; };
 async function xlList(){
-  if (!(P && P.sa && P.sk)){ XL.err = "Нужен сервер бота (STRAT_API_URL в .env)"; render(true); return; }
+  if (!(P && P.sa && P.sk)){ XL.err = "Сервер бота не подключён"; render(true); return; }
   XL.loading = true; XL.err = ""; render(true);
   try { const r = await fetch(`${P.sa}/api/xls?k=${encodeURIComponent(P.sk)}${XL.kind ? "&kind=" + XL.kind : ""}`, {cache: "no-store"}); XL.items = r.ok ? await r.json() : []; if (!r.ok) XL.err = "ошибка " + r.status; }
   catch (e){ XL.err = "нет связи с ботом"; XL.items = XL.items || []; }
@@ -5197,16 +5197,16 @@ async function xlLeadOpen(a, cop, fresh){
   }
 }
 async function xlOpen(id, si){
-  XL.busy = true; if (id !== XL.id){ XL.id = id; XL.sheets = {}; XL.sort = {}; XL.names = []; XL.tabX = 0; }
+  const req = XL.openRequest = {}; const valid = () => XL.openRequest === req && XL.id === id; XL.busy = true; if (id !== XL.id){ XL.id = id; XL.sheets = {}; XL.sort = {}; XL.names = []; XL.tabX = 0; }
   render(true);
   try {
     if (!XL.sheets[si]){
       const r = await fetch(`${P.sa}/api/xl?k=${encodeURIComponent(P.sk)}&id=${encodeURIComponent(id)}&s=${si}${XL.kind ? "&kind=" + XL.kind : ""}`, {cache: "no-store"});
-      if (!r.ok){ XL.err = (await r.text()).slice(0, 120) || "ошибка " + r.status; XL.busy = false; render(true); return; }
-      const d = await r.json(); XL.meta = d.meta; XL.names = d.names; XL.sheets[d.i] = d.sheet; si = d.i;
+      if (!valid()) return; if (!r.ok){ const msg = await r.text(); if (!valid()) return; XL.err = msg.slice(0, 120) || "ошибка " + r.status; XL.busy = false; render(true); return; }
+      const d = await r.json(); if (!valid()) return; XL.meta = d.meta; XL.names = d.names; XL.sheets[d.i] = d.sheet; si = d.i;
     }
     XL.i = si; XL.err = "";
-  } catch (e){ XL.err = "нет связи с ботом"; }
+  } catch (e){ if (!valid()) return; XL.err = "нет связи с ботом"; }
   XL.busy = false; render(); const w = document.getElementById("xl-wrap"); if (w) w.scrollTo(0, 0);
 }
 function xlHeadRow(sh){   // заголовок таблицы — последняя строка с ≥8 жирными серыми ячейками (у досье сверху ещё шапка сводки)
@@ -5222,8 +5222,8 @@ function xlHTML(){
     if (XL.err) h += `<div class="card"><div class="pc"><div class="sm" style="color:var(--bad)">${esc(XL.err)}</div></div></div>`;
     if (XL.loading && !XL.items) return h + `<div class="sm" style="padding:16px">загружаю…</div>`;
     const it = XL.items || [];
-    if (!it.length && lead) return h + `<div class="card"><div class="pc"><div class="sm">Здесь появятся таблицы поиска лидеров — после первого поиска (вручную или авто).</div></div></div>`;
-    if (!it.length) return h + xlSharePanel() + `<div class="xl-sec"><span></span><button class="xl-imp" data-xlimpopen="1">Импорт по коду</button></div><div class="card"><div class="pc"><div class="sm">Здесь появятся Excel-выгрузки умного фильтра — после следующего парса (новая версия бота). Старые файлы остаются в чате.</div></div></div>`;
+    if (!it.length && lead) return h + `<div class="card"><div class="pc"><div class="sm">Таблиц пока нет</div></div></div>`;
+    if (!it.length) return h + xlSharePanel() + `<div class="xl-sec"><span></span><button class="xl-imp" data-xlimpopen="1">Импорт по коду</button></div><div class="card"><div class="pc"><div class="sm">Появятся после следующего парса</div></div></div>`;
     return h + xlListHTML(it);
   }
   const sh = XL.sheets[XL.i];
@@ -5356,12 +5356,12 @@ function xlListHTML(items){
   const gs = xlGroups(items), nw = gs.filter(g => !g.done), dn = gs.filter(g => g.done);
   let h = XL.kind === "lead" ? `<div class="xl-sec">Новые <span>${nw.length}</span></div>`
     : xlSharePanel() + `<div class="xl-sec">Новые <span>${nw.length}</span><button class="xl-imp" data-xlimpopen="1">Импорт по коду</button></div>`;
-  h += nw.length ? `<div class="list">${nw.map(row).join("")}</div>` : `<div class="card"><div class="pc"><div class="sm">Всё разобрано 👌</div></div></div>`;
+  h += nw.length ? `<div class="list">${nw.map(row).join("")}</div>` : `<div class="card"><div class="pc"><div class="sm">Всё разобрано</div></div></div>`;
   if (dn.length){
     h += `<button class="xl-sec xl-tg" data-xlshowdone="1">Просмотренные <span>${dn.length}</span><i>${XL.showDone ? "скрыть" : "показать"}</i></button>`;
     if (XL.showDone) h += `<div class="list">${dn.map(row).join("")}</div>`;
   }
-  if (XL.local) h += `<div class="sm" style="padding:4px 6px">Отметки сохранены только в этом браузере — обнови бота, чтобы они были общие для телефона и ПК.</div>`;
+  if (XL.local) h += `<div class="sm" style="padding:4px 6px">Отметки видны только в этом браузере</div>`;
   return h;
 }
 async function xlMark(ids, v){
