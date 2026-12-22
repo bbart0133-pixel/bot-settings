@@ -2342,13 +2342,24 @@ async function pxPost(body){
   if (r.status === 403) throw new Error("Ключ устарел — открой окно заново");
   const j = await r.json(); if (!j.ok) throw new Error(j.err || "не получилось"); return j;
 }
-async function pxExport(){
+// name — выгрузить только этот пресет; без него — все
+async function pxExport(name){
   try {
-    const j = await pxPost({act: "export", to_chat: !!inTG});
-    if (inTG){ asToast("Файл с пресетами отправлен в чат"); return; }
+    const body = {act: "export", to_chat: !!inTG};
+    if (name){
+      // правки и новое имя могли ещё не уйти боту — сначала сохраняем, чтобы в файл попало то, что на экране
+      const want = renames[name] || name;
+      for (let i = 0; AS.busy && i < 100; i++) await new Promise(r => setTimeout(r, 100));
+      AS.fail = ""; await asFlush();
+      if (AS.fail) throw new Error("правки не сохранились, файл не сделан");
+      name = P.ps[want] ? want : name;
+      body.names = [name];
+    }
+    const j = await pxPost(body);
+    if (inTG){ asToast(name ? `Пресет «${name}» отправлен в чат` : "Файл со всеми пресетами отправлен в чат"); return; }
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([j.json], {type: "application/json"}));
     a.download = j.file || "presets.json"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    asToast("Файл скачан");
+    asToast(name ? `Пресет «${name}» скачан` : "Файл со всеми пресетами скачан");
   } catch (e) { asToast("Экспорт: " + e.message, null, 4000, true); }
 }
 async function pxImport(file){
@@ -2357,6 +2368,10 @@ async function pxImport(file){
     const text = await file.text();
     const j = await pxPost({act: "import", data: text});
     const np = norm(j.d && decode(j.d)); if (np && np.ps) P.ps = np.ps;
+    if (np && np.s && np.p && np.p === sel && (j.replaced || []).includes(sel)){   // перезаписали выбранный — показываем его новые значения
+      P.p = np.p; P.s = np.s; start = Object.assign({}, np.s, {"m.chain": start["m.chain"], "m.period": start["m.period"]});
+      base = Object.assign({}, start); cur = Object.assign({}, start, {"m.chain": cur["m.chain"], "m.period": cur["m.period"]});
+    }
     const a = (j.added || []).length, rp = (j.replaced || []).length;
     asToast(`Загружено: новых ${a}` + (rp ? `, перезаписано ${rp}` : ""));
     render(true);
@@ -2372,7 +2387,7 @@ document.addEventListener("click", e => {
     bootEmpty("Ты вышел на этом устройстве.<br><br>Войти снова — кнопка «🌐 Web App» в боте (или /web)."); }
 });
 // метка сборки: видно внизу «Ещё» и в консоли — сразу понятно, открылась ли новая версия, а не старая из кэша
-const BUILD = "17.12 · 12:05 · Dev: выбранный период и «Найти лидеров» тоже с обводкой, без заливки · Тише: «Стратегия» в Слежке без свечения, активные вкладки и нижнее меню с градиентной обводкой вместо заливки · Фильтры и Dev: больше воздуха · Градиентная обводка темы: выбранные сеть и период, «Проверить», «Обновить», «Найти токены» внизу · Слежка: карточки находок и копий в стиле главной, «Стратегия» с градиентной обводкой темы, ★ и ✕ в шапке · Дизайн: единые размеры текста, скругления и высоты кнопок, плавное меню и переходы · Спокойный интерфейс: без подпрыгиваний, короткие переходы, ровные цифры · Счётчик кошельков из базы: у периода, в полях фильтров и на «Сохранить» · Капсулы: нижнее меню, вкладки Dev и Слежки, выбор сети, переключатели · Dev → База: Solana и Flap (BNB) · «Из базы» для BNB (весь Flap или только мигрировавшие) · Неоновая подсветка кнопок · Excel: плавное перетаскивание с инерцией · Полный парс «Из базы»: кошельки и статистика из своей базы · фильтр «Возраст до» · Dev → База: PnL, снайперы, горячие токены · Dev → Расход: график Triton по дням и часам · Dev только владельцу · Слежка → Копии: свои кошельки, PnL по лидерам, почему минус · Твой вход на графике · Газ продажи отдельно · Фильтр «Тейк после входа» · Слежка: находки, алерты в Telegram · Dev по разделам (Лидеры, Подписки) · Ещё по папкам · темы окна, Excel «Бирюзовая», значок M";
+const BUILD = "22.12 · 14:00 · Экспорт одного пресета";
 try { console.log("LUPA build", BUILD); } catch (e) {}
 let MORE_F = (() => { try { return localStorage.getItem("more_f") || ""; } catch (e) { return ""; } })();   // открытая папка «Ещё»
 const MORE_DIRS = () => {
@@ -2409,9 +2424,9 @@ function presetsHTML(){
     ${AUTO() ? `<button class="btn pri ibtn" data-npnew="1" style="width:100%;height:46px">${svg("plus", 18)}Создать пресет</button><div class="sm">Откроются фильтры: настрой их и нажми «Сохранить» внизу. Выбранный пресет не изменится.</div>`
       : `<input class="ti" id="saname" maxlength="40" placeholder="например, sol1 v3" value="${esc(saveAsName)}" aria-label="Название нового пресета"><div class="sm">Сохранится вместе с остальными изменениями.</div><div class="ferr" id="saerr" style="display:none"></div>`}</div></div>
     ${AUTO() ? `<div class="sec">Перенос</div><div class="card"><div class="pc"><div style="display:flex;gap:8px">
-      <button class="btn ibtn" data-pexp="1">${svg("up", 17)}Экспорт</button><button class="btn ibtn" data-pimp="1">${svg("down", 17)}Импорт</button></div>
+      <button class="btn ibtn" data-pexp="1" style="white-space:nowrap;padding:0 8px">${svg("up", 17)}Экспорт всех</button><button class="btn ibtn" data-pimp="1">${svg("down", 17)}Импорт</button></div>
       <input type="file" id="pimpf" accept=".json,application/json" style="display:none">
-      <div class="sm">${inTG ? "Экспорт пришлёт файл в чат с ботом." : "Экспорт скачает файл."} Импорт — файл .json из экспорта: пресеты с теми же названиями перезапишутся.</div></div></div>` : ""}
+      <div class="sm">Один пресет — кнопка «Экспорт» у него в списке. ${inTG ? "Файл придёт в чат с ботом." : "Файл скачается."} Импорт — файл .json из экспорта: пресеты с теми же названиями перезапишутся.</div></div></div>` : ""}
     </div><div class="dr">
     <div class="sec">Мои пресеты<i>${names.length}</i></div><div class="card">`;
   if (!names.length) h += `<div class="pc"><div class="sm">Пока нет ни одного — создай первый.</div></div>`;
@@ -2421,7 +2436,7 @@ function presetsHTML(){
       ${isCur ? '<span class="badge">выбран</span>' : ""}${n === P.p && !isCur ? '<span class="badge">сейчас в боте</span>' : ""}${del ? '<span class="badge del">удалится</span>' : ""}${ren ? '<span class="badge">новое имя</span>' : ""}</div>
       <div class="sm">${esc(presetSummary(P.ps[n]))}</div>
       <div class="acts" data-acts="${esc(n)}">${del ? `<button class="btn" data-a="undel">Не удалять</button>`
-        : `${isCur ? "" : `<button class="btn acc" data-a="use">Выбрать</button>`}<button class="btn" data-a="ren">Переименовать</button><button class="btn red" data-a="del">Удалить</button>`}</div></div>`;
+        : `${isCur ? "" : `<button class="btn acc" data-a="use">Выбрать</button>`}<button class="btn" data-a="ren">Переименовать</button>${AUTO() ? `<button class="btn" data-a="exp">Экспорт</button>` : ""}<button class="btn red" data-a="del">Удалить</button>`}</div></div>`;
   });
   return h + `</div></div></div>`;
 }
@@ -2765,6 +2780,7 @@ document.addEventListener("click", e => {
   if (a){
     const n = a.closest("[data-p]").dataset.p, act = a.dataset.a;
     if (act === "use") asPreset(n);
+    else if (act === "exp"){ a.disabled = true; pxExport(n).finally(() => { a.disabled = false; }); }
     else if (act === "del"){ if (a.dataset.sure){ ops.push(["delete", n]); delete renames[n]; if (sel === n) pickPreset(""); else render(true); asQueue(0); } else { a.dataset.sure = "1"; a.textContent = "Точно удалить?"; } }
     else if (act === "undel"){ ops = ops.filter(o => !(o[0] === "delete" && o[1] === n)); render(true); }
     else if (act === "ren"){ const box = a.closest("[data-acts]"); box.innerHTML = `<div class="irow"><input class="ti" maxlength="40" value="${esc(renames[n] || n)}" aria-label="Новое имя"><button class="btn pri" data-a="renok">OK</button></div>`; box.querySelector("input").focus(); }
@@ -3956,7 +3972,7 @@ function xTrades(D, o, color, P){
   const shown = xAll ? ok : ok.slice(0, 30);
   h += shown.map(x => `<tr class="${x.roi > 0 ? "w" : "l"}${EX.has(x.t.a) ? " xx" : ""}">
       <td class="x-st"><div class="x-tk">${P ? `<input type="checkbox" class="x-chk" data-xex="${esc(x.t.a)}" ${EX.has(x.t.a) ? "" : "checked"} aria-label="оставить токен">` : ""}<a href="https://gmgn.ai/${esc(D.c)}/token/${esc(x.t.a)}?maker=${esc(D.a)}" target="_blank" rel="noopener" data-xtok="${esc(x.t.a)}" class="x-tl" aria-label="${esc(x.t.sym)} — график в GMGN">${esc(x.t.sym)}</a>${x.test ? '<i class="x-nd" title="новая сделка (проверка)"></i>' : ""}<button data-xca="${esc(x.t.a)}" class="x-ca" aria-label="Скопировать адрес">⧉</button></div><div class="x-lpn" style="margin-left:${P ? 26 : 0}px;color:${LP_COLOR[xLp(x.t)] || "#8a8597"}">${esc(xLp(x.t))}</div></td>
-      <td>${dt(x.t.fb)}</td><td>${x.t.age != null ? (xDur(x.t.age) || "<1 мин") : "—"}</td><td>${mc(x.t.mc)}</td><td>$${Math.round(x.t.usd)}</td>
+      <td>${dt(x.t.fb)}</td><td>${x.t.age != null ? (xDur(x.t.age) || "<1 мин") : "—"}</td><td>${mc(x.t.mc)}${x.t.cmc && x.t.mc && x.t.cmc > x.t.mc * 1.01 ? `<div class="x-m" style="font-size:11px" title="капа входа копии: после его покупки и твоей суммы">копия ${mc(x.t.cmc)}</div>` : ""}</td><td>$${Math.round(x.t.usd)}</td>
       <td>${x.pk ? "x" + x.pk.toFixed(x.pk >= 10 ? 0 : 1) : "—"}</td><td>${x.hold != null ? (xDur(x.hold) || "<1 мин") : "—"}</td>
       <td class="${xCls(x.roi)}"><b>${x.roi > 0 ? "+" : ""}${Math.round(x.roi * 100)}%</b> <span class="x-m">${xUsd(x.pnl != null ? x.pnl : x.roi * stake)}</span></td>
       <td class="x-m">${x.sl || x.tsl ? (x.tps && x.tps.length ? "TP " + x.tps.join("/") + "% + " : "") + (x.tsl ? "trailing" : "стоп-лосс") : x.tps && x.tps.length ? "TP " + x.tps.join("/") + "%" + (x.to ? " + тайм." : "") : x.to ? "таймаут" : "за кошельком"}${x.mtm ? " · ещё держит — по последней цене" : ""}${x.lots > 1 ? " · " + x.lots + " покупки" : ""}</td></tr>`).join("");
