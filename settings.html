@@ -106,6 +106,8 @@
 .sv-a .btn{flex:0 0 auto}
 .sv-up{display:inline-flex;align-items:center;cursor:pointer}
 .sv-job{margin-bottom:12px}
+.bh-g{display:grid;gap:9px;margin-top:14px}.bh-r{display:grid;grid-template-columns:1fr auto;gap:2px 12px;font-size:14px;align-items:baseline}.bh-r b{font-variant-numeric:tabular-nums}.bh-r .x-m{grid-column:1/-1}
+.bh-st{display:flex;align-items:center;font-size:14px;font-weight:600}
 .ev-r{display:grid;gap:6px}.ev-c{cursor:pointer;grid-template-columns:minmax(0,1fr);border-radius:12px}.ev-c:hover{background:rgba(255,255,255,.03)}
 .ev-k{font:600 13px ui-monospace,Consolas,monospace;color:var(--text);word-break:break-all}
 .ev-v{font:12px ui-monospace,Consolas,monospace;color:var(--dim);word-break:break-all}.ev-v.ev-s{color:var(--mute)}.ev-v i{font-style:normal;color:var(--mute)}
@@ -1827,9 +1829,9 @@ async function ldLoad(q){
 const LD_COL = {"✅": "var(--x-acc)", "~": "var(--x-warn)", "↪": "var(--dim)", "✖": "var(--x-bad)", "?": "var(--dim)"};
 function ldRow(r){
   const col = LD_COL[(r.verdict || "?")[0]] || "var(--dim)";
-  const m1 = [`впереди ${r.hits}×`, `повторил ${ldPct(r.follow)}`, r.lag_s != null ? `${(+r.lag_s).toFixed(1)} с` : "", r.same_slot ? `тот же блок ${ldPct(r.same_slot)}` : ""].filter(Boolean).join(" · ");
-  const m2 = [`${r.tokens} ток.`, `${r.active_days}/7 дн`, r.pnl7 != null ? `PnL ${ldUsd(r.pnl7)}` : "", r.bots || "", r.group || ""].filter(Boolean).join(" · ");
-  const m3 = [r.l_roi != null || r.c_roi != null ? `ROI он ${ldPct(r.l_roi)} / копия ${ldPct(r.c_roi)}` : "", r.l_hold != null ? `держит ${ldDur(r.l_hold)}` : ""].filter(Boolean).join(" · ");
+  const m1 = [`впереди ${r.hits}×`, `повторил ${ldPct(r.follow_all != null ? r.follow_all : r.follow)}`, r.lag_s != null ? `${(+r.lag_s).toFixed(1)} с` : "", r.same_slot ? `тот же блок ${ldPct(r.same_slot)}` : ""].filter(Boolean).join(" · ");
+  const m2 = [`${r.tokens} ток.`, r.active_days != null ? `${r.active_days}/7 дн` : "", r.pnl7 != null ? `PnL ${ldUsd(r.pnl7)}` : "", r.bots || "", r.group || ""].filter(Boolean).join(" · ");
+  const m3 = [r.l_roi != null || r.c_roi != null ? `ROI лидера ${ldPct(r.l_roi)} / копитрейдера ${ldPct(r.c_roi)}` : "", r.l_hold != null ? `держит ${ldDur(r.l_hold)}` : ""].filter(Boolean).join(" · ");
   return `<div class="x-it x-iw ld-r">${xIdent(r.address, col)}<div style="min-width:0">${xGmS(r.address, "sol")} <span class="x-m" style="color:${col}">${esc((r.verdict || "").replace(/^\S+\s/, ""))}</span>
     <div class="x-m">${esc(m1)}</div><div class="x-m">${esc(m2)}</div>${m3 ? `<div class="x-m">${esc(m3)}</div>` : ""}</div><span></span>
     ${(r.verdict || "")[0] === "✅" || (r.verdict || "")[0] === "~" ? `<button class="x-btn x-ghost wt-go" data-wtq="${esc(r.address)}">Стратегия</button>` : "<span></span>"}</div>`;
@@ -2000,10 +2002,97 @@ async function bpLoad(fresh){
 const bpSol = v => (v < 0 ? "−" : "") + Math.abs(v).toFixed(BP.ch === "bsc" ? 3 : 2) + (BP.ch === "bsc" ? " BNB" : " SOL");
 const bpT = t => t ? new Date(t * 1000).toLocaleString("ru-RU", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}) : "—";
 const bpTok = a => `<span class="x-gma" role="link" href="https://gmgn.ai/${BP.ch}/token/${esc(a)}" data-xgm="1" title="открыть на GMGN">${xShort(a)} ↗</span>`;
+// Здоровье базы: оценка, отставание, докачка, полная проверка (/api/basehealth, /api/basecheck). Пока вкладка открыта — раз в 10 с
+const BH = {d: null, err: "", loading: false, t: 0, rep: null, open: false, sure: 0, ch: "", at: 0};
+async function bhLoad(){
+  if (!P.sa || BH.loading) return;
+  BH.loading = true; clearTimeout(BH.t); const ch = BP.ch;
+  try {
+    const r = await fetch(P.sa + "/api/basehealth?ch=" + ch + "&k=" + encodeURIComponent(P.sk || ""), {cache: "no-store"});
+    if (r.status === 404) throw new Error("Обнови bot.py: этот экран новее бота");
+    if (!r.ok) throw new Error(r.status === 403 ? "Только для владельца бота" : "сервер ответил " + r.status);
+    const d = await r.json(); BH.d = d.ok ? d : null; BH.err = d.ok ? "" : (d.err || "ошибка");
+  } catch (e) { BH.err = e.message || "нет связи с ботом"; }
+  BH.loading = false; BH.ch = ch; BH.at = Date.now();
+  if (screen === "leaders" && LD.tab === "base"){ render(true); BH.t = setTimeout(() => { if (screen === "leaders" && LD.tab === "base" && !document.hidden) bhLoad(); }, BP.ch !== ch ? 0 : 10000); }
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && screen === "leaders" && LD.tab === "base") bhLoad(); });
+const bhDur = s => s == null ? "—" : s < 90 ? Math.round(s) + " с" : s < 5400 ? Math.round(s / 60) + " мин" : s < 172800 ? (s / 3600).toFixed(1).replace(".", ",") + " ч" : Math.round(s / 86400) + " дн";
+const bhP = v => v == null ? "—" : (v >= 99.95 ? "100" : v.toFixed(1).replace(".", ",")) + "%";
+const bhRow = (l, v, sub, bad) => `<div class="bh-r"><span>${l}</span><b${bad ? ` style="color:var(--${bad === 2 ? "bad-l" : "warn"})"` : ""}>${v}</b>${sub ? `<span class="x-m">${sub}</span>` : ""}</div>`;
+function bhHTML(){
+  if (!BH.loading && (BH.ch !== BP.ch || Date.now() - BH.at > 12000)) setTimeout(bhLoad, 0);
+  const d = BH.ch === BP.ch ? BH.d : null;
+  let h = `<div class="sec">Здоровье базы</div>`;
+  if (!d) return h + `<div class="x-card x-m" style="margin-bottom:12px${BH.err && BH.ch === BP.ch ? ";color:#ff6b6b" : ""}">${BH.err && BH.ch === BP.ch ? esc(BH.err) : `<span class="spin">⠋</span> загружаю…`}</div>`;
+  const col = {ok: "var(--acc-l)", fill: "var(--acc-l)", warn: "var(--warn)", bad: "var(--bad-l)"}[d.level];
+  const st = `<div class="bh-st"><i class="sv-dot" style="background:${col}"></i>${esc(d.text)}</div>`;
+  const lagR = bhRow("Отставание от сети", bhDur(d.lag), d.lag_max > 60 ? "за час доходило до " + bhDur(d.lag_max) : "", d.lag > 300 ? 2 : d.lag > 60 ? 1 : 0);
+  if (d.chain === "bsc") return h + `<div class="card"><div class="row">${st}<div class="bh-g">${lagR}</div></div></div>`;
+  if (!d.new) return h + `<div class="card"><div class="row">${st}<div class="bh-g">${lagR}${d.gaps.n ? bhRow("Не докачано", d.gaps.h + " ч", "пропусков: " + d.gaps.n, 1) : ""}</div><div class="x-m" style="margin-top:12px;color:var(--warn)">Оценка появится, когда поставишь collector.py 2.16</div></div></div>` + bhFull(d);
+  const q = d.q || {}, w = q.week || {}, f = q.fresh || {}, ck = d.check, has = d.score != null;
+  const sh = (o, a, b) => o[b] ? 100 * o[a] / o[b] : null;
+  const g = {good: ["хорошая", "var(--acc-l)"], mid: ["средняя", "var(--warn)"], bad: ["плохая", "var(--bad-l)"]}[d.grade] || ["", "var(--dim)"];
+  const why = d.off ? "выключена" : ck.busy ? "идёт сейчас" : ck.paused === "parse" ? "ждёт конца парса" : ck.paused === "lag" ? "ждёт, пока сборщик догонит сеть" : ck.error ? "бесплатные ноды не ответили, повторит" : ck.at ? "прошлая " + bhDur(Date.now() / 1000 - ck.at) + " назад" : "начнётся через пару минут";
+  h += `<div class="card"><div class="row">${has ? `<div class="sb-big" style="color:${g[1]}">${bhP(d.score)} <small>${g[0]}</small></div>
+      <div class="x-m">столько сделок за ${q.days >= 6.9 ? "7 дней" : String(q.days).replace(".", ",") + " дн"} есть в базе и посчитаны верно</div><div class="sb-m"><span style="width:${d.score}%;background:${g[1]}"></span></div>` : `<div class="sb-big" style="font-size:22px">Оценки пока нет</div><div class="x-m">нужно сверить с сетью 150 сделок${w.n ? ", уже " + w.n : ""}</div>`}
+    <div class="bh-g">${lagR}`;
+  if (q.cover != null) h += bhRow("Время без дыр", bhP(q.cover), q.off_h ? `нет данных за ${String(q.off_h).replace(".", ",")} ч` : "", q.cover < 90 ? 2 : q.cover < 97 ? 1 : 0);
+  const two = (t, a, b, sub) => {
+    const x = sh(w, a, b), y = f[b] >= 100 ? sh(f, a, b) : null, m = Math.max(x || 0, y || 0);
+    return x == null ? "" : bhRow(t, bhP(100 - x), [y != null ? "за последние 3 часа " + bhP(100 - y) : "", sub].filter(Boolean).join(" · "), m > 8 ? 2 : m > 2 ? 1 : 0);
+  };
+  h += two("Сделки на месте", "miss", "n", w.wait ? `ещё докачиваются: ${w.wait} из ${w.miss}` : "") + two("Суммы верны", "sbad", "sn") + two("Прибыль верна", "wbad", "wn", "по сделкам");
+  h += `</div></div><div class="row"><div class="rh"><div class="rl"><b>Самопроверка</b><span>${esc(why)}. Раз в час, бесплатно</span></div><label class="sw"><input type="checkbox" data-bhsw="1"${d.off ? "" : " checked"} aria-label="Самопроверка"><span></span></label></div></div></div>`;
+  const G = d.gaps;
+  if (G.n || d.early.n){
+    h += `<div class="sec">Докачка</div><div class="card"><div class="row"><div class="bh-g" style="margin-top:0">`;
+    if (G.n) h += bhRow("Осталось", String(G.h).replace(".", ",") + " ч", `пропусков: ${G.n}` + (G.eta_s ? ` · закончит примерно через ${bhDur(G.eta_s)}` : G.err ? "" : " · скорость ещё меряю")) + (G.err ? `<div class="x-m" style="color:var(--warn)">Стоит: ${esc(G.err)}</div>` : "");
+    if (d.early.n) h += bhRow("Первые минуты после миграций", fmtN(d.early.n), "токенов в очереди" + (d.early.err ? ` · стоит: ${esc(d.early.err)}` : ""));
+    const nd = d.nodes.filter(x => x.ok || x.why);
+    h += nd.map(x => bhRow(esc(x.name), x.off_s > 60 ? "отдыхает" : fmtN(x.ok), x.why && x.off_s ? esc(x.why) : "ответов", x.off_s > 60 ? 1 : 0)).join("");
+    h += `</div></div>${G.list.length ? `<div class="row"><div class="x-m">${G.list.map(x => `${esc(bpT(x.from))} · осталось ${bhDur(x.h * 3600)}${x.pct > 0 ? ` · готово ${x.pct}%` : ""}`).join("<br>")}${G.n > G.list.length ? `<br>и ещё ${G.n - G.list.length}` : ""}</div></div>` : ""}</div>`;
+  }
+  return h + bhFull(d);
+}
+function bhFull(d){
+  const c = d.dbc, l = c.last; if (!c.file) return "";
+  const sure = Date.now() - BH.sure < 4000;
+  let sub = "";
+  if (c.run) sub = `<span class="spin">⠋</span> ${esc(c.line || "запускаю…")}`;
+  else {
+    if (c.err) sub += `<div style="color:var(--bad-l)">Прошлый запуск не дошёл до конца: ${esc(c.err)}</div>`;
+    if (l) sub += `${esc(bpT(l.ts))}: ${l.bad && l.bad.length ? `<span style="color:var(--warn)">вопросы: ${esc(l.bad.join(", "))}</span>` : "всё сходится"} · $${(+l.usd || 0).toFixed(3)}`;
+  }
+  const no = c.jobs ? "Идёт парс, запусти после него" : "";
+  return `<div class="sec">Полная проверка</div><div class="card"><div class="row"><div class="x-m">10–20 минут. Проверяет ещё и прибыль кошельков</div>${sub ? `<div class="x-m" style="margin-top:8px">${sub}</div>` : ""}
+    <div class="sb-a">${c.run ? `<button class="btn" data-bhact="stop">Остановить</button>` : `<button class="btn acc" data-bhact="start"${no ? " disabled" : ""}>${no || (sure ? "Точно? Нажми ещё раз" : `Запустить · ~$0,03, до $${c.usd.toFixed(2).replace(".", ",")}`)}</button>`}${l ? `<button class="btn" data-bhrep="1">${BH.open ? "Скрыть отчёт" : "Отчёт"}</button>` : ""}</div>
+    ${BH.open ? `<pre class="sv-log">${BH.rep == null ? "загружаю…" : esc(BH.rep.join("\n") || "отчёта нет")}</pre>` : ""}</div></div>`;
+}
+async function bhPost(act){
+  try {
+    const r = await svPost("/api/basecheck", JSON.stringify({act}), "text/plain");
+    if (!r.ok) asToast(r.err || "не получилось", null, 4000, true);
+  } catch (e) { asToast(e.message || "нет связи с ботом", null, 4000, true); }
+  bhLoad();
+}
+document.addEventListener("change", e => { const x = e.target.closest && e.target.closest("[data-bhsw]"); if (x){ if (BH.d) BH.d.off = !x.checked; bhPost(x.checked ? "on" : "off"); } });
+document.addEventListener("click", async e => {
+  const a = e.target.closest("[data-bhact]");
+  if (a){
+    if (a.dataset.bhact === "start" && Date.now() - BH.sure > 4000){ BH.sure = Date.now(); render(true); setTimeout(() => { if (screen === "leaders" && LD.tab === "base") render(true); }, 4100); return; }
+    BH.sure = 0; bhPost(a.dataset.bhact); return;
+  }
+  if (e.target.closest("[data-bhrep]")){
+    BH.open = !BH.open; BH.rep = null; render(true); if (!BH.open) return;
+    try { BH.rep = (await (await fetch(P.sa + "/api/basehealth?rep=1&k=" + encodeURIComponent(P.sk || ""), {cache: "no-store"})).json()).lines || []; } catch (er) { BH.rep = ["нет связи с ботом"]; }
+    render(true);
+  }
+});
 function baseHTML(){
   if (!BP.d && !BP.loading && !BP.err) setTimeout(bpLoad, 0);
   const d = BP.d;
-  let L = `<div class="sec">Своя база</div>`;
+  let L = bhHTML() + `<div class="sec">Своя база</div>`;
   L += `<div class="card"><div class="row"><div class="seg" style="margin-bottom:8px">${[["sol", "Solana"], ["bsc", "Flap · BNB"]].map(([v, l]) => `<button data-bpch="${v}" class="${BP.ch === v ? "on" : ""}">${l}</button>`).join("")}</div><div class="seg">${[15, 30, 50].map(v => `<button data-bpn="${v}" class="${BP.n === v ? "on" : ""}">по ${v}</button>`).join("")}</div>
     <button class="btn" data-bpre="1" style="width:100%;margin-top:10px"${BP.loading ? " disabled" : ""}>${BP.loading ? "Считаю…" : "Обновить"}</button></div>`;
   if (BP.err) return `<div class="dk dkl"><div class="dl">${L}<div class="row x-m" style="color:#ff6b6b">${esc(BP.err)}</div></div></div><div class="dr"></div></div>`;
@@ -2250,6 +2339,7 @@ function leadersHTML(){
     const R = d.res, L = R.leaders || [];
     const good = L.filter(r => "✅~".includes((r.verdict || "?")[0])), rest = L.filter(r => !good.includes(r));
     h += `<div class="x"><div class="sec">Лидеры${good.length ? `<i>${good.length}</i>` : ""}</div><div class="sdesc">${esc((R.copiers || []).map(xShort).join(", "))} · ${R.days} дн · покупок ${R.n_buys} · кандидатов ${R.cands}${R.cap_hit ? " · " + esc(R.cap_hit) : ""}</div>`;
+    for (const i of R.info || []) h += `<div class="x-card x-m"><b>${esc(xShort(i.w))}</b>: ${esc(i.verdict)}${(i.settings || []).map(s => `<div class="x-m">${esc(s[0])}: ${esc(s[1])}${s[2] ? "" : " (догадка)"}</div>`).join("")}${(i.portrait || []).length ? `<div class="x-m">Лидеры, медианы: ${esc(i.portrait.map(s => s[0].toLowerCase() + " " + s[1]).join("; "))}</div>` : ""}</div>`;
     h += good.length ? `<div class="x-card x-list">${good.map(ldRow).join("")}</div>` : `<div class="x-card x-m">Лидеров не нашёл</div>`;
     if (rest.length) h += `<div class="sec">Отсеяны<i>${rest.length}</i></div><div class="x-card x-list">${rest.map(ldRow).join("")}</div>`;
     h += `<div class="sdesc" style="margin:8px 4px">Excel в чате с ботом.${WEBMODE ? ` <a href="${esc(P.sa + "/api/leaders?xlsx=1&k=" + encodeURIComponent(P.sk || ""))}" target="_blank" rel="noopener">Скачать Excel</a>` : ""}</div></div>`;
@@ -2405,7 +2495,7 @@ document.addEventListener("click", e => {
     bootEmpty("Ты вышел<br><br>Войти снова: кнопка «Web App» в боте"); }
 });
 // метка сборки: видно внизу «Ещё» и в консоли — сразу понятно, открылась ли новая версия, а не старая из кэша
-const BUILD = "23.12 · 17:30 · Pump.fun и Meteora";
+const BUILD = "23.12 · 21:30 · Поиск лидеров";
 try { console.log("LUPA build", BUILD); } catch (e) {}
 let MORE_F = (() => { try { return localStorage.getItem("more_f") || ""; } catch (e) { return ""; } })();   // открытая папка «Ещё»
 const MORE_DIRS = () => {
@@ -2630,7 +2720,7 @@ function updateDock(){
 // ───────── 17.12 Счётчик кошельков из своей базы (/api/basecount): сколько торговало за период и сколько проходит
 // фильтры — у кнопок периода, в поле «от» каждого фильтра (по цепочке сверху вниз) и на «Сохранить». Только SOL и BNB (Flap).
 const BC_ROWS = ["min_pnl_usd", "min_winrate_pct", "min_pnl_pct", "min_x2_n", "min_x5_n", "min_x10_n", "min_tokens_traded", "min_total_cost", "min_trades", "min_wallet_age_days"];
-const BC_KEYS = BC_ROWS.concat(["max_pnl_usd", "max_winrate_pct", "max_tokens_traded", "max_wallet_age_days"]);
+const BC_KEYS = BC_ROWS.concat(["max_pnl_usd", "max_winrate_pct", "max_tokens_traded", "max_wallet_age_days", "entry_only"]);
 const BC = {r: null, key: "", tm: 0};
 const bcOn = () => !!(P.sa && P.sk && ["sol", "bsc"].includes(cur["m.chain"]));
 const bcK = x => x >= 10000 ? Math.round(x / 1000) + "K" : x >= 1000 ? (Math.round(x / 100) / 10).toLocaleString("ru-RU") + "K" : String(x);   // в поле — коротко
@@ -2660,7 +2750,7 @@ function bcPaint(){
   });
   document.querySelectorAll("[data-bcp]").forEach(el => { el.textContent = r && r.per ? bcFmt(r.per[el.dataset.bcp] || 0) : ""; });
   const l = document.querySelector("[data-bcl]");
-  if (l) l.innerHTML = r ? `<span class="dot"></span><span>подходит <b>≈ ${bcFmt(r.final)}</b> кошельков${cur["m.chain"] === "bsc" && r.old ? ` · ещё ${bcFmt(r.old)} через GMGN` : ""}</span>` : "";
+  if (l) l.innerHTML = r ? `<span class="dot"></span><span>${r.growth ? "на проверку роста" : "подходит"} <b>≈ ${bcFmt(r.final)}</b> кошельков${cur["m.chain"] === "bsc" && r.old ? ` · ещё ${bcFmt(r.old)} через GMGN` : ""}</span>` : "";
   const b = document.getElementById("bsn"); if (b) b.textContent = r ? bcFmt(r.final) : "";
 }
 function openRun(){
