@@ -1826,15 +1826,17 @@ async function ldLoad(q){
   if (LD.d && (LD.d.state === "run" || (LD.d.auto && LD.d.auto.run))) LD.poll = setTimeout(() => { if (screen === "leaders") ldLoad(); }, 4000);
   if (screen === "leaders") render(true);
 }
-const LD_COL = {"✅": "var(--x-acc)", "~": "var(--x-warn)", "↪": "var(--dim)", "✖": "var(--x-bad)", "?": "var(--dim)"};
+const LD_COL = {"✅": "var(--x-acc)", "~": "var(--x-warn)", "≈": "var(--x-warn)", "↪": "var(--dim)", "✖": "var(--x-bad)", "?": "var(--dim)"};
 function ldRow(r){
   const col = LD_COL[(r.verdict || "?")[0]] || "var(--dim)";
   const m1 = [`впереди ${r.hits}×`, `повторил ${ldPct(r.follow_all != null ? r.follow_all : r.follow)}`, r.lag_s != null ? `${(+r.lag_s).toFixed(1)} с` : "", r.same_slot ? `тот же блок ${ldPct(r.same_slot)}` : ""].filter(Boolean).join(" · ");
   const m2 = [`${r.tokens} ток.`, r.active_days != null ? `${r.active_days}/7 дн` : "", r.pnl7 != null ? `PnL ${ldUsd(r.pnl7)}` : "", r.bots || "", r.group || ""].filter(Boolean).join(" · ");
+  const ldSol = x => (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toFixed(2).replace(".", ",") + " SOL";
+  const mc = r.c_sol != null ? `<div class="x-m" style="color:${r.c_sol >= 0 ? "var(--x-acc)" : "var(--x-bad)"}">Копитрейдер на нём: ${ldSol(r.c_sol)}${r.c_usd != null ? ` (${ldUsd(r.c_usd)})` : ""}, сделок ${r.c_n}${r.own_n ? `, пришли ${r.own_n} его кошельков` : ""}</div>` : "";
   const m3 = [r.l_roi != null || r.c_roi != null ? `ROI лидера ${ldPct(r.l_roi)} / копитрейдера ${ldPct(r.c_roi)}` : "", r.l_hold != null ? `держит ${ldDur(r.l_hold)}` : ""].filter(Boolean).join(" · ");
   return `<div class="x-it x-iw ld-r">${xIdent(r.address, col)}<div style="min-width:0">${xGmS(r.address, "sol")} <span class="x-m" style="color:${col}">${esc((r.verdict || "").replace(/^\S+\s/, ""))}</span>
-    <div class="x-m">${esc(m1)}</div><div class="x-m">${esc(m2)}</div>${m3 ? `<div class="x-m">${esc(m3)}</div>` : ""}</div><span></span>
-    ${(r.verdict || "")[0] === "✅" || (r.verdict || "")[0] === "~" ? `<button class="x-btn x-ghost wt-go" data-wtq="${esc(r.address)}">Стратегия</button>` : "<span></span>"}</div>`;
+    ${r.fit ? `<div class="x-m" style="color:${["var(--x-acc)", "var(--x-warn)", "var(--x-bad)", "var(--x-bad)"][r.fit[0]]}">${["Годится", "С оговорками", "Не подходит", "Не подходит"][r.fit[0]]}: ${esc(r.fit[1])}${r.l_sol != null ? ` · сам ${ldSol(r.l_sol)}` : ""}</div>` : ""}<div class="x-m">${esc(m1)}</div><div class="x-m">${esc(m2)}</div>${m3 ? `<div class="x-m">${esc(m3)}</div>` : ""}${mc}</div><span></span>
+    ${"✅~≈".includes((r.verdict || "?")[0]) ? `<button class="x-btn x-ghost wt-go" data-wtq="${esc(r.address)}">Стратегия</button>` : "<span></span>"}</div>`;
 }
 // ───────── Dev → «Подписки»: сколько стоит бот, даты оплат, напоминания (/api/subs, только владелец)
 const SB = {d: null, err: "", loading: false, edit: "", f: {}};
@@ -2326,20 +2328,21 @@ function leadersHTML(){
   h += `<div class="dk dkl"><div class="dl">`;
   // ── ручной поиск
   h += `<div class="sec">За кем заходит копитрейдер</div>
-    <div class="card"><div class="row">${rowH("Кошелёк копитрейдера", "до 5 через пробел")}
+    <div class="card"><div class="row">${rowH("Кошелёк копитрейдера", "несколько — через пробел, до 30")}
       <input class="ti" id="ldin" placeholder="адрес Solana" value="${esc(LD.addr)}" autocomplete="off" spellcheck="false" style="margin-top:10px"></div>
     <div class="row">${rowH("Период", "")}<div class="seg">${[3, 7, 14].map(v => `<button data-lddays="${v}" class="${LD.days === v ? "on" : ""}">${v === 3 ? "3 дня" : v + " дней"}</button>`).join("")}</div></div>
-    <div class="row"><button class="btn pri" data-ldgo="1" style="width:100%;height:44px"${run ? " disabled" : ""}>${run ? "Ищу…" : "Найти лидеров"}</button>
-      <div class="x-m" style="margin-top:8px">${run ? `<span class="spin">⠋</span> ${esc((d.addrs || []).map(xShort).join(", "))}: ${esc(d.msg || "")}`
+    <div class="row"><button class="btn pri" data-ldgo="1" style="width:100%;height:44px"${run ? " disabled" : ""}>${run ? "Ищу…" : "Найти лидеров"}</button>${run ? `<button class="btn" data-ldstop="1" style="width:100%;height:44px;margin-top:8px">Остановить</button>` : ""}
+      <div class="x-m" style="margin-top:8px">${run ? `<span class="spin">⠋</span> ${esc((d.addrs || []).slice(0, 3).map(xShort).join(", ") + ((d.addrs || []).length > 3 ? ` и ещё ${d.addrs.length - 3}` : ""))}: ${esc(d.msg || "")}`
         : d.helius ? `Helius: сегодня ${fmtN(d.today || 0)} из ${fmtN(d.cap || 0)} кредитов` : "Helius не подключён"}</div></div></div>`;
   h += `<div class="list" style="margin-top:12px"><button class="li" data-go="xl" data-to="lead"><span class="ic">${svg("grid")}</span><span class="t"><b>Таблицы лидеров</b></span><span class="chev">›</span></button></div>`;
   if (LD.err) h += `<div class="sdesc" style="margin:10px 4px;color:#ff6b6b">${esc(LD.err)}</div>`;
+  if (d.state === "stop") h += `<div class="sdesc" style="margin:10px 4px">Поиск остановлен</div>`;
   if (d.state === "err") h += `<div class="sdesc" style="margin:10px 4px;color:#ff6b6b">Упало: ${esc(d.err || "")}</div>`;
   if (d.state === "done" && d.res){
     const R = d.res, L = R.leaders || [];
-    const good = L.filter(r => "✅~".includes((r.verdict || "?")[0])), rest = L.filter(r => !good.includes(r));
+    const good = L.filter(r => "✅~≈".includes((r.verdict || "?")[0])), rest = L.filter(r => !good.includes(r));
     h += `<div class="x"><div class="sec">Лидеры${good.length ? `<i>${good.length}</i>` : ""}</div><div class="sdesc">${esc((R.copiers || []).map(xShort).join(", "))} · ${R.days} дн · покупок ${R.n_buys} · кандидатов ${R.cands}${R.cap_hit ? " · " + esc(R.cap_hit) : ""}</div>`;
-    for (const i of R.info || []) h += `<div class="x-card x-m"><b>${esc(xShort(i.w))}</b>: ${esc(i.verdict)}${(i.settings || []).map(s => `<div class="x-m">${esc(s[0])}: ${esc(s[1])}${s[2] ? "" : " (догадка)"}</div>`).join("")}${(i.portrait || []).length ? `<div class="x-m">Лидеры, медианы: ${esc(i.portrait.map(s => s[0].toLowerCase() + " " + s[1]).join("; "))}</div>` : ""}</div>`;
+    for (const i of R.info || []) h += `<div class="x-card x-m"><b>${esc(xShort(i.w))}</b>: ${esc(i.verdict)}${(i.money || []).map((s, n) => `<div${n ? ' class="x-m"' : ' style="font-weight:700;font-size:15px;color:var(--fg,inherit);margin:6px 0 2px"'}>${esc(s)}</div>`).join("")}${(i.own || []).map(s => `<div class="x-m">${esc(s)}</div>`).join("")}${(i.kin || []).length ? `<button class="btn pri" data-ldkin="${esc((i.all || [i.w]).concat(i.kin).join(" "))}" style="width:100%;height:44px;margin:8px 0"${run ? " disabled" : ""}>Искать по всем его кошелькам (${(i.all || [i.w]).length + i.kin.length})</button>` : ""}${(i.settings || []).map(s => `<div class="x-m">${esc(s[0])}: ${esc(s[1])}${s[2] ? "" : " (догадка)"}</div>`).join("")}${(i.portrait || []).length ? `<div class="x-m">Лидеры, медианы: ${esc(i.portrait.map(s => s[0].toLowerCase() + " " + s[1]).join("; "))}</div>` : ""}</div>`;
     h += good.length ? `<div class="x-card x-list">${good.map(ldRow).join("")}</div>` : `<div class="x-card x-m">Лидеров не нашёл</div>`;
     if (rest.length) h += `<div class="sec">Отсеяны<i>${rest.length}</i></div><div class="x-card x-list">${rest.map(ldRow).join("")}</div>`;
     h += `<div class="sdesc" style="margin:8px 4px">Excel в чате с ботом.${WEBMODE ? ` <a href="${esc(P.sa + "/api/leaders?xlsx=1&k=" + encodeURIComponent(P.sk || ""))}" target="_blank" rel="noopener">Скачать Excel</a>` : ""}</div></div>`;
@@ -2396,8 +2399,10 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-ldgo]")){
     const m = (LD.addr || "").match(/[1-9A-HJ-NP-Za-km-z]{32,44}/g);
     if (!m){ asToast("Вставь адрес Solana-кошелька", null, 2200, true); return; }
-    ldLoad("&days=" + LD.days + "&addr=" + encodeURIComponent(m.slice(0, 5).join(" "))); return;
+    ldLoad("&days=" + LD.days + "&addr=" + encodeURIComponent(m.slice(0, 30).join(" "))); return;
   }
+  const kin = e.target.closest("[data-ldkin]"); if (kin){ LD.addr = kin.dataset.ldkin; ldLoad("&days=" + LD.days + "&addr=" + encodeURIComponent(LD.addr)); return; }
+  if (e.target.closest("[data-ldstop]")){ ldLoad("&stop=1"); return; }
   const an = e.target.closest("[data-ldn]"); if (an){ ldLoad("&auto_n=" + an.dataset.ldn); return; }
   const ah = e.target.closest("[data-ldh]"); if (ah){ ldLoad("&auto_hour=" + ah.dataset.ldh); return; }
   if (e.target.closest("[data-ldrun]")){ if (LD.d && LD.d.auto) LD.d.auto.run = true; render(true); ldLoad("&auto_run=1"); return; }
@@ -2495,7 +2500,7 @@ document.addEventListener("click", e => {
     bootEmpty("Ты вышел<br><br>Войти снова: кнопка «Web App» в боте"); }
 });
 // метка сборки: видно внизу «Ещё» и в консоли — сразу понятно, открылась ли новая версия, а не старая из кэша
-const BUILD = "23.12 · 21:30 · Поиск лидеров";
+const BUILD = "24.12 · 01:00 · Итог по лидерам";
 try { console.log("LUPA build", BUILD); } catch (e) {}
 let MORE_F = (() => { try { return localStorage.getItem("more_f") || ""; } catch (e) { return ""; } })();   // открытая папка «Ещё»
 const MORE_DIRS = () => {
