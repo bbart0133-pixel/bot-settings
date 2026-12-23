@@ -931,6 +931,7 @@ body.xlopen{overflow:hidden}
 .xl-th button{height:26px;padding:0 11px;border:0;border-radius:999px;background:none;color:var(--hint);font:600 12px var(--hd);cursor:pointer}
 .xl-th button.on{background:var(--chip);color:var(--text)}
 .xl-wrap.xdk{background:#0c1111}
+.xl-plat{display:inline-block;width:16px;height:16px;margin-right:5px;vertical-align:-3px}.xl-plat svg{display:block}
 .xl-mig{display:inline-block;width:14px;height:14px;margin-left:5px;vertical-align:-3px;cursor:help}.xl-mig svg{display:block}
 /* тема таблицы «Бирюзовая»: чёрный фон, сетка и заголовки с бирюзой */
 .xl-wrap.xtif{background:#050909}
@@ -2404,7 +2405,7 @@ document.addEventListener("click", e => {
     bootEmpty("Ты вышел<br><br>Войти снова: кнопка «Web App» в боте"); }
 });
 // метка сборки: видно внизу «Ещё» и в консоли — сразу понятно, открылась ли новая версия, а не старая из кэша
-const BUILD = "23.12 · 04:00 · поиск кошелька в Excel";
+const BUILD = "23.12 · 17:30 · Pump.fun и Meteora";
 try { console.log("LUPA build", BUILD); } catch (e) {}
 let MORE_F = (() => { try { return localStorage.getItem("more_f") || ""; } catch (e) { return ""; } })();   // открытая папка «Ещё»
 const MORE_DIRS = () => {
@@ -5295,11 +5296,12 @@ function xlHTML(){
   const leadCol = XL.kind === "lead" && hdr.length && /^(Лидер|Кошелёк)/.test(hdr[0]) ? 0 : -1;
   const copCol = leadCol === 0 ? hdr.findIndex(x => /^Копитрейдер$/.test(x)) : -1;
   const lpk = xlPicks();
-  const athCol = hdr.findIndex(x => /^ATH капа \(24/.test(x));
+  const athCol = hdr.findIndex(x => /^ATH капа \(24/.test(x)), lpCol = hdr.length && /^Токен/.test(hdr[0]) ? hdr.indexOf("Лаунчпад") : -1;
   let left = 34; const lefts = w.map(x => { const l = left; left += x; return l; });
   let t = `<table class="xl" style="width:${left}px"><colgroup><col style="width:34px">${w.map(x => `<col style="width:${x}px">`).join("")}</colgroup><tr><th class="rn"></th>${w.map((_, c) => `<th${c < fzCol ? ` class="fz" style="left:${lefts[c]}px"` : ""}>${xlLet(c)}</th>`).join("")}</tr>`;
   for (const {r, i} of rows){
     t += `<tr${XL.hit && XL.hit.id === XL.id && XL.hit.i === XL.i && XL.hit.row === i + 1 ? ` class="hit"` : ""}><td class="rn">${i + 1}</td>`;
+    const plat = lpCol > 0 && i > hr && r[lpCol] ? xlPlat(r[lpCol].t) : "";
     for (let ci = 0; ci < w.length; ci++){
       const c = r[ci], cls = [], sty = [];
       if (c && ci === athCol && i > hr && c.n !== undefined && !c.f) c.f = xlAthFill(c.n);
@@ -5324,6 +5326,8 @@ function xlHTML(){
               + `<span class="xl-ld" data-xllead="${la}" data-xlc="${esc(cop)}" title="вся история лидера и его копитрейдеры">▸</span>${v}`; } }
       }
       if (mig) v += XL_MIG;
+      if (plat && c && ci === 0){ v = XL_PLAT[plat] + v; sty.push(`outline:1.5px solid ${XL_PLAT_C[plat]};outline-offset:-2px`); }
+      if (plat && ci === lpCol) v = XL_PLAT[plat] + (plat === "pump" ? "Pump.fun" : "Meteora");
       t += `<td class="${cls.join(" ")}" style="${sty.join(";")}"${isHead ? ` data-xlsort="${ci}"` : ""}>${v}</td>`;
     }
     t += `</tr>`;
@@ -5499,6 +5503,12 @@ async function xlMark(ids, v){
 // Тёмная тема таблицы: заливки Excel → тот же оттенок, но тёмный; цвет текста → светлый того же оттенка
 const XL_CM = {};
 // значок «мигрировал» у токена в досье: синий круг с белой M
+// Площадка токена: логотипы Pump.fun и Meteora, цвет рамки ячейки
+const xlPlat = v => /pump/i.test(v || "") ? "pump" : /meteora/i.test(v || "") ? "met" : "";
+const XL_PLAT = {
+  pump: `<span class="xl-plat" title="Pump.fun"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><g transform="rotate(-45 12 12)"><path d="M12 6.4h5.4a5.6 5.6 0 0 1 0 11.2H12z" fill="#fff"/><path d="M12 6.4H6.6a5.6 5.6 0 0 0 0 11.2H12z" fill="#5fcb88"/><path d="M4.6 14.4c1 1.3 2 1.6 3.4 1.6h10c1.200 0 2.300-.6 3-1.600" fill="none" stroke="#163a2b" stroke-opacity=".22" stroke-width="1.700" stroke-linecap="round"/><path d="M12 6.4v11.200" stroke="#163a2b" stroke-width="1.300"/><rect x="1" y="6.400" width="22" height="11.200" rx="5.600" fill="none" stroke="#163a2b" stroke-width="1.500"/><path d="M6 9.200h3.200M14.600 9.200h3" stroke="#fff" stroke-width="1.300" stroke-linecap="round"/></g></svg></span>`,
+  met: `<span class="xl-plat" title="Meteora"><svg viewBox="74 96 222 222" width="16" height="16" aria-hidden="true"><linearGradient id="xl-mg" gradientUnits="userSpaceOnUse" x1="90" y1="305" x2="270" y2="120"><stop stop-color="#f5058c"/><stop offset=".5" stop-color="#ff4d4d"/><stop offset="1" stop-color="#ff8a00"/></linearGradient><path fill="url(#xl-mg)" d="M120 173Q142 134 166 117 184 101 206 100zM90 243Q150 158 212 101L240 105Q160 168 90 243zM78 296Q150 195 249 110L266 122Q165 203 78 296zM98 316Q180 210 273 129L284 144Q190 220 98 316zM150 304Q215 218 288 155L292 175Q225 226 150 304zM221 274Q255 224 292 190 290 224 262 246z"/></svg></span>`};
+const XL_PLAT_C = {pump: "#2fbf71", met: "#f5873d"};
 const XL_MIG = `<span class="xl-mig" title="Токен мигрировал"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#3b82f6"/><text x="12" y="16.6" text-anchor="middle" font-family="Onest,Arial,sans-serif" font-weight="700" font-size="13" fill="#fff">M</text></svg></span>`;
 function xlHsl(hex){ const n = parseInt(hex, 16), r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
   const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn; let h = 0, s = 0;
@@ -5657,7 +5667,7 @@ function xlTokHover(a){
   if (!fb) return;
   const mc = (cell(/^Капа 1-й покупки/) || cell(/^Капа входа/) || {}).n, usd = (cell(/^Первый вход/) || {}).n || (cell(/^Потрачено/) || {}).n;
   const got = (cell(/^Получено/) || {}).n, sym = String((row[0] && row[0].t) || "").split(" | ")[0];
-  const lp = (cell(/^Лаунчпад/) || {}).t || "";
+  const lp = {pump: "pump", met: "meteora"}[xlPlat((cell(/^Лаунчпад/) || {}).t)] || (cell(/^Лаунчпад/) || {}).t || "";
   const ev = [[fb, "buy", 1, usd || 0]]; if (ls && ls > fb) ev.push([ls, "sell", 1, got || 0]);
   const t = {a: tok, sym, fb, mc, usd, ev, lp, ls, cmc: (cell(/^Капа при копии/) || {}).n, cr: !!(cell(/^Цена копий/) || {}).n};
   const lb = (cell(/^Лидер купил/) || {}).d, lsl = (cell(/^Лидер продал/) || {}).d;   // таблица лидера: его вход/выход на графике
