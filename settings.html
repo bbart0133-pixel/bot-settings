@@ -1835,7 +1835,7 @@ function ldRow(r){
   const mc = r.c_sol != null ? `<div class="x-m" style="color:${r.c_sol >= 0 ? "var(--x-acc)" : "var(--x-bad)"}">Копитрейдер на нём: ${ldSol(r.c_sol)}${r.c_usd != null ? ` (${ldUsd(r.c_usd)})` : ""}, сделок ${r.c_n}${r.own_n ? `, пришли ${r.own_n} его кошельков` : ""}</div>` : "";
   const m3 = [r.l_roi != null || r.c_roi != null ? `ROI лидера ${ldPct(r.l_roi)} / копитрейдера ${ldPct(r.c_roi)}` : "", r.l_hold != null ? `держит ${ldDur(r.l_hold)}` : ""].filter(Boolean).join(" · ");
   return `<div class="x-it x-iw ld-r">${xIdent(r.address, col)}<div style="min-width:0">${xGmS(r.address, "sol")} <span class="x-m" style="color:${col}">${esc((r.verdict || "").replace(/^\S+\s/, ""))}</span>
-    ${r.fit ? `<div class="x-m" style="color:${["var(--x-acc)", "var(--x-warn)", "var(--x-bad)", "var(--x-bad)"][r.fit[0]]}">${["Годится", "С оговорками", "Не подходит", "Не подходит"][r.fit[0]]}: ${esc(r.fit[1])}${r.l_sol != null ? ` · сам ${ldSol(r.l_sol)}` : ""}</div>` : ""}<div class="x-m">${esc(m1)}</div><div class="x-m">${esc(m2)}</div>${m3 ? `<div class="x-m">${esc(m3)}</div>` : ""}${mc}</div><span></span>
+    ${r.fit ? `<div class="x-m" style="color:${["var(--x-acc)", "var(--x-warn)", "var(--x-bad)", "var(--dim)"][r.fit[0]]}">${["Годится", "С оговорками", "Не подходит", "Не проверен"][r.fit[0]]}: ${esc(r.fit[1])}${r.l_sol != null ? ` · сам ${ldSol(r.l_sol)}` : ""}</div>` : ""}<div class="x-m">${esc(m1)}</div><div class="x-m">${esc(m2)}</div>${m3 ? `<div class="x-m">${esc(m3)}</div>` : ""}${mc}</div><span></span>
     ${"✅~≈".includes((r.verdict || "?")[0]) ? `<button class="x-btn x-ghost wt-go" data-wtq="${esc(r.address)}">Стратегия</button>` : "<span></span>"}</div>`;
 }
 // ───────── Dev → «Подписки»: сколько стоит бот, даты оплат, напоминания (/api/subs, только владелец)
@@ -2342,7 +2342,7 @@ function leadersHTML(){
     const R = d.res, L = R.leaders || [];
     const good = L.filter(r => "✅~≈".includes((r.verdict || "?")[0])), rest = L.filter(r => !good.includes(r));
     h += `<div class="x"><div class="sec">Лидеры${good.length ? `<i>${good.length}</i>` : ""}</div><div class="sdesc">${esc((R.copiers || []).map(xShort).join(", "))} · ${R.days} дн · покупок ${R.n_buys} · кандидатов ${R.cands}${R.cap_hit ? " · " + esc(R.cap_hit) : ""}</div>`;
-    for (const i of R.info || []) h += `<div class="x-card x-m"><b>${esc(xShort(i.w))}</b>: ${esc(i.verdict)}${(i.money || []).map((s, n) => `<div${n ? ' class="x-m"' : ' style="font-weight:700;font-size:15px;color:var(--fg,inherit);margin:6px 0 2px"'}>${esc(s)}</div>`).join("")}${(i.own || []).map(s => `<div class="x-m">${esc(s)}</div>`).join("")}${(i.kin || []).length ? `<button class="btn pri" data-ldkin="${esc((i.all || [i.w]).concat(i.kin).join(" "))}" style="width:100%;height:44px;margin:8px 0"${run ? " disabled" : ""}>Искать по всем его кошелькам (${(i.all || [i.w]).length + i.kin.length})</button>` : ""}${(i.settings || []).map(s => `<div class="x-m">${esc(s[0])}: ${esc(s[1])}${s[2] ? "" : " (догадка)"}</div>`).join("")}${(i.portrait || []).length ? `<div class="x-m">Лидеры, медианы: ${esc(i.portrait.map(s => s[0].toLowerCase() + " " + s[1]).join("; "))}</div>` : ""}</div>`;
+    for (const i of R.info || []) h += `<div class="x-card x-m"><b>${esc(xShort(i.w))}</b>: ${esc(i.verdict)}${(i.money || []).map((s, n) => `<div${n ? ' class="x-m"' : ' style="font-weight:700;font-size:15px;color:var(--fg,inherit);margin:6px 0 2px"'}>${esc(s)}</div>`).join("")}${(i.select || []).map(s => `<div style="font-weight:600;color:var(--x-acc);margin:4px 0">${esc(s)}</div>`).join("")}${(i.own || []).map(s => `<div class="x-m">${esc(s)}</div>`).join("")}${(i.kin || []).length ? `<button class="btn pri" data-ldkin="${esc((i.all || [i.w]).concat(i.kin).join(" "))}" style="width:100%;height:44px;margin:8px 0"${run ? " disabled" : ""}>Искать по всем его кошелькам (${(i.all || [i.w]).length + i.kin.length})</button>` : ""}${(i.settings || []).map(s => `<div class="x-m">${esc(s[0])}: ${esc(s[1])}${s[2] ? "" : " (догадка)"}</div>`).join("")}${(i.portrait || []).length ? `<div class="x-m">Лидеры, медианы: ${esc(i.portrait.map(s => s[0].toLowerCase() + " " + s[1]).join("; "))}</div>` : ""}</div>`;
     h += good.length ? `<div class="x-card x-list">${good.map(ldRow).join("")}</div>` : `<div class="x-card x-m">Лидеров не нашёл</div>`;
     if (rest.length) h += `<div class="sec">Отсеяны<i>${rest.length}</i></div><div class="x-card x-list">${rest.map(ldRow).join("")}</div>`;
     h += `<div class="sdesc" style="margin:8px 4px">Excel в чате с ботом.${WEBMODE ? ` <a href="${esc(P.sa + "/api/leaders?xlsx=1&k=" + encodeURIComponent(P.sk || ""))}" target="_blank" rel="noopener">Скачать Excel</a>` : ""}</div></div>`;
@@ -2500,7 +2500,7 @@ document.addEventListener("click", e => {
     bootEmpty("Ты вышел<br><br>Войти снова: кнопка «Web App» в боте"); }
 });
 // метка сборки: видно внизу «Ещё» и в консоли — сразу понятно, открылась ли новая версия, а не старая из кэша
-const BUILD = "24.12 · 01:00 · Итог по лидерам";
+const BUILD = "24.12 · 02:00 · Как он отбирает";
 try { console.log("LUPA build", BUILD); } catch (e) {}
 let MORE_F = (() => { try { return localStorage.getItem("more_f") || ""; } catch (e) { return ""; } })();   // открытая папка «Ещё»
 const MORE_DIRS = () => {
@@ -3191,6 +3191,15 @@ const SIM = (() => {
   // длительность свечи: до следующей, но не больше 15 мин; high засчитываем, только если свеча закончилась до события
   const cdur = (cs, i) => i + 1 < cs.length ? Math.max(1, Math.min(900, cs[i + 1][0] - cs[i][0]))
     : i > 0 ? Math.max(1, Math.min(900, cs[i][0] - cs[i - 1][0])) : 60;
+  // цена выхода по таймеру: свечей уже нет (токен умер или таймер ещё не дошёл) — последняя известная (= _exit_px бота)
+  function exitPx(cs, ts){
+    const px = priceAt(cs, ts); if (px) return px;
+    let last = null; for (const c of cs){ if (c[0] > ts) break; if (c[1]) last = c[1]; }
+    return last;
+  }
+  // тейк по high свечи: игла прошла уровень с запасом 10% или следующая свеча открылась не ниже него (= _tp_hit бота)
+  const tpHit = (cs, i, lv) => { const h = cs[i][2]; if (!h) return false; if (h >= lv * 1.1) return true;
+    const n = i + 1 < cs.length ? cs[i + 1][1] : null; return !!(h >= lv && n && n >= lv); };
   // Buy Once ВЫКЛ: копия покупает на каждую его покупку (прошедшую фильтры) — отдельный лот (= _lot_mask/_multi_sim бота)
   function lotMask(t, v, ban){
     const ev = (t.ev || []).filter(e => e[0] >= t.fb).slice().sort(evCmp);
@@ -3246,7 +3255,7 @@ const SIM = (() => {
           if (L.left <= 1e-12 || tm < L.ts || (!follow && tm > L.ts + holdS)) continue;
           if (sl && o && o <= L.pe * (1 - sl / 100)){ L.pr += L.left * o / L.pe; L.left = 0; L.sl = true; L.cl = tm; continue; }
           if (tslHit(L, o, L.pe)){ L.pr += L.left * o / L.pe; L.left = 0; L.ts_ = true; L.cl = tm; continue; }
-          while (L.lv.length && L.left > 1e-12 && h >= L.pe * (1 + L.lv[0][0] / 100)){
+          while (L.lv.length && L.left > 1e-12 && tpHit(cs, ci, L.pe * (1 + L.lv[0][0] / 100))){
             const [pct, frac] = L.lv.shift(); const sell = L.left * frac / 100;
             L.pr += sell * (1 + pct / 100); L.left -= sell; L.ntp++; hits.push([pct, tm]);
             if (L.left <= 1e-9) L.cl = tm;
@@ -3264,7 +3273,7 @@ const SIM = (() => {
       run(ts);
       if (kind === "to"){
         const L = lots[d]; if (L.left <= 1e-9) continue;
-        const px = priceAt(srt, ts); if (!px) return null;
+        const px = exitPx(srt, ts); if (!px) return null;
         const sell = L.left * tpct / 100; L.pr += sell * px / L.pe; L.left -= sell; L.to = true; L.ton++;
         if (L.left <= 1e-9){ L.cl = ts; L.toc = true; }
         continue;
@@ -3338,7 +3347,7 @@ const SIM = (() => {
         // стоп-лосс по открытию свечи (= _follow_sim бота)
         if (sl && left > 1e-12 && o && o <= p0 * (1 - sl / 100)){ proceeds += left * o / p0; left = 0; if (info){ info.sl_used = true; info.sl_ts = tm; } break; }
         if (left > 1e-12 && tslHit(S, o, p0)){ proceeds += left * o / p0; left = 0; if (info){ info.tsl_used = true; info.tsl_ts = tm; } break; }
-        while (levels.length && left > 1e-12 && h >= p0 * (1 + levels[0][0] / 100)){
+        while (levels.length && left > 1e-12 && tpHit(cs, ci, p0 * (1 + levels[0][0] / 100))){
           const [pct, frac] = levels.shift(); const sell = left * frac / 100;
           proceeds += sell * (1 + pct / 100); left -= sell; if (hits) hits.push([pct, tm]);
         }
@@ -3347,11 +3356,15 @@ const SIM = (() => {
       }
     };
     let last = null;
+    const cross = (px, tm) => { while (px && levels.length && left > 1e-12 && px >= p0 * (1 + levels[0][0] / 100)){
+      const [pct, frac] = levels.shift(), sell = left * frac / 100; proceeds += sell * (1 + pct / 100); left -= sell; if (hits) hits.push([pct, tm]); } };
     for (const [ts, kind, amt, usd, tpct] of rest){
       runC(ts);
       if (left <= 1e-12) break;
+      if (kind !== "timeout" && amt > 0 && usd > 0){ cross(usd / amt, ts); if (left <= 1e-12) break; }
       if (kind === "timeout"){
-        const px = priceAt(sorted, ts); if (!px) return null;
+        const px = exitPx(sorted, ts); if (!px) return null;
+        cross(px, ts); if (left <= 1e-12) break;
         const sell = left * tpct / 100; proceeds += sell * px / p0; left -= sell; last = px;
         if (info){ info.to_used = true; info.to_n = (info.to_n || 0) + 1; info.to_closed = left <= 1e-9; info.to_ts = ts; }
         continue;
@@ -3383,20 +3396,20 @@ const SIM = (() => {
       const S = {tsl: D.tsl || null, pk: p0, on: !!(D.tsl && !(D.tsl.a > 0))};
       const fireTo = () => {
         const toTs = t.fb + TOs[qi][0];
-        const px = priceAt(sorted, toTs); if (!px) return false;
+        const px = exitPx(sorted, toTs); if (!px) return false;
         const sell = left * TOs[qi][1] / 100; proceeds += sell * px / p0; left -= sell; qi++;
         if (info){ info.to_used = true; info.to_n = (info.to_n || 0) + 1; info.to_closed = left <= 1e-9; info.to_ts = toTs; }
         return true;
       };
       for (let k = 0; k < win.length; k++){
         const [tm, o, h] = win[k];
-        // как у бота: первый таймер «срабатывает» и тогда, когда тейк уже всё продал (одна лишняя продажа в издержках)
+        if (left <= 1e-9) break;   // тейки всё продали — таймер не нужен (= бот)
         let fired = false;
-        while (qi < TOs.length && (left > 1e-9 || qi === 0) && tm + cdur(win, k) > t.fb + TOs[qi][0]){ if (!fireTo()) return null; fired = true; }
+        while (qi < TOs.length && left > 1e-9 && tm + cdur(win, k) > t.fb + TOs[qi][0]){ if (!fireTo()) return null; fired = true; }
         if (fired && left <= 1e-9) break;
         if (sl && left > 1e-9 && o && o <= p0 * (1 - sl / 100)){ proceeds += left * o / p0; left = 0; qi = TOs.length; if (info){ info.sl_used = true; info.sl_ts = tm; } break; }
         if (left > 1e-9 && tslHit(S, o, p0)){ proceeds += left * o / p0; left = 0; qi = TOs.length; if (info){ info.tsl_used = true; info.tsl_ts = tm; } break; }
-        while (levels.length && h >= p0 * (1 + levels[0][0] / 100)){
+        while (levels.length && tpHit(win, k, p0 * (1 + levels[0][0] / 100))){
           const [pct, frac] = levels.shift(); const sell = left * frac / 100;
           proceeds += sell * (1 + pct / 100); left -= sell; if (hits) hits.push([pct, tm]);
         }
@@ -3418,7 +3431,7 @@ const SIM = (() => {
     for (let k = 0; k < candles.length; k++){
       const [tm, , h] = candles[k];
       if (tm < t.fb || tm + cdur(candles, k) > end || !levels.length) continue;
-      while (levels.length && h >= p0 * (1 + levels[0][0] / 100)){
+      while (levels.length && tpHit(candles, k, p0 * (1 + levels[0][0] / 100))){
         const [pct, frac] = levels.shift(); const sell = left * frac / 100;
         proceeds += sell * (1 + pct / 100); left -= sell; if (hits) hits.push([pct, tm]);
       }
@@ -3578,7 +3591,7 @@ const SIM = (() => {
         // в таблице — % от всего вложенного во все покупки токена (раньше — сумма % по покупкам, отсюда «−179%»)
         const rEff = own ? mres.pnl / stake : roi, rOwn = mres.inv ? mres.pnl / mres.inv : roi;
         rows.push({t, roi: rEff, test: split != null && t.fb >= split, exit_ts: ex, hold: ex ? ex - t.fb : null, tp_all: mres.tp_all, to_hit: mres.to_used});
-        trades.push({t, ok: true, roi: rOwn, pnl: own ? mres.pnl : roi * stake, inv: mres.inv, test: split != null && t.fb >= split, hold: ex ? ex - t.fb : null, tps: mres.hits.map(h => h[0]), to: mres.to_used, lots: mres.lots, mtm: mres.mtm, sl: mres.sl_used, tsl: mres.tsl_used});
+        trades.push({t, ok: true, roi: rOwn, pnl: own ? mres.pnl : roi * stake, inv: mres.inv, test: split != null && t.fb >= split, hold: ex ? ex - t.fb : null, tpt: mres.hits.map(h => h[1] - t.fb), rest: mres.sl_used ? "стоп" : mres.tsl_used ? "трейлинг" : mres.mtm ? "ещё держим" : mres.to_used ? "таймер" : mres.tp_all ? null : "за кошельком", tps: mres.hits.map(h => h[0]), to: mres.to_used, lots: mres.lots, mtm: mres.mtm, sl: mres.sl_used, tsl: mres.tsl_used});
         continue;
       }
       const tp = v.tp || [];
@@ -3592,6 +3605,9 @@ const SIM = (() => {
       rows.push({t, roi: own ? roi * st / stake : roi, test: split != null && t.fb >= split, exit_ts: exit, hold: exit ? exit - t.fb : null,
                  tp_all: tp.length > 0 && hits.length === tp.length, to_hit: !!info.to_used});
       trades.push({t, ok: true, roi, pnl: roi * st, inv: own ? st : null, test: split != null && t.fb >= split, hold: exit ? exit - t.fb : null,
+                   tpt: hits.map(h => h[1] - t.fb),
+                   rest: info.sl_used ? "стоп" : info.tsl_used ? "трейлинг" : info.to_closed ? "таймер" : tp.length && hits.length === tp.length && tp[tp.length - 1][1] === 100 ? null
+                     : info.mtm || v.follow === false ? "ещё держим" : "за кошельком",
                    tps: hits.map(h => h[0]), to: !!info.to_used, mtm: !!info.mtm, sl: !!info.sl_used, tsl: !!info.tsl_used});
     }
     const natP = D.native || (cost && cost.nat) || 0;
@@ -4021,9 +4037,17 @@ function xRawParams(r){
           fs: Array.isArray(r[15]) && r[15][0] > 0 ? {h: r[15][0], b: r[15][1]} : null};
 }
 let xSort = "date", xDir = -1, xFlt = "all", xShowBad = false, xAll = false;
-function xPeak(sd, t){   // пик цены после входа (по свечам окна), во сколько раз от его входа
+// «Холд»: через сколько продан каждый тейк и чем закрыт остаток
+function xHold(x){
+  const tm = s => { if (s < 60) return Math.max(1, Math.round(s)) + " с"; const m = Math.round(s / 60);
+    return m < 60 ? m + " мин" : Math.floor(m / 60) + " ч" + (m % 60 ? " " + m % 60 + " мин" : ""); }, L = [];
+  (x.tpt || []).forEach((s, i) => L.push(`<div>${tm(s)} <span class="x-m">+${x.tps[i]}%</span></div>`));
+  if (x.rest) L.push(`<div>${x.hold != null && x.rest !== "ещё держим" ? tm(x.hold) + " " : ""}<span class="x-m">${x.rest}</span></div>`);
+  return L.length ? L.join("") : x.hold != null ? tm(x.hold) : "—";
+}
+function xPeak(sd, t, hold){   // пик цены после входа (по свечам окна), во сколько раз от его входа
   const cs = (sd.candles || {})[t.a] || [], p0 = t.cp || t.p0; if (!p0 || !cs.length) return null;
-  const end = t.ls ? Math.max(t.ls, t.fb + 6000) : t.fb + 86400; let mx = 0;
+  const end = Math.max(t.ls ? Math.max(t.ls, t.fb + 6000) : t.fb + 86400, t.fb + (hold || 0) + 900); let mx = 0;   // и всё время, пока держит копия
   for (const c of cs) if (c[0] >= t.fb && c[0] <= end && c[2] > mx) mx = c[2];
   return mx ? mx / p0 : null;
 }
@@ -4090,7 +4114,7 @@ function xTrades(D, o, color, P){
   const sd = ST.sd[D.api] || {};
   const EX = xExSet(D), stake = sd.stake || 100;
   XLAST = o.trades;
-  const all = o.trades.filter(x => x.ok).map(x => Object.assign(x, {pk: x.pk !== undefined ? x.pk : xPeak(sd, x.t)}));
+  const all = o.trades.filter(x => x.ok).map(x => Object.assign(x, {pk: x.pk !== undefined ? x.pk : xPeak(sd, x.t, x.hold)}));
   const bad = o.trades.filter(x => !x.ok);
   let ok = all.filter(x => xFlt === "all" || (xFlt === "win" && x.roi > 0) || (xFlt === "loss" && x.roi <= 0) || (xFlt === "new" && x.test));
   const key = {date: x => x.t.fb, roi: x => x.roi, mc: x => x.t.mc || 0, pk: x => x.pk || 0, hold: x => x.hold || 0, usd: x => x.t.usd, age: x => x.t.age || 0};
@@ -4100,7 +4124,7 @@ function xTrades(D, o, color, P){
   const mc = x => x == null ? "—" : x >= 1e6 ? "$" + (x / 1e6).toFixed(1) + "M" : x >= 1000 ? "$" + (x / 1000).toFixed(x >= 10000 ? 0 : 1) + "K" : "$" + Math.round(x);
   const hd = (k, l) => `<th data-xsort="${k}" class="${xSort === k ? "on" : ""}">${l}${xSort === k ? (xDir < 0 ? " ↓" : " ↑") : ""}</th>`;
   const fl = (k, l, n) => `<button class="x-chip${xFlt === k ? " on" : ""}" data-xflt="${k}" style="flex:0 0 auto;height:36px;padding:0 13px;font-size:14px">${l} ${n}</button>`;
-  let h = `<div class="x-sec">Сделки копии · итог <b class="${xCls(sum(all))}">${xUsd(sum(all))}</b></div>
+  let h = `${all.length && all.length < 10 ? `<div class="x-tag" style="margin:8px 2px 0">${XW}Мало сделок (${all.length}): такой итог может быть просто удачей</div>` : ""}<div class="x-sec">Сделки копии · итог <b class="${xCls(sum(all))}">${xUsd(sum(all))}</b></div>
     <div class="x-chips" style="margin:0 0 8px;overflow-x:auto">${fl("all", "Все", all.length)}${fl("win", "Плюс", all.filter(x => x.roi > 0).length)}${fl("loss", "Минус", all.filter(x => x.roi <= 0).length)}${fl("new", "Новые", all.filter(x => x.test).length)}</div>
     ${P ? (() => { const g = {}; all.forEach(x => { const l = xLp(x.t); (g[l] = g[l] || []).push(x.t.a); }); const ks = Object.keys(g);
       return ks.length > 1 ? `<div class="x-chips" style="margin:0 0 8px;overflow-x:auto"><span class="x-m" style="align-self:center;flex:0 0 auto;font-size:13px">Площадки:</span>${ks.map(l => { const off = g[l].every(a => EX.has(a));
@@ -4111,7 +4135,7 @@ function xTrades(D, o, color, P){
   h += shown.map(x => `<tr class="${x.roi > 0 ? "w" : "l"}${EX.has(x.t.a) ? " xx" : ""}">
       <td class="x-st"><div class="x-tk">${P ? `<input type="checkbox" class="x-chk" data-xex="${esc(x.t.a)}" ${EX.has(x.t.a) ? "" : "checked"} aria-label="оставить токен">` : ""}<a href="https://gmgn.ai/${esc(D.c)}/token/${esc(x.t.a)}?maker=${esc(D.a)}" target="_blank" rel="noopener" data-xtok="${esc(x.t.a)}" class="x-tl" aria-label="${esc(x.t.sym)} — график в GMGN">${esc(x.t.sym)}</a>${x.test ? '<i class="x-nd" title="новая сделка (проверка)"></i>' : ""}<button data-xca="${esc(x.t.a)}" class="x-ca" aria-label="Скопировать адрес">⧉</button></div><div class="x-lpn" style="margin-left:${P ? 26 : 0}px;color:${LP_COLOR[xLp(x.t)] || "#8a8597"}">${esc(xLp(x.t))}</div></td>
       <td>${dt(x.t.fb)}</td><td>${x.t.age != null ? (xDur(x.t.age) || "<1 мин") : "—"}</td><td>${mc(x.t.mc)}${x.t.cmc && x.t.mc && x.t.cmc > x.t.mc * 1.01 ? `<div class="x-m" style="font-size:11px" title="капа входа копии: после его покупки и твоей суммы">копия ${mc(x.t.cmc)}</div>` : ""}</td><td>$${Math.round(x.t.usd)}</td>
-      <td>${x.pk ? "x" + x.pk.toFixed(x.pk >= 10 ? 0 : 1) : "—"}</td><td>${x.hold != null ? (xDur(x.hold) || "<1 мин") : "—"}</td>
+      <td>${x.pk ? "x" + x.pk.toFixed(x.pk >= 10 ? 0 : 1) : "—"}</td><td>${xHold(x)}</td>
       <td class="${xCls(x.roi)}"><b>${x.roi > 0 ? "+" : ""}${Math.round(x.roi * 100)}%</b> <span class="x-m">${xUsd(x.pnl != null ? x.pnl : x.roi * stake)}</span></td>
       <td class="x-m">${x.sl || x.tsl ? (x.tps && x.tps.length ? "TP " + x.tps.join("/") + "% + " : "") + (x.tsl ? "trailing" : "стоп-лосс") : x.tps && x.tps.length ? "TP " + x.tps.join("/") + "%" + (x.to ? " + тайм." : "") : x.to ? "таймаут" : "за кошельком"}${x.mtm ? " · ещё держит — по последней цене" : ""}${x.lots > 1 ? " · " + x.lots + " покупки" : ""}</td></tr>`).join("");
   h += `</tbody></table></div>`;
