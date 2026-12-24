@@ -238,6 +238,8 @@ button{cursor:pointer}
 .card{border-radius:20px;border:1px solid var(--line);background:var(--card);overflow:hidden}
 .row{position:relative;padding:14px 16px;border-bottom:1px solid var(--line2)}
 .row:last-child{border-bottom:0}
+.row.off>:not(.offn){opacity:.55}
+.offn{font-size:13px;color:var(--dim);margin-top:8px}
 .row.ch::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:var(--acc)}
 .rh{display:flex;align-items:center;gap:12px}
 .rl{flex:1;min-width:0}
@@ -1226,6 +1228,8 @@ const _EN = {
   "доля прибыльных токенов": "share of profitable tokens",
   "ROI от": "Min ROI",
   "прибыль к вложенному": "profit relative to capital spent",
+  "Медианный ROI": "Median ROI",
+  "обычная сделка, медиана по токенам": "typical trade, median across tokens",
   "🎯 Рост после покупки": "🎯 Price action after entry",
   "Растёт ли токен после того, как кошелёк его купил": "Does the token pump after the wallet buys it?",
   "Смотреть только на рост": "Price action only",
@@ -1266,8 +1270,6 @@ const _EN = {
   "Возраст токена до": "Max token age",
   "любой": "any",
   "🗃 Ещё": "🗃 More",
-  "Медианный ROI": "Median ROI",
-  "обычная сделка, медиана по токенам": "typical trade, median across tokens",
   "Продаёт в ×2 и выше от": "Min trades sold at 2x+",
   "доля его сделок": "share of its trades",
   "Прибыль за один день до": "Max profit from a single day",
@@ -1350,8 +1352,11 @@ const _EN = {
   "при покупке": "at entry",
   "Пресеты": "Presets",
   "$1ч": "$1h",
-  "Прибыль": "Profit",
-  "Включено «Смотреть только на рост»: эти фильтры сейчас не действуют": "“Price action only” is on: these filters are ignored right now",
+  "Только на Solana": "Solana only",
+  "Только вместе со «Смотреть только на рост»": "Needs “Price action only” on",
+  "Не действует на Solana": "No effect on Solana",
+  "Не действует, пока включено «Смотреть только на рост»": "No effect while “Price action only” is on",
+  "Не действует, пока выключены «Мои условия»": "No effect while “Apply my copy rules” is off",
   "· включено {0}": "· {0} on",
   "🗃 Включённые": "🗃 Active",
   "🗃 Выключенные": "🗃 Inactive",
@@ -1405,7 +1410,6 @@ const _EN = {
   "Площадки и капа токенов": "Launchpads and token MC",
   "{0} · капа {1}–{2}": "{0} · MC {1}–{2}",
   "Поиск стратегии": "Strategy search",
-  "не действуют": "ignored",
   "{0} активно": "{0} active",
   "По этой сети данных пока нет": "No data for this chain yet",
   "данные не загрузились": "failed to load data",
@@ -2512,7 +2516,7 @@ const _EN = {
   "Консервативный": "Conservative",
 };
 
-const SCHEMA = [{"id": "search", "i": "🔎", "t": _t("Поиск"), "groups": [{"t": _t("Где ищем"), "rows": [{"t": "seg", "k": "m.chain", "l": _t("Сеть"), "opts": "chains"}, {"t": "seg", "k": "m.period", "l": _t("Период"), "opts": "periods"}]}, {"t": _t("Площадки Solana"), "d": "", "rows": [{"t": "toggle", "k": "sol_pumpfun", "l": "Pump.fun", "h": ""}, {"t": "seg", "k": "sol_meteora", "l": "Meteora", "h": _t("«без рагов» — без рагнутых токенов"), "opts": [[0, _t("выкл")], [1, _t("без рагов")], [2, _t("только etchy")]]}, {"t": "num", "k": "met_entry_mc", "l": _t("Meteora: капа при покупке до"), "h": _t("0: как общая «Капа при покупке»"), "u": "$", "e": _t("общая")}, {"t": "num", "k": "met_early_min", "l": _t("Meteora: покупатели первых"), "h": _t("после запуска пула"), "u": _t("мин"), "e": "60"}, {"t": "num", "k": "met_min_mc", "l": _t("Meteora: рагнут, если капа ниже"), "h": "", "u": "$", "e": _t("нет")}]}, {"t": _t("Какие токены брать"), "rows": [{"t": "range", "k": "min_token_market_cap", "k2": "max_token_market_cap", "l": _t("Капа токена сейчас"), "h": "", "u": "$", "e": _t("нет")}, {"t": "num", "k": "max_entry_mc", "l": _t("Капа при покупке до"), "h": _t("собирать тех, кто купил не дороже"), "u": "$", "e": _t("нет")}, {"t": "range", "k": "min_bond_minutes", "k2": "max_bond_minutes", "l": _t("Время до миграции"), "h": _t("от создания токена"), "u": _t("мин"), "e": _t("нет")}, {"t": "num", "k": "max_tokens_per_chain", "l": _t("Токенов на сеть"), "h": _t("0 — все"), "u": "", "e": _t("все")}]}]}, {"id": "filters", "i": "🧹", "t": _t("Фильтры"), "groups": [{"t": _t("📈 Прибыль"), "d": "", "rows": [{"t": "range", "k": "min_pnl_usd", "k2": "max_pnl_usd", "l": "PnL", "h": _t("прибыль за период"), "u": "$", "e": _t("нет")}, {"t": "range", "k": "min_winrate_pct", "k2": "max_winrate_pct", "l": "Winrate", "h": _t("доля прибыльных токенов"), "u": "%", "e": _t("нет")}, {"t": "num", "k": "min_pnl_pct", "l": _t("ROI от"), "h": _t("прибыль к вложенному"), "u": "%", "e": _t("нет")}]}, {"t": _t("🎯 Рост после покупки"), "d": _t("Растёт ли токен после того, как кошелёк его купил"), "rows": [{"t": "toggle", "k": "entry_only", "l": _t("Смотреть только на рост"), "h": _t("прибыль и продажи кошелька не важны")}, {"t": "num", "k": "tp_hit_pct", "l": _t("Токен вырос на"), "h": _t("от цены твоей копии"), "u": "%", "e": "50"}, {"t": "num", "k": "tp_hit_min", "l": _t("За сколько минут"), "h": _t("после его покупки, от 1 до 30"), "u": _t("мин"), "e": "5", "quick": [1, 2, 3, 5, 10, 15, 30]}, {"t": "num", "k": "min_tp_hit_share", "l": _t("Таких токенов от"), "h": _t("доля от всех, что он купил"), "u": "%", "e": _t("выкл")}, {"t": "num", "k": "entry_min_days", "l": _t("Покупал в разные дни от"), "h": _t("сколько дней из 7 были покупки"), "u": _t("дн."), "e": "2", "quick": [2, 3, 4, 5]}]}, {"t": _t("👛 Кошелёк"), "d": "", "rows": [{"t": "range", "k": "min_tokens_traded", "k2": "max_tokens_traded", "l": _t("Купил токенов"), "h": _t("за период"), "u": "", "e": _t("нет")}, {"t": "range", "k": "min_median_buy_usd", "k2": "max_median_buy_usd", "l": _t("Размер покупки"), "h": _t("обычный, медиана"), "u": "$", "e": _t("нет")}, {"t": "range", "k": "min_wallet_age_days", "k2": "max_wallet_age_days", "l": _t("Возраст кошелька"), "h": _t("от первой сделки"), "u": _t("дн"), "e": _t("нет")}, {"t": "range", "k": "min_hold_min", "k2": "max_hold_min", "l": _t("Сколько держит"), "h": _t("до первой продажи"), "u": _t("мин"), "e": _t("нет")}]}, {"t": _t("🛡 Скам"), "d": "", "rows": [{"t": "toggle", "k": "exclude_ruggers", "l": _t("Убрать раггеров"), "h": _t("продают в момент обвала")}, {"t": "num", "k": "max_rug_token_pct", "l": _t("Рагнутых токенов до"), "h": _t("рухнули одной свечой после его покупки"), "u": "%", "e": _t("нет")}, {"t": "num", "k": "max_snipe_pct", "l": _t("Покупок в первые 3 с до"), "h": _t("снайперы и бандлы, доля токенов"), "u": "%", "e": _t("нет")}]}, {"t": _t("🎯 Мои условия"), "d": _t("Сделки, которые повторил бы твой копи-бот"), "rows": [{"t": "toggle", "k": "cc_enabled", "l": _t("Учитывать мои условия"), "h": _t("оценка только по сделкам, которые подходят ниже")}, {"t": "num", "k": "cc_max_mc", "l": _t("Капа токена до"), "h": _t("в момент его покупки"), "u": "$", "e": _t("любая")}, {"t": "num", "k": "cc_max_age_min", "l": _t("Возраст токена до"), "h": _t("в момент его покупки"), "u": _t("мин"), "e": _t("любой")}]}, {"t": _t("🗃 Ещё"), "d": "", "rows": [{"t": "range", "k": "min_median_roi_pct", "k2": "max_median_roi_pct", "l": _t("Медианный ROI"), "h": _t("обычная сделка, медиана по токенам"), "u": "%", "e": _t("нет")}, {"t": "num", "k": "min_x2_exit_pct", "l": _t("Продаёт в ×2 и выше от"), "h": _t("доля его сделок"), "u": "%", "e": _t("нет")}, {"t": "num", "k": "max_best_day_pct", "l": _t("Прибыль за один день до"), "h": _t("доля от всей, против разовой удачи"), "u": "%", "e": _t("нет")}, {"t": "num", "k": "min_bigwin_pct", "l": _t("Крупная сделка: прибыль от"), "h": "", "u": "%", "e": _t("выкл")}, {"t": "num", "k": "min_bigwin_n", "l": _t("Крупных сделок от"), "h": _t("сколько штук"), "u": "", "e": "1"}, {"t": "num", "k": "min_x2_n", "l": _t("Продал в ×2, токенов от"), "h": "", "u": "", "e": _t("нет")}, {"t": "num", "k": "min_x5_n", "l": _t("Продал в ×5, токенов от"), "h": "", "u": "", "e": _t("нет")}, {"t": "num", "k": "min_x10_n", "l": _t("Продал в ×10, токенов от"), "h": "", "u": "", "e": _t("нет")}, {"t": "num", "k": "min_entry_x_med", "l": _t("Обычный рост за 24 ч от"), "h": _t("медиана пика. Нужен «Пик после покупки» в Excel"), "u": "x", "e": _t("нет")}, {"t": "num", "k": "min_entry_x2_pct", "l": _t("Выросли в ×2 за 24 ч от"), "h": _t("доля токенов. Нужен «Пик после покупки» в Excel"), "u": "%", "e": _t("нет")}, {"t": "num", "k": "min_total_cost", "l": _t("Вложил от"), "h": _t("за период, всего"), "u": "$", "e": _t("нет")}, {"t": "num", "k": "dust_usd", "l": _t("Не считать покупки меньше"), "h": "", "u": "$", "e": _t("нет")}, {"t": "num", "k": "min_trades", "l": _t("Сделок от"), "h": _t("покупки и продажи вместе"), "u": "", "e": _t("нет")}, {"t": "num", "k": "min_native_balance", "l": _t("Баланс от"), "h": _t("SOL или BNB"), "u": "SOL", "e": _t("нет")}, {"t": "num", "k": "max_no_sell_pct", "l": _t("Токенов без продаж до"), "h": _t("купил и не продал"), "u": "%", "e": _t("нет")}, {"t": "seg", "k": "fast_trade_s", "l": _t("Быстрая сделка: до"), "h": _t("от покупки до первой продажи"), "opts": [[30, _t("30 с")], [60, _t("1 мин")], [300, _t("5 мин")]]}, {"t": "range", "k": "min_fast_pct", "k2": "max_fast_pct", "l": _t("Доля быстрых сделок"), "h": "", "u": "%", "e": _t("нет")}, {"t": "seg", "k": "quick_exit_s", "l": _t("Мгновенная продажа: до"), "h": _t("от покупки до первой продажи"), "opts": [[10, _t("10 с")], [30, _t("30 с")], [60, _t("1 мин")]]}, {"t": "num", "k": "max_quick_pct", "l": _t("Мгновенных продаж до"), "h": _t("режет, только если копия на них не в плюсе"), "u": "%", "e": _t("выкл")}, {"t": "toggle", "k": "drop_inconsistent", "l": _t("Убрать девов"), "h": _t("прибыль есть, а продаж нет")}, {"t": "num", "k": "max_not_bought_pct", "l": _t("Присланных токенов до"), "h": _t("аирдропы, сам не покупал"), "u": "%", "e": _t("нет")}, {"t": "num", "k": "cc_min_buy_native", "l": _t("Его покупка от"), "h": "", "u": "SOL", "e": _t("любая")}, {"t": "toggle", "k": "cc_first_buy_only", "l": _t("Только первая покупка"), "h": _t("докупки не копировать")}, {"t": "num", "k": "cc_min_trades", "l": _t("Подходящих сделок от"), "h": _t("уже закрытых"), "u": "", "e": _t("нет")}, {"t": "num", "k": "cc_min_share_pct", "l": _t("Доля подходящих от"), "h": _t("от всех его сделок"), "u": "%", "e": _t("нет")}, {"t": "toggle", "k": "token_count_by_gmgn", "l": _t("Число токенов брать"), "h": _t("на Solana"), "on": _t("по статистике"), "off": _t("по истории")}]}]}, {"id": "strat", "i": "🧠", "t": _t("Стратегия"), "groups": [{"t": _t("Где копирую"), "d": "", "rows": [{"t": "toggle", "k": "strat_timeouts", "l": _t("Таймауты на Solana"), "h": "", "on": _t("вкл"), "off": _t("выкл")}]}, {"t": _t("Издержки копировщика"), "d": _t("Сколько копия теряет на каждой сделке"), "rows": [{"t": "num", "k": "strat_slip_in_pct", "l": _t("Проскальзывание входа"), "h": _t("копия покупает дороже"), "u": "%", "e": _t("нет")}, {"t": "num", "k": "strat_slip_out_pct", "l": _t("Проскальзывание выхода"), "h": _t("и продаёт дешевле"), "u": "%", "e": _t("нет")}, {"t": "num", "k": "strat_fee_pct", "l": _t("Комиссия"), "h": "", "u": "%", "e": _t("нет")}, {"t": "num", "k": "strat_max_slip_pct", "l": _t("Макс. проскальзывание"), "h": _t("выше — копия не пройдёт"), "u": "%", "e": _t("нет")}]}, {"t": _t("Покупка и газ · Solana"), "d": "", "rows": [{"t": "num", "k": "strat_buy_sol", "l": _t("Сумма покупки"), "h": "", "u": "SOL", "e": "$100"}, {"t": "num", "k": "strat_prio_sol", "l": _t("Priority Fee покупки"), "h": "", "u": "SOL", "e": _t("нет")}, {"t": "num", "k": "strat_tip_sol", "l": _t("Tip покупки"), "h": "Jito", "u": "SOL", "e": _t("нет")}, {"t": "num", "k": "strat_sell_prio_sol", "l": _t("Priority Fee продажи"), "h": _t("за каждую продажу"), "u": "SOL", "e": _t("нет")}, {"t": "num", "k": "strat_sell_tip_sol", "l": _t("Tip продажи"), "h": _t("за каждую продажу"), "u": "SOL", "e": _t("нет")}]}, {"t": _t("Покупка и газ · BNB"), "d": "", "rows": [{"t": "num", "k": "strat_buy_bnb", "l": _t("Сумма покупки"), "h": "", "u": "BNB", "e": "$100"}, {"t": "num", "k": "strat_prio_bnb", "l": "Gas Fee", "h": _t("за транзакцию"), "u": "BNB", "e": _t("нет")}, {"t": "num", "k": "strat_tip_bnb", "l": "Tip / Bribe", "h": _t("за транзакцию"), "u": "BNB", "e": _t("нет")}]}, {"t": _t("Другие сети"), "d": "Robinhood, Arc, Elysium", "rows": [{"t": "num", "k": "strat_gas_usd", "l": _t("Газ за транзакцию"), "h": _t("при ставке $100"), "u": "$", "e": _t("нет")}]}]}, {"id": "excel", "i": "📊", "t": "Excel", "groups": [{"t": _t("Отчёт"), "d": "", "rows": [{"t": "num", "k": "excel_cards_max", "l": _t("Досье кошельков"), "h": _t("сколько разобрать подробно"), "u": "", "e": _t("нет"), "quick": [0, 50, 100, 200, 300]}, {"t": "toggle", "k": "excel_ath", "l": _t("Пик после покупки"), "h": _t("ATH за 24 ч")}, {"t": "toggle", "k": "excel_token_age", "l": _t("Возраст токена"), "h": _t("при покупке")}]}]}, {"id": "presets", "i": "📦", "t": _t("Пресеты"), "groups": []}];
+const SCHEMA = [{"id": "search", "i": "🔎", "t": _t("Поиск"), "groups": [{"t": _t("Где ищем"), "rows": [{"t": "seg", "k": "m.chain", "l": _t("Сеть"), "opts": "chains"}, {"t": "seg", "k": "m.period", "l": _t("Период"), "opts": "periods"}]}, {"t": _t("Площадки Solana"), "d": "", "rows": [{"t": "toggle", "k": "sol_pumpfun", "l": "Pump.fun", "h": ""}, {"t": "seg", "k": "sol_meteora", "l": "Meteora", "h": _t("«без рагов» — без рагнутых токенов"), "opts": [[0, _t("выкл")], [1, _t("без рагов")], [2, _t("только etchy")]]}, {"t": "num", "k": "met_entry_mc", "l": _t("Meteora: капа при покупке до"), "h": _t("0: как общая «Капа при покупке»"), "u": "$", "e": _t("общая")}, {"t": "num", "k": "met_early_min", "l": _t("Meteora: покупатели первых"), "h": _t("после запуска пула"), "u": _t("мин"), "e": "60"}, {"t": "num", "k": "met_min_mc", "l": _t("Meteora: рагнут, если капа ниже"), "h": "", "u": "$", "e": _t("нет")}]}, {"t": _t("Какие токены брать"), "rows": [{"t": "range", "k": "min_token_market_cap", "k2": "max_token_market_cap", "l": _t("Капа токена сейчас"), "h": "", "u": "$", "e": _t("нет")}, {"t": "num", "k": "max_entry_mc", "l": _t("Капа при покупке до"), "h": _t("собирать тех, кто купил не дороже"), "u": "$", "e": _t("нет")}, {"t": "range", "k": "min_bond_minutes", "k2": "max_bond_minutes", "l": _t("Время до миграции"), "h": _t("от создания токена"), "u": _t("мин"), "e": _t("нет")}, {"t": "num", "k": "max_tokens_per_chain", "l": _t("Токенов на сеть"), "h": _t("0 — все"), "u": "", "e": _t("все")}]}]}, {"id": "filters", "i": "🧹", "t": _t("Фильтры"), "groups": [{"t": _t("📈 Прибыль"), "d": "", "rows": [{"t": "range", "k": "min_pnl_usd", "k2": "max_pnl_usd", "l": "PnL", "h": _t("прибыль за период"), "u": "$", "e": _t("нет")}, {"t": "range", "k": "min_winrate_pct", "k2": "max_winrate_pct", "l": "Winrate", "h": _t("доля прибыльных токенов"), "u": "%", "e": _t("нет")}, {"t": "num", "k": "min_pnl_pct", "l": _t("ROI от"), "h": _t("прибыль к вложенному"), "u": "%", "e": _t("нет")}, {"t": "range", "k": "min_median_roi_pct", "k2": "max_median_roi_pct", "l": _t("Медианный ROI"), "h": _t("обычная сделка, медиана по токенам"), "u": "%", "e": _t("нет")}]}, {"t": _t("🎯 Рост после покупки"), "d": _t("Растёт ли токен после того, как кошелёк его купил"), "rows": [{"t": "toggle", "k": "entry_only", "l": _t("Смотреть только на рост"), "h": _t("прибыль и продажи кошелька не важны")}, {"t": "num", "k": "tp_hit_pct", "l": _t("Токен вырос на"), "h": _t("от цены твоей копии"), "u": "%", "e": "50"}, {"t": "num", "k": "tp_hit_min", "l": _t("За сколько минут"), "h": _t("после его покупки, от 1 до 30"), "u": _t("мин"), "e": "5", "quick": [1, 2, 3, 5, 10, 15, 30]}, {"t": "num", "k": "min_tp_hit_share", "l": _t("Таких токенов от"), "h": _t("доля от всех, что он купил"), "u": "%", "e": _t("выкл")}, {"t": "num", "k": "entry_min_days", "l": _t("Покупал в разные дни от"), "h": _t("сколько дней из 7 были покупки"), "u": _t("дн."), "e": "2", "quick": [2, 3, 4, 5]}]}, {"t": _t("👛 Кошелёк"), "d": "", "rows": [{"t": "range", "k": "min_tokens_traded", "k2": "max_tokens_traded", "l": _t("Купил токенов"), "h": _t("за период"), "u": "", "e": _t("нет")}, {"t": "range", "k": "min_median_buy_usd", "k2": "max_median_buy_usd", "l": _t("Размер покупки"), "h": _t("обычный, медиана"), "u": "$", "e": _t("нет")}, {"t": "range", "k": "min_wallet_age_days", "k2": "max_wallet_age_days", "l": _t("Возраст кошелька"), "h": _t("от первой сделки"), "u": _t("дн"), "e": _t("нет")}, {"t": "range", "k": "min_hold_min", "k2": "max_hold_min", "l": _t("Сколько держит"), "h": _t("до первой продажи"), "u": _t("мин"), "e": _t("нет")}]}, {"t": _t("🛡 Скам"), "d": "", "rows": [{"t": "toggle", "k": "exclude_ruggers", "l": _t("Убрать раггеров"), "h": _t("продают в момент обвала")}, {"t": "num", "k": "max_rug_token_pct", "l": _t("Рагнутых токенов до"), "h": _t("рухнули одной свечой после его покупки"), "u": "%", "e": _t("нет")}, {"t": "num", "k": "max_snipe_pct", "l": _t("Покупок в первые 3 с до"), "h": _t("снайперы и бандлы, доля токенов"), "u": "%", "e": _t("нет")}]}, {"t": _t("🎯 Мои условия"), "d": _t("Сделки, которые повторил бы твой копи-бот"), "rows": [{"t": "toggle", "k": "cc_enabled", "l": _t("Учитывать мои условия"), "h": _t("оценка только по сделкам, которые подходят ниже")}, {"t": "num", "k": "cc_max_mc", "l": _t("Капа токена до"), "h": _t("в момент его покупки"), "u": "$", "e": _t("любая")}, {"t": "num", "k": "cc_max_age_min", "l": _t("Возраст токена до"), "h": _t("в момент его покупки"), "u": _t("мин"), "e": _t("любой")}]}, {"t": _t("🗃 Ещё"), "d": "", "rows": [{"t": "num", "k": "min_x2_exit_pct", "l": _t("Продаёт в ×2 и выше от"), "h": _t("доля его сделок"), "u": "%", "e": _t("нет")}, {"t": "num", "k": "max_best_day_pct", "l": _t("Прибыль за один день до"), "h": _t("доля от всей, против разовой удачи"), "u": "%", "e": _t("нет")}, {"t": "num", "k": "min_bigwin_pct", "l": _t("Крупная сделка: прибыль от"), "h": "", "u": "%", "e": _t("выкл")}, {"t": "num", "k": "min_bigwin_n", "l": _t("Крупных сделок от"), "h": _t("сколько штук"), "u": "", "e": "1"}, {"t": "num", "k": "min_x2_n", "l": _t("Продал в ×2, токенов от"), "h": "", "u": "", "e": _t("нет")}, {"t": "num", "k": "min_x5_n", "l": _t("Продал в ×5, токенов от"), "h": "", "u": "", "e": _t("нет")}, {"t": "num", "k": "min_x10_n", "l": _t("Продал в ×10, токенов от"), "h": "", "u": "", "e": _t("нет")}, {"t": "num", "k": "min_entry_x_med", "l": _t("Обычный рост за 24 ч от"), "h": _t("медиана пика. Нужен «Пик после покупки» в Excel"), "u": "x", "e": _t("нет")}, {"t": "num", "k": "min_entry_x2_pct", "l": _t("Выросли в ×2 за 24 ч от"), "h": _t("доля токенов. Нужен «Пик после покупки» в Excel"), "u": "%", "e": _t("нет")}, {"t": "num", "k": "min_total_cost", "l": _t("Вложил от"), "h": _t("за период, всего"), "u": "$", "e": _t("нет")}, {"t": "num", "k": "dust_usd", "l": _t("Не считать покупки меньше"), "h": "", "u": "$", "e": _t("нет")}, {"t": "num", "k": "min_trades", "l": _t("Сделок от"), "h": _t("покупки и продажи вместе"), "u": "", "e": _t("нет")}, {"t": "num", "k": "min_native_balance", "l": _t("Баланс от"), "h": _t("SOL или BNB"), "u": "SOL", "e": _t("нет")}, {"t": "num", "k": "max_no_sell_pct", "l": _t("Токенов без продаж до"), "h": _t("купил и не продал"), "u": "%", "e": _t("нет")}, {"t": "seg", "k": "fast_trade_s", "l": _t("Быстрая сделка: до"), "h": _t("от покупки до первой продажи"), "opts": [[30, _t("30 с")], [60, _t("1 мин")], [300, _t("5 мин")]]}, {"t": "range", "k": "min_fast_pct", "k2": "max_fast_pct", "l": _t("Доля быстрых сделок"), "h": "", "u": "%", "e": _t("нет")}, {"t": "seg", "k": "quick_exit_s", "l": _t("Мгновенная продажа: до"), "h": _t("от покупки до первой продажи"), "opts": [[10, _t("10 с")], [30, _t("30 с")], [60, _t("1 мин")]]}, {"t": "num", "k": "max_quick_pct", "l": _t("Мгновенных продаж до"), "h": _t("режет, только если копия на них не в плюсе"), "u": "%", "e": _t("выкл")}, {"t": "toggle", "k": "drop_inconsistent", "l": _t("Убрать девов"), "h": _t("прибыль есть, а продаж нет")}, {"t": "num", "k": "max_not_bought_pct", "l": _t("Присланных токенов до"), "h": _t("аирдропы, сам не покупал"), "u": "%", "e": _t("нет")}, {"t": "num", "k": "cc_min_buy_native", "l": _t("Его покупка от"), "h": "", "u": "SOL", "e": _t("любая")}, {"t": "toggle", "k": "cc_first_buy_only", "l": _t("Только первая покупка"), "h": _t("докупки не копировать")}, {"t": "num", "k": "cc_min_trades", "l": _t("Подходящих сделок от"), "h": _t("уже закрытых"), "u": "", "e": _t("нет")}, {"t": "num", "k": "cc_min_share_pct", "l": _t("Доля подходящих от"), "h": _t("от всех его сделок"), "u": "%", "e": _t("нет")}, {"t": "toggle", "k": "token_count_by_gmgn", "l": _t("Число токенов брать"), "h": _t("на Solana"), "on": _t("по статистике"), "off": _t("по истории")}]}]}, {"id": "strat", "i": "🧠", "t": _t("Стратегия"), "groups": [{"t": _t("Где копирую"), "d": "", "rows": [{"t": "toggle", "k": "strat_timeouts", "l": _t("Таймауты на Solana"), "h": "", "on": _t("вкл"), "off": _t("выкл")}]}, {"t": _t("Издержки копировщика"), "d": _t("Сколько копия теряет на каждой сделке"), "rows": [{"t": "num", "k": "strat_slip_in_pct", "l": _t("Проскальзывание входа"), "h": _t("копия покупает дороже"), "u": "%", "e": _t("нет")}, {"t": "num", "k": "strat_slip_out_pct", "l": _t("Проскальзывание выхода"), "h": _t("и продаёт дешевле"), "u": "%", "e": _t("нет")}, {"t": "num", "k": "strat_fee_pct", "l": _t("Комиссия"), "h": "", "u": "%", "e": _t("нет")}, {"t": "num", "k": "strat_max_slip_pct", "l": _t("Макс. проскальзывание"), "h": _t("выше — копия не пройдёт"), "u": "%", "e": _t("нет")}]}, {"t": _t("Покупка и газ · Solana"), "d": "", "rows": [{"t": "num", "k": "strat_buy_sol", "l": _t("Сумма покупки"), "h": "", "u": "SOL", "e": "$100"}, {"t": "num", "k": "strat_prio_sol", "l": _t("Priority Fee покупки"), "h": "", "u": "SOL", "e": _t("нет")}, {"t": "num", "k": "strat_tip_sol", "l": _t("Tip покупки"), "h": "Jito", "u": "SOL", "e": _t("нет")}, {"t": "num", "k": "strat_sell_prio_sol", "l": _t("Priority Fee продажи"), "h": _t("за каждую продажу"), "u": "SOL", "e": _t("нет")}, {"t": "num", "k": "strat_sell_tip_sol", "l": _t("Tip продажи"), "h": _t("за каждую продажу"), "u": "SOL", "e": _t("нет")}]}, {"t": _t("Покупка и газ · BNB"), "d": "", "rows": [{"t": "num", "k": "strat_buy_bnb", "l": _t("Сумма покупки"), "h": "", "u": "BNB", "e": "$100"}, {"t": "num", "k": "strat_prio_bnb", "l": "Gas Fee", "h": _t("за транзакцию"), "u": "BNB", "e": _t("нет")}, {"t": "num", "k": "strat_tip_bnb", "l": "Tip / Bribe", "h": _t("за транзакцию"), "u": "BNB", "e": _t("нет")}]}, {"t": _t("Другие сети"), "d": "Robinhood, Arc, Elysium", "rows": [{"t": "num", "k": "strat_gas_usd", "l": _t("Газ за транзакцию"), "h": _t("при ставке $100"), "u": "$", "e": _t("нет")}]}]}, {"id": "excel", "i": "📊", "t": "Excel", "groups": [{"t": _t("Отчёт"), "d": "", "rows": [{"t": "num", "k": "excel_cards_max", "l": _t("Досье кошельков"), "h": _t("сколько разобрать подробно"), "u": "", "e": _t("нет"), "quick": [0, 50, 100, 200, 300]}, {"t": "toggle", "k": "excel_ath", "l": _t("Пик после покупки"), "h": _t("ATH за 24 ч")}, {"t": "toggle", "k": "excel_token_age", "l": _t("Возраст токена"), "h": _t("при покупке")}]}]}, {"id": "presets", "i": "📦", "t": _t("Пресеты"), "groups": []}];
 const tg = window.Telegram && window.Telegram.WebApp;
 const inTG = !!(tg && tg.platform && tg.platform !== "unknown");
 // Telegram на ПК не даёт мини-приложениям читать буфер — кнопку там не показываем, в поле подсказка Ctrl+V
@@ -2597,31 +2601,42 @@ function money(v){ const n = num(v); if (!n) return null; if (n >= 1e6) return "
 const T = id => SCHEMA.find(t => t.id === id) || {groups: []};
 const FILTER_GROUPS = T("filters").groups;
 // Что показать в «Фильтрах»: основное — по разделам, остальное — в «Ещё» (сразу видны только включённые, выключенные по кнопке).
-// Строка, которая сейчас ничего не делает, не показывается. Solana парсится из своей базы: DEAD_BASE там не работают.
+// Строка, которая сейчас ничего не делает, стоит на своём месте бледной, с пометкой почему (bart 24.12). Solana парсится из своей базы: DEAD_BASE там не работают.
 // «Смотреть только на рост» выключает DEAD_GROWTH (в боте ENTRY_ONLY_OFF). Значения в пресете при этом не меняются.
 const DEAD_BASE = ["min_native_balance", "max_not_bought_pct", "drop_inconsistent", "token_count_by_gmgn"];
 const DEAD_GROWTH = ["min_pnl_usd", "min_winrate_pct", "min_pnl_pct", "min_median_roi_pct", "min_x2_exit_pct", "max_best_day_pct", "min_bigwin_pct", "min_bigwin_n",
   "min_x2_n", "min_x5_n", "min_x10_n", "min_entry_x_med", "min_entry_x2_pct", "min_total_cost", "min_trades", "min_hold_min", "max_no_sell_pct", "fast_trade_s", "min_fast_pct",
   "quick_exit_s", "max_quick_pct", "exclude_ruggers", "cc_first_buy_only", "cc_min_trades", "cc_min_share_pct"];
-const BASIC = ["min_pnl_usd", "min_winrate_pct", "min_pnl_pct"];   // на виду всегда, даже когда не действуют (bart)
 const onSol = () => cur["m.chain"] === "sol", growthOn = () => onSol() && !!num(cur.entry_only);
-function rowLive(k){
-  if (k === "entry_only") return onSol();
-  if (k === "entry_min_days") return growthOn();
-  if (k.startsWith("cc_") && k !== "cc_enabled" && !num(cur.cc_enabled)) return false;
-  return !(onSol() && DEAD_BASE.includes(k)) && !(growthOn() && DEAD_GROWTH.includes(k));
+function whyOff(k){   // почему фильтр сейчас не действует; "" — действует
+  if (k === "entry_only") return onSol() ? "" : _t("Только на Solana");
+  if (k === "entry_min_days") return growthOn() ? "" : _t("Только вместе со «Смотреть только на рост»");
+  if (onSol() && DEAD_BASE.includes(k)) return _t("Не действует на Solana");
+  if (growthOn() && DEAD_GROWTH.includes(k)) return _t("Не действует, пока включено «Смотреть только на рост»");
+  if (k.startsWith("cc_") && k !== "cc_enabled" && !num(cur.cc_enabled)) return _t("Не действует, пока выключены «Мои условия»");
+  return "";
 }
+const rowLive = k => !whyOff(k);
+// «от» с таким большим минусом — это «без ограничения». Показываем «любой», само значение в пресете не меняем.
+// При 0 эти два фильтра работают: отсеивают минус.
+const ANY_FROM = {min_pnl_usd: -1e6, min_pnl_pct: -100};
+const isAny = (k, o) => k in ANY_FROM && num((o || cur)[k]) <= ANY_FROM[k];
+const isSet = k => !!num(cur[k]) && !isAny(k);
+const fldVal = k => isSet(k) ? String(cur[k]) : "";
+const fldPh = (k, ph) => k in ANY_FROM ? (isAny(k) ? _t("любой") : "0") : ph || _t("нет");
 const ON_BY = {fast_trade_s: ["min_fast_pct", "max_fast_pct"], quick_exit_s: ["max_quick_pct"], min_bigwin_n: ["min_bigwin_pct"]};
-const rowOn = r => (ON_BY[r.k] || [r.k, r.k2]).some(k => k && num(cur[k]));
+const rowOn = r => (ON_BY[r.k] || [r.k, r.k2]).some(k => k && isSet(k));
 const isExtra = g => g.t === _t("🗃 Ещё");
 let moreAll = false, moreKeep = new Set();   // moreKeep: очищенное поле не пропадает, пока открыт раздел
-const filterGroups = () => FILTER_GROUPS.map(g => Object.assign({}, g, {rows: g.rows.filter(r => rowLive(r.k) || BASIC.includes(r.k))},
-  g.t.includes(_t("Прибыль")) && growthOn() ? {d: _t("Включено «Смотреть только на рост»: эти фильтры сейчас не действуют")} : {})).filter(g => g.rows.length);
-const subName = g => { const c = groupCount(g), n = isExtra(g) ? g.rows.filter(rowOn).length : 0;
+// весь раздел выключен по одной причине — пишем её один раз под заголовком, а не в каждой строке
+const filterGroups = () => FILTER_GROUPS.map(g => { const w = new Set(g.rows.map(r => whyOff(r.k))), why = w.size === 1 ? [...w][0] : "";
+  return why ? Object.assign({}, g, {d: why, one: true}) : g; });
+const rowOnLive = r => rowLive(r.k) && rowOn(r);
+const subName = g => { const c = groupCount(g), n = isExtra(g) ? g.rows.filter(rowOnLive).length : 0;
   return g.t.replace(/^\S+\s/, "") + (isExtra(g) ? (n ? ` ${_t("· включено {0}", n)}` : "") : c ? ` · ${c}` : ""); };
 function extraHTML(g){
-  g.rows.filter(rowOn).forEach(r => moreKeep.add(r.k));
-  const on = g.rows.filter(r => moreKeep.has(r.k)), off = g.rows.filter(r => !moreKeep.has(r.k));
+  g.rows.filter(rowOnLive).forEach(r => moreKeep.add(r.k));
+  const isOn = r => moreKeep.has(r.k) && rowLive(r.k), on = g.rows.filter(isOn), off = g.rows.filter(r => !isOn(r));
   return (on.length ? groupHTML(Object.assign({}, g, {t: _t("🗃 Включённые"), rows: on})) : "")
     + (!off.length ? "" : moreAll ? groupHTML(Object.assign({}, g, {t: _t("🗃 Выключенные"), rows: off})) : `<button class="cta ghost" data-moreall="1" style="margin-top:14px">${_t("Показать выключенные ({0})", off.length)}</button>`);
 }
@@ -2640,7 +2655,8 @@ function valText(k, v){
   const r = findRow(k); if (!r) return String(v);
   if (r.t === "toggle") return r.on ? (num(v) ? r.on : r.off) : (num(v) ? _t("вкл") : _t("выкл"));
   if (r.t === "seg"){ const o = optsOf(r).find(o => String(o[0]) === String(v)); return o ? o[1] : String(v); }
-  if (!num(v)) return r.e || _t("нет");
+  if (k in ANY_FROM && num(v) <= ANY_FROM[k]) return _t("любой");
+  if (!num(v)) return k in ANY_FROM ? "0" : r.e || _t("нет");
   if (r.u === "$") return money(v);
   return fmtN(v) + (r.u ? (r.u === "%" ? "%" : " " + r.u) : "");
 }
@@ -2663,7 +2679,7 @@ function scrCount(s){
     + (s === "presets" ? ops.length + Object.keys(renames).length + (presetChanged() ? 1 : 0) + (saveAsName ? 1 : 0) : 0);
 }
 const groupCount = g => changedKeys().filter(k => g.rows.some(r => r.k === k || r.k2 === k)).length;
-const activeIn = g => g.rows.filter(r => r.t === "range" ? (num(cur[r.k]) || num(cur[r.k2])) : r.t === "num" ? num(cur[r.k]) : false).length;
+const activeIn = g => g.rows.filter(r => rowLive(r.k) && (r.t === "range" ? (isSet(r.k) || isSet(r.k2)) : r.t === "num" ? isSet(r.k) : false)).length;
 
 function warnings(r){
   const w = [];
@@ -2692,11 +2708,12 @@ function wasLine(r){
   return `<div class="was">${_t("было: {0}", esc(r.t === "range" ? valText(r.k, base[r.k]) + " – " + valText(r.k2, base[r.k2]) : valText(r.k, base[r.k])))}</div>`;
 }
 function fld(k, u, ph, pfx, cls, bc){
-  const v = num(cur[k]) ? String(cur[k]) : "";
+  const v = fldVal(k);
   const bad = k === "strat_gas_usd" && num(cur[k]) > 1;
-  return `<label class="fld ${cls || ""}${bad ? " err" : ""}">${pfx ? esc(pfx) : ""}${u === "$" ? "$" : ""}<input data-k="${k}" type="text" inputmode="decimal" placeholder="${esc(ph || _t("нет"))}" value="${esc(v)}" aria-label="${esc(labelOf(k))}">${u && u !== "$" ? `<span class="u">${esc(u)}</span>` : ""}${bc ? `<span class="bcn" data-bc="${k}"></span>` : ""}</label>`;
+  return `<label class="fld ${cls || ""}${bad ? " err" : ""}">${pfx ? esc(pfx) : ""}${u === "$" ? "$" : ""}<input data-k="${k}" type="text" inputmode="decimal" placeholder="${esc(fldPh(k, ph))}" value="${esc(v)}" aria-label="${esc(labelOf(k))}">${u && u !== "$" ? `<span class="u">${esc(u)}</span>` : ""}${bc ? `<span class="bcn" data-bc="${k}"></span>` : ""}</label>`;
 }
-function rowHTML(r){
+function rowHTML(r, one){
+  const why = whyOff(r.k);
   const ch = (r.t === "range" ? [r.k, r.k2] : [r.k]).some(k => String(cur[k]) !== String(base[k]));
   const head = (right) => `<div class="rh"><div class="rl"><b>${esc(r.l)}</b>${r.h ? `<span>${esc(r.h)}</span>` : ""}</div>${right || ""}</div>`;
   let body = "";
@@ -2716,9 +2733,9 @@ function rowHTML(r){
   } else if (r.t === "seg"){
     body = head("") + `<div class="seg">${optsOf(r).map(([v, l]) => `<button data-s="${r.k}" data-v="${esc(v)}" class="${String(cur[r.k]) === String(v) ? "on" : ""}">${esc(l)}</button>`).join("")}</div>`;
   }
-  return `<div class="row${ch ? " ch" : ""}" data-row="${r.k}">${body}<div data-wx>${wasLine(r)}</div><div data-wr>${warnHTML(r)}</div></div>`;
+  return `<div class="row${ch ? " ch" : ""}${why ? " off" : ""}" data-row="${r.k}">${body}${why && !one ? `<div class="offn">${esc(why)}</div>` : ""}<div data-wx>${wasLine(r)}</div><div data-wr>${warnHTML(r)}</div></div>`;
 }
-const groupHTML = (g, cnt) => `<div class="sec">${esc(g.t.replace(/^\S+\s/, m => /[A-Za-zА-Яа-я]/.test(m) ? m : ""))}${cnt ? `<i>${cnt}</i>` : ""}</div>${g.d ? `<div class="sdesc">${esc(g.d)}</div>` : ""}<div class="card">${g.rows.map(rowHTML).join("")}</div>`;
+const groupHTML = (g, cnt) => `<div class="sec">${esc(g.t.replace(/^\S+\s/, m => /[A-Za-zА-Яа-я]/.test(m) ? m : ""))}${cnt ? `<i>${cnt}</i>` : ""}</div>${g.d ? `<div class="sdesc">${esc(g.d)}</div>` : ""}<div class="card">${g.rows.map(r => rowHTML(r, g.one)).join("")}</div>`;
 
 // back: true — подэкран главной (кнопка «назад»), "tab" — корень вкладки нижнего меню (без «назад»: есть меню), пусто — главная.
 // noPill — без выбора пресета: на Стратегии, Слежке и Ончейне пресет ни на что не влияет.
@@ -2765,7 +2782,7 @@ window.addEventListener("resize", () => fitHollow());
 function homeHTML(){
   const chains = optsOf(findRow("m.chain")), periods = optsOf(findRow("m.period"));
   const cName = {sol: "Solana", bsc: "BNB", robinhood: "Robinhood", arc: "Arc", elysium: "Elysium", all: _t("Все сети")}[cur["m.chain"]] || cur["m.chain"];
-  const nf = filterGroups().reduce((a, g) => a + g.rows.filter(r => rowLive(r.k) && rowOn(r)).length, 0);
+  const nf = filterGroups().reduce((a, g) => a + g.rows.filter(rowOnLive).length, 0);
   const tick = {sol: "SOL", bsc: "BNB", robinhood: "RH", arc: "ARC", elysium: "ELY"}[cur["m.chain"]] || "";
   const gk = cur["m.chain"] === "bsc" ? ["bnb", "BNB"] : ["sol", "SOL"];
   const gas = num(cur["strat_prio_" + gk[0]]) + num(cur["strat_tip_" + gk[0]]), gbuy = num(cur["strat_buy_" + gk[0]]);
@@ -2796,7 +2813,7 @@ function filtersHTML(){
   if (!ex){ moreAll = false; moreKeep.clear(); }
   return topHTML(_t("Фильтры"), true) + `<div class="dk dkf"><div class="dl"><div class="subtabs">${FG.map(x =>
       `<button class="chip${x.t === g.t ? " on" : ""}" data-sub="${esc(x.t)}">${esc(subName(x))}</button>`).join("")}</div></div><div class="dr">`
-    + (ex ? extraHTML(g) : groupHTML(g, !g.rows.some(r => rowLive(r.k)) ? _t("не действуют") : activeIn(g) ? `${_t("{0} активно", activeIn(g))}` : "")) + `</div></div>`;
+    + (ex ? extraHTML(g) : groupHTML(g, activeIn(g) ? `${_t("{0} активно", activeIn(g))}` : "")) + `</div></div>`;
 }
 function usdBig(v){
   const n = num(v); if (!n) return "—";
@@ -3863,7 +3880,7 @@ document.addEventListener("click", e => {
     bootEmpty(_t("Ты вышел<br><br>Войти снова: кнопка «Web App» в боте")); }
 });
 // метка сборки: видно внизу «Ещё» и в консоли — сразу понятно, открылась ли новая версия, а не старая из кэша
-const BUILD = "24.12 · 06:00";
+const BUILD = "24.12 · 14:20";
 try { console.log("LUPA build", BUILD); } catch (e) {}
 let MORE_F = (() => { try { return localStorage.getItem("more_f") || ""; } catch (e) { return ""; } })();   // открытая папка «Ещё»
 const MORE_DIRS = () => {
@@ -3889,7 +3906,7 @@ function moreHTML(){ const z = zoomGet(), D = MORE_DIRS(), f = D.find(x => x.k =
   return `${h}<div class="foot">${_t("сборка {0}", esc(BUILD))}</div>`; }
 function presetSummary(v){
   const parts = [];
-  if (num(v.min_pnl_usd)) parts.push(`${_t("PnL от {0}", money(v.min_pnl_usd))}`);
+  if (num(v.min_pnl_usd) > 0) parts.push(`${_t("PnL от {0}", money(v.min_pnl_usd))}`);
   if (num(v.min_winrate_pct)) parts.push(`${_t("WR от {0}%", fmtN(v.min_winrate_pct))}`);
   if (num(v.min_tokens_traded) || num(v.max_tokens_traded)) parts.push(`${_t("токенов {0}–{1}", fmtN(v.min_tokens_traded) || "0", num(v.max_tokens_traded) ? fmtN(v.max_tokens_traded) : "∞")}`);
   if (num(v.cc_max_mc)) parts.push(`${_t("капа до {0}", money(v.cc_max_mc))}`);
@@ -4069,7 +4086,8 @@ function refreshRow(k){
     const big = el.querySelector(`[data-big="${r.k}"]`); if (big) big.textContent = num(cur[r.k]) ? `${_t("от {0}%", fmtN(cur[r.k]))}` : _t("любой");
     const sl = el.querySelector(`[data-sl="${r.k}"]`); if (sl && document.activeElement !== sl){ sl.value = num(cur[r.k]); } if (sl) sl.style.setProperty("--p", num(cur[r.k]) + "%");
     el.querySelectorAll(`[data-q="${r.k}"]`).forEach(c => c.classList.toggle("on", Number(c.dataset.v) === num(cur[r.k])));
-    const inp = el.querySelector(`input[data-k="${r.k}"]`); if (inp && document.activeElement !== inp && inp.type !== "checkbox") inp.value = num(cur[r.k]) ? String(cur[r.k]) : "";
+    const inp = el.querySelector(`input[data-k="${r.k}"]`); if (inp && document.activeElement !== inp && inp.type !== "checkbox") inp.value = fldVal(r.k);
+    if (inp && r.k in ANY_FROM) inp.placeholder = fldPh(r.k);
     const f = el.querySelector(`input[data-k="strat_gas_usd"]`); if (f) f.closest(".fld").classList.toggle("err", num(cur.strat_gas_usd) > 1);
   }
   const pf = document.querySelector('[data-row="sol_pumpfun"] [data-wr]'); if (pf) pf.innerHTML = warnHTML(findRow("sol_pumpfun"));
@@ -4302,7 +4320,7 @@ document.addEventListener("input", e => {
   } else {
     let s = i.value.replace(",", ".").replace(/[^\d.]/g, ""); const p = s.split("."); if (p.length > 2) s = p[0] + "." + p.slice(1).join("");
     if (s !== i.value) i.value = s;
-    cur[k] = s === "" || isNaN(Number(s)) ? 0 : Number(s);
+    cur[k] = s === "" || isNaN(Number(s)) ? (isAny(k, base) ? base[k] : 0) : Number(s);   // стёр, пока не сохранилось, — снова «любой»; потом 0: минус бот от окна не берёт
   }
   if (screen === "filters" && ["entry_only", "cc_enabled"].includes(k)) render(true); else refreshRow(k);   // от них зависит, какие строки видны
   asQueue(i.type === "checkbox" ? 300 : 1000);   // число — когда перестал печатать
