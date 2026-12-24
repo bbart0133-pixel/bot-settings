@@ -937,7 +937,7 @@ body.xlopen{overflow:hidden}
 .xl-th button.on{background:var(--chip);color:var(--text)}
 .xl-wrap.xdk{background:#0c1111}
 .xl-plat{display:inline-block;width:16px;height:16px;margin-right:5px;vertical-align:-3px}.xl-plat svg{display:block}
-.xl-mig{display:inline-block;width:14px;height:14px;margin-left:5px;vertical-align:-3px;cursor:help}.xl-mig svg{display:block}
+.xl-mig{display:inline-block;width:14px;height:14px;margin-right:5px;vertical-align:-3px;cursor:help}.xl-mig svg{display:block}
 /* тема таблицы «Бирюзовая»: чёрный фон, сетка и заголовки с бирюзой */
 .xl-wrap.xtif{background:#050909}
 .xtif .xl{color:#e3efed}
@@ -1950,6 +1950,10 @@ const _EN = {
   "Главная": "Home",
   "Сохранить ({0})": "Save ({0})",
   "{0} тыс.": "{0}K",
+  "посчитаю кошельки после парса": "will count wallets after the scan",
+  "считаю кошельки…": "counting wallets…",
+  "не получилось посчитать кошельки": "couldn't count wallets",
+  "бот не отвечает, пробую ещё раз": "the bot isn't responding, retrying",
   ", он убрал {0}": ", it cut {0}",
   "после этого фильтра и всех выше осталось {0} кошельков{1}": "{0#wallet|wallets} left after this filter and all above it{1}",
   "на проверку роста": "to price check",
@@ -3895,7 +3899,7 @@ document.addEventListener("click", e => {
     bootEmpty(_t("Ты вышел<br><br>Войти снова: кнопка «Web App» в боте")); }
 });
 // метка сборки: видно внизу «Ещё» и в консоли — сразу понятно, открылась ли новая версия, а не старая из кэша
-const BUILD = "24.12 · 16:00";
+const BUILD = "24.12 · 18:00";
 try { console.log("LUPA build", BUILD); } catch (e) {}
 let MORE_F = (() => { try { return localStorage.getItem("more_f") || ""; } catch (e) { return ""; } })();   // открытая папка «Ещё»
 const MORE_DIRS = () => {
@@ -4123,7 +4127,7 @@ function updateDock(){
 // фильтры — у кнопок периода, в поле «от» каждого фильтра (по цепочке сверху вниз) и на «Сохранить». Только SOL и BNB (Flap).
 const BC_ROWS = ["min_pnl_usd", "min_winrate_pct", "min_pnl_pct", "min_x2_n", "min_x5_n", "min_x10_n", "min_tokens_traded", "min_total_cost", "min_trades", "min_wallet_age_days"];
 const BC_KEYS = BC_ROWS.concat(["max_pnl_usd", "max_winrate_pct", "max_tokens_traded", "max_wallet_age_days", "entry_only"]);
-const BC = {r: null, key: "", tm: 0};
+const BC = {r: null, key: "", tm: 0, st: ""};   // st — почему числа ещё нет
 const bcOn = () => !!(P.sa && P.sk && ["sol", "bsc"].includes(cur["m.chain"]));
 const bcK = x => x >= 10000 ? Math.round(x / 1000) + "K" : x >= 1000 ? (Math.round(x / 100) / 10).toLocaleString(_ln) + "K" : String(x);   // в поле — коротко
 const bcFmt = x => x >= 10000 ? `${_t("{0} тыс.", Math.round(x / 1000))}` : x >= 1000 ? `${_t("{0} тыс.", (Math.round(x / 100) / 10).toLocaleString(_ln))}` : String(x);
@@ -4137,10 +4141,13 @@ async function bcLoad(){
   const key = bcKey(), [ch, per, f] = JSON.parse(key);
   try {
     const r = await (await fetch(P.sa + "/api/basecount?ch=" + ch + "&per=" + encodeURIComponent(per) + "&f=" + encodeURIComponent(JSON.stringify(f)) + "&k=" + encodeURIComponent(P.sk || ""), {cache: "no-store"})).json();
-    if (r.wait){ clearTimeout(BC.tm); BC.tm = setTimeout(bcLoad, 2000); return; }   // бот собирает таблицу (первый раз ~несколько секунд)
+    if (r.wait){ BC.st = r.parse ? _t("посчитаю кошельки после парса") : _t("считаю кошельки…"); bcPaint(); clearTimeout(BC.tm); BC.tm = setTimeout(bcLoad, 2000); return; }   // бот собирает таблицу (первый раз ~несколько секунд)
     if (bcKey() !== key) return;          // пока ждали, поменяли фильтр — уже стоит новый запрос
-    BC.key = key; BC.r = r.ok ? r : null;
-  } catch (e) { BC.key = key; BC.r = null; }
+    BC.key = key; BC.r = r.ok ? r : null; BC.st = r.ok ? "" : _t("не получилось посчитать кошельки");
+  } catch (e) {                           // бот перезапускается — не бросаем, пробуем ещё
+    if (bcKey() !== key) return;
+    BC.r = null; BC.st = _t("бот не отвечает, пробую ещё раз"); clearTimeout(BC.tm); BC.tm = setTimeout(bcLoad, 5000);
+  }
   bcPaint();
 }
 function bcPaint(){
@@ -4152,7 +4159,7 @@ function bcPaint(){
   });
   document.querySelectorAll("[data-bcp]").forEach(el => { el.textContent = r && r.per ? bcFmt(r.per[el.dataset.bcp] || 0) : ""; });
   const l = document.querySelector("[data-bcl]");
-  if (l) l.innerHTML = r ? `<span class="dot"></span><span>${_t("{0} <b>≈ {1}</b> кошельков{2}", r.growth ? _t("на проверку роста") : _t("подходит"), bcFmt(r.final), cur["m.chain"] === "bsc" && r.old ? ` ${_t("· ещё {0} с историей до базы", bcFmt(r.old))}` : "")}</span>` : "";
+  if (l) l.innerHTML = r ? `<span class="dot"></span><span>${_t("{0} <b>≈ {1}</b> кошельков{2}", r.growth ? _t("на проверку роста") : _t("подходит"), bcFmt(r.final), cur["m.chain"] === "bsc" && r.old ? ` ${_t("· ещё {0} с историей до базы", bcFmt(r.old))}` : "")}</span>` : bcOn() && BC.st ? `<span>${BC.st}</span>` : "";
   const b = document.getElementById("bsn"); if (b) b.textContent = r ? bcFmt(r.final) : "";
 }
 function openRun(){
@@ -6930,7 +6937,7 @@ function xlHTML(){
           if (la){ const cop = copCol >= 0 && r[copCol] ? String(r[copCol].t || "") : "";
             v = `<span class="xl-pk${lpk.has(la) ? " on" : ""}" data-xlpick="${la}" title="${_t("в мой список")}">${lpk.has(la) ? "☑" : "☐"}</span><span class="xl-ld" data-xllead="${la}" data-xlc="${esc(cop)}" title="${_t("вся история лидера и его копитрейдеры")}">▸</span>${v}`; } }
       }
-      if (mig) v += XL_MIG;
+      if (mig) v = XL_MIG + v;                 // перед названием: в конце длинного его съедало многоточие
       if (plat && c && ci === 0){ v = XL_PLAT[plat] + v; sty.push(`outline:1.5px solid ${XL_PLAT_C[plat]};outline-offset:-2px`); }
       if (plat && ci === lpCol) v = XL_PLAT[plat] + (plat === "pump" ? "Pump.fun" : "Meteora");
       t += `<td class="${cls.join(" ")}" style="${sty.join(";")}"${isHead ? ` data-xlsort="${ci}"` : ""}>${v}</td>`;
