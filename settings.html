@@ -2100,6 +2100,7 @@ const _EN = {
   "Обычно 1–3 минуты": "Usually 1–3 minutes",
   "Данные этого поиска устарели (старше недели) — запусти поиск заново.": "This search is outdated (over a week old). Run it again.",
   "Не получилось загрузить сделки с сервера.": "Failed to load trades from the server.",
+  "Всё подряд с выходами 8kCL:": "Copy everything with 8kCL exits:",
   "Всё подряд без фильтров:": "Copy everything, no filters:",
   "Надёжной стратегии нет": "No reliable strategy",
   "Копировать не стоит": "Not worth copying",
@@ -2135,12 +2136,17 @@ const _EN = {
   "надёжной нет": "none reliable",
   "не копировать": "don't copy",
   "обычный": "standard",
+  "· не проверено": "· not verified",
   "(из др. поиска)": "(from another search)",
   "в Blizz: {0}{1}": "in Blizz: {0}{1}",
   "Ничего не нашёл по «{0}».": "Nothing found for “{0}”.",
-  "{0}Пачка · {1} кош.": "{0}Cluster · {1#wallet|wallets}",
+  "Список": "List",
+  "Пачка": "Cluster",
+  "{0}{1} · {2} кош.": "{0}{1} · {2} wallets",
   "· общих токенов {0} из {1}": "· {0} of {1} tokens shared",
   "· похоже на одного оператора": "· likely one operator",
+  "→ Надёжной стратегии нет ни у кого из списка": "→ No wallet on the list has a reliable strategy",
+  "→ Лучший по цифрам: <b>{0}<\/b>": "→ Best by the numbers: <b>{0}<\/b>",
   "→ Копируй <b>{0}<\/b>: раньше заходит и/или меньше плохих сделок": "→ Copy <b>{0}<\/b>: it gets in earlier and/or has fewer bad trades",
   "Удалить поиск?": "Delete this search?",
   "Кошелёк можно будет проверить заново": "You can analyze the wallet again later",
@@ -3899,7 +3905,7 @@ document.addEventListener("click", e => {
     bootEmpty(_t("Ты вышел<br><br>Войти снова: кнопка «Web App» в боте")); }
 });
 // метка сборки: видно внизу «Ещё» и в консоли — сразу понятно, открылась ли новая версия, а не старая из кэша
-const BUILD = "24.12 · 18:00";
+const BUILD = "24.12 · 21:30";
 try { console.log("LUPA build", BUILD); } catch (e) {}
 let MORE_F = (() => { try { return localStorage.getItem("more_f") || ""; } catch (e) { return ""; } })();   // открытая папка «Ещё»
 const MORE_DIRS = () => {
@@ -5276,7 +5282,7 @@ async function stLoadSim(d){
   if (screen === "strat") render(true);
 }
 function xVerdict(D){
-  const pk = D.pk, base = D.b != null ? ` ${_t("Всё подряд без фильтров:")} <b class="${xCls(D.b)}">${xUsd(D.b)}</b>.` : "";
+  const pk = D.pk, base = D.b != null ? ` ${D.bo ? _t("Всё подряд с выходами 8kCL:") : _t("Всё подряд без фильтров:")} <b class="${xCls(D.b)}">${xUsd(D.b)}</b>.` : "";
   const cap = s => esc(xBot(s).replace(/^./, c => c.toUpperCase()));
   if (pk.w) return `<div class="x-card x-vd x-w"><div class="x-vt">${xSq("var(--x-warn)")}${_t("Надёжной стратегии нет")}</div><div class="x-vs">${cap(pk.y.replace(/^(надёжной стратегии нет|no reliable strategy):\s*/, ""))}.${base}</div></div>`;
   if (!pk.m) return `<div class="x-card x-vd x-b"><div class="x-vt">${xSq("var(--x-bad)")}${_t("Копировать не стоит")}</div><div class="x-vs">${cap(pk.y)}.${base}</div></div>`;
@@ -5349,10 +5355,10 @@ function stListBody(){
     const col = pk.w ? "var(--x-warn)" : !pk.m ? "var(--x-bad)" : pk.m === "flip" ? "var(--x-flip)" : "var(--x-acc)";
     const when = new Date(d.t * 1000).toLocaleDateString(_ld, _do({day: "2-digit", month: "2-digit"}));
     const g = d.gp;
-    const gl = g ? [`${_t("место {0}", g.pl)}`, g.ns ? `${_t("первым в {0} из {1}{2}", g.fi, g.ns, g.lg != null ? (g.lg <= 0 ? ` ${_t("· обычно первый")}` : ` ${_t("· отстаёт {0}", xDur(g.lg))}`) : "")}` : "",
+    const gl = g ? [`${_t("место {0}", g.pl)}`, g.ns && !g.ls ? `${_t("первым в {0} из {1}{2}", g.fi, g.ns, g.lg != null ? (g.lg <= 0 ? ` ${_t("· обычно первый")}` : ` ${_t("· отстаёт {0}", xDur(g.lg))}`) : "")}` : "",
                     g.bd != null ? `${_t("плохих {0}%", Math.round(g.bd * 100))}` : ""].filter(Boolean).join(" · ") : "";
     return `<button class="x-it x-iw" data-xi="${i}">${xIdent(d.a, col)}<div>${xGmS(d.a, d.c)} <span class="x-m">· ${esc(xCH[d.c] || d.c)} · ${String(d.p).replace("d", ` ${_t("дн")}`)}</span>
-      <div class="x-m">${when} · ${pk.w ? _t("надёжной нет") : !pk.m ? _t("не копировать") : pk.m === "flip" ? _t("флипы") : _t("обычный")}${gl ? " · " + esc(gl) : ""}</div>${xBz(d) ? `<div class="x-m" style="color:var(--x-acc)">${svg("send", 12)} ${_t("в Blizz: {0}{1}", esc(xBz(d).nm || "—"), xBz(d).api && xBz(d).api !== d.api ? ` ${_t("(из др. поиска)")}` : "")}</div>` : ""}</div>
+      <div class="x-m">${when} · ${pk.w ? _t("надёжной нет") : !pk.m ? _t("не копировать") : pk.m === "flip" ? _t("флипы") : _t("обычный")}${pk.nc && !pk.w ? ` ${_t("· не проверено")}` : ""}${gl ? " · " + esc(gl) : ""}</div>${xBz(d) ? `<div class="x-m" style="color:var(--x-acc)">${svg("send", 12)} ${_t("в Blizz: {0}{1}", esc(xBz(d).nm || "—"), xBz(d).api && xBz(d).api !== d.api ? ` ${_t("(из др. поиска)")}` : "")}</div>` : ""}</div>
       <span></span><span class="x-num ${xCls(rep && rep.tot)}">${rep ? xUsd(rep.tot) : "—"}</span></button>`;
   };
   if (q){   // поиск по адресу — плоским списком, без рамок пачек
@@ -5371,9 +5377,9 @@ function stListBody(){
     const mem = ST.list.map((x, j) => [x, j]).filter(([x]) => x.gp && x.gp.id === d.gp.id).sort((a, b) => a[0].gp.pl - b[0].gp.pl);
     const g = d.gp, c = gcol(g.id), top = mem[0][0];
     const when = new Date((g.t || d.t) * 1000).toLocaleDateString(_ld, _do({day: "2-digit", month: "2-digit"}));
-    out += `<div class="x-card x-list x-gp" style="--gc:${c}"><div class="x-gph"><b>${_t("{0}Пачка · {1} кош.", svg("users", 15), mem.length)}</b><span>${when}${g.sh != null ? ` ${_t("· общих токенов {0} из {1}", g.sh, g.tk)}` : ""}${g.op ? ` ${_t("· похоже на одного оператора")}` : ""}</span></div>
+    out += `<div class="x-card x-list x-gp" style="--gc:${c}"><div class="x-gph"><b>${_t("{0}{1} · {2} кош.", svg("users", 15), g.ls ? _t("Список") : _t("Пачка"), mem.length)}</b><span>${when}${g.sh != null ? ` ${_t("· общих токенов {0} из {1}", g.sh, g.tk)}` : ""}${g.op ? ` ${_t("· похоже на одного оператора")}` : ""}</span></div>
       ${mem.map(([x, j]) => item(x, j)).join("")}
-      <div class="x-gpf">${_t("→ Копируй <b>{0}</b>: раньше заходит и/или меньше плохих сделок", xShort(top.a))}</div></div>`;
+      <div class="x-gpf">${g.tp === null ? _t("→ Надёжной стратегии нет ни у кого из списка") : g.ls ? `${_t("→ Лучший по цифрам: <b>{0}</b>", xShort(g.tp))}` : `${_t("→ Копируй <b>{0}</b>: раньше заходит и/или меньше плохих сделок", xShort(g.tp || top.a))}`}</div></div>`;
   });
   flush();
   return out;
