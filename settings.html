@@ -2061,6 +2061,8 @@ const _EN = {
   "на новых сделках в минус — плюс был случайным, повторяться не будет": "loses money out-of-sample: the profit was luck and is unlikely to repeat",
   "в плюсе, но винрейт заметно ниже, чем на подборе": "profitable, but the winrate is noticeably lower than in-sample",
   "держится на новых сделках": "holds up out-of-sample",
+  "площадка неизвестна": "venue unknown",
+  "цены примерные": "approximate prices",
   "в плюсе, но весь плюс на новых сделках дала одна": "in profit, but a single out-of-sample trade made all of it",
   "общий минус {0} SOL ≤ −{1}": "total loss {0} SOL ≤ −{1}",
   "{0} минуса подряд на {1} SOL": "{0} losses in a row for {1} SOL",
@@ -2396,15 +2398,18 @@ const _EN = {
   "Copy sell — продавать за кошельком": "Copy sell: sell when the wallet sells",
   "<b>У копии нет выхода:</b> поставь Take profit, T/O или Copy sell": "<b>The copy has no exit:</b> set Take profit, T/O or Copy sell",
   "Без Copy sell и T/O копия может висеть часами": "Without Copy sell and T/O the copy can hang for hours",
-  "Создать копию в TradeWiz": "Create copy in TradeWiz",
-  "Связываюсь с ботом…": "Contacting the bot…",
-  "✓ Копия создана в TradeWiz, она выключена.": "✓ Copy created in TradeWiz, it is off.",
-  "Открой её там, сверь настройки и включи.": "Open it there, check the settings and turn it on.",
-  "Копия создана, но TradeWiz показывает её ВКЛЮЧЁННОЙ. Выключи её там сейчас же.": "The copy was created, but TradeWiz shows it as ON. Turn it off there right now.",
+  "Создать копию в TradeWiz (выключенной)": "Create copy in TradeWiz (turned off)",
+  "Создаю копию в TradeWiz…": "Creating the copy in TradeWiz…",
+  "Открыть TradeWiz": "Open TradeWiz",
+  "Копия не создана": "The copy was not created",
+  "Не знаю, создалась ли копия": "Not sure the copy was created",
+  "Копия создана ВКЛЮЧЁННОЙ": "The copy was created TURNED ON",
+  "Выключи её в TradeWiz сейчас же.": "Turn it off in TradeWiz right now.",
+  "Копия создана, она выключена": "The copy is created and turned off",
+  "Сверь настройки в TradeWiz и включи её там.": "Check the settings in TradeWiz and turn it on there.",
+  "Что ушло в TradeWiz": "What was sent to TradeWiz",
+  "Связь с ботом прервалась. Проверь список в TradeWiz: повторный клик второй копии не сделает.": "Lost connection to the bot. Check the list in TradeWiz: clicking again won't create a second copy.",
   "TradeWiz сохранил иначе, проверь: {0}": "TradeWiz stored these differently, check: {0}",
-  "Проверь, что уйдёт в TradeWiz": "Check what goes to TradeWiz",
-  "Создать выключенной": "Create, turned off",
-  "Связь с ботом прервалась. Копия могла создаться: проверь список в TradeWiz.": "Lost connection to the bot. The copy may exist: check the list in TradeWiz.",
   "✓ Ордер создан в Blizz — на паузе.": "✓ Order created in Blizz, paused.",
   "Открой Blizz, проверь и включи.": "Open Blizz, review it and turn it on.",
   "✓ Настройки ордера в Blizz обновлены.": "✓ Blizz order settings updated.",
@@ -3937,7 +3942,7 @@ document.addEventListener("click", e => {
     bootEmpty(_t("Ты вышел<br><br>Войти снова: кнопка «Web App» в боте")); }
 });
 // метка сборки: видно внизу «Ещё» и в консоли — сразу понятно, открылась ли новая версия, а не старая из кэша
-const BUILD = "26.12 · 20:30";
+const BUILD = "26.12 · 22:00";
 try { console.log("LUPA build", BUILD); } catch (e) {}
 let MORE_F = (() => { try { return localStorage.getItem("more_f") || ""; } catch (e) { return ""; } })();   // открытая папка «Ещё»
 const MORE_DIRS = () => {
@@ -4691,8 +4696,8 @@ const SIM = (() => {
   // копия на Flap продаёт после него и сама двигает цену (= flap_exit_mult бота)
   const flapExit = (t, hisUsd, px, myUsd) => {
     if (!t.xi || !(hisUsd > 0) || !(px > 0) || !(myUsd > 0)) return 1;
-    const [nat, so] = t.xi, q = hisUsd / nat, my = myUsd / nat, p = px / nat; let va, k;
-    for (const [kk, top] of [[6797205657.28, 22.6], [3.2e9, null]]){ k = kk; va = (-q + Math.sqrt(q * q + 4 * p * k)) / 2; if (top === null || va + q <= top) break; }
+    const [nat, so, ks] = t.xi, q = hisUsd / nat, my = myUsd / nat, p = px / nat; let va, k;
+    for (const [kk, top] of ks || [[6797205657.28, 22.6], [3.2e9, null]]){ k = kk; va = (-q + Math.sqrt(q * q + 4 * p * k)) / 2; if (top === null || va + q <= top) break; }
     return Math.min(1, va / (va + q) / (1 + my / p * va / k) / (1 - so));
   };
   function multiSim(t, tp, candles, follow, timeout, mask, cost, D, sl){
@@ -5689,7 +5694,7 @@ const XLP_NAMES = {"pump": "Pump.fun", "pump.fun": "Pump.fun", "pumpfun": "Pump.
   "believe": "Believe", "jupiter_studio": "Jupiter Studio", "boop": "Boop", "stonk": "Stonk", "flap": "Flap", "fourmeme": "four.meme"};
 let XLAST = [];   // сделки последней отрисованной таблицы — для кнопок площадок
 function xLp(t){ const k = String(t.lp || "").toLowerCase(); if (XLP_NAMES[k]) return XLP_NAMES[k];
-  if (!k && /pump$/.test(t.a || "")) return "Pump.fun"; return k ? k : _t("другие"); }
+  if (!k && /pump$/.test(t.a || "")) return "Pump.fun"; return k ? k : t.vn || _t("другие"); }
 function xTrades(D, o, color, P, sd){
   sd = sd || ST.sd[D.api] || {};
   const EX = xExSet(D), stake = sd.stake || 100;
@@ -5714,7 +5719,7 @@ function xTrades(D, o, color, P, sd){
   const shown = xAll ? ok : ok.slice(0, 30);
   h += shown.map(x => `<tr class="${x.roi > 0 ? "w" : "l"}${EX.has(x.t.a) ? " xx" : ""}">
       <td class="x-st"><div class="x-tk">${P ? `<input type="checkbox" class="x-chk" data-xex="${esc(x.t.a)}" ${EX.has(x.t.a) ? "" : "checked"} aria-label="${_t("оставить токен")}">` : ""}<a href="https://gmgn.ai/${esc(D.c)}/token/${esc(x.t.a)}?maker=${esc(D.a)}" target="_blank" rel="noopener" data-xtok="${esc(x.t.a)}" class="x-tl" aria-label="${_t("{0} — график в GMGN", esc(x.t.sym))}">${esc(x.t.sym)}</a>${x.test ? `<i class="x-nd" title="${_t("новая сделка (проверка)")}"></i>` : ""}<button data-xca="${esc(x.t.a)}" class="x-ca" aria-label="${_t("Скопировать адрес")}">⧉</button></div><div class="x-lpn" style="margin-left:${P ? 26 : 0}px;color:${LP_COLOR[xLp(x.t)] || "#8a8597"}">${esc(xLp(x.t))}</div></td>
-      <td>${dt(x.t.fb)}</td><td>${x.t.age != null ? (xDur(x.t.age) || _t("<1 мин")) : "—"}</td><td>${mc(x.t.mc)}${x.t.cmc && x.t.mc && x.t.cmc > x.t.mc * 1.01 ? `<div class="x-m" style="font-size:11px" title="${_t("оценка капы, по которой войдёт копия: после его покупки, покупок с большей комиссией и твоей суммы")}">${_t("копия ~{0}{1}", mc(x.t.cmc), x.t.vx ? ` ${_t("прибл.")}` : "")}</div>` : ""}</td><td>$${Math.round(x.t.usd)}</td>
+      <td>${dt(x.t.fb)}${x.t.vn != null ? `<div class="x-m" style="font-size:11px">${esc(x.t.vn || _t("площадка неизвестна"))}${x.t.src === "gmgn" ? ` · ${_t("цены примерные")}` : ""}</div>` : ""}</td><td>${x.t.age != null ? (xDur(x.t.age) || _t("<1 мин")) : "—"}</td><td>${mc(x.t.mc)}${x.t.cmc && x.t.mc && x.t.cmc > x.t.mc * 1.01 ? `<div class="x-m" style="font-size:11px" title="${_t("оценка капы, по которой войдёт копия: после его покупки, покупок с большей комиссией и твоей суммы")}">${_t("копия ~{0}{1}", mc(x.t.cmc), x.t.vx ? ` ${_t("прибл.")}` : "")}</div>` : ""}</td><td>$${Math.round(x.t.usd)}</td>
       <td>${x.pk ? "x" + x.pk.toFixed(x.pk >= 10 ? 0 : 1) : "—"}</td><td>${xHold(x)}</td>
       <td class="${xCls(x.roi)}"><b>${x.roi > 0 ? "+" : ""}${Math.round(x.roi * 100)}%</b> <span class="x-m">${xUsd(x.pnl != null ? x.pnl : x.roi * stake)}</span></td>
       <td>${xOut(x)}</td></tr>`).join("");
@@ -6206,34 +6211,33 @@ function xBlizzBox(D, where){
 const xTwKey = (D, where) => [D.api, D.a, where, where === "bt" ? JSON.stringify(btParams()) : ST.m + ST.k, cur.strat_buy_bnb].join("|");
 function xTwBox(D, where){
   if (!(P.sa && P.sk) || D.c !== "bsc" || !xTw(D)) return "";
-  const st = ST.twc && ST.twc.key === xTwKey(D, where) ? ST.twc : null;   // поменял настройки — старое подтверждение не действует
-  const btn = `<button class="x-btn x-ghost" data-xtw="plan" data-xtww="${where}" style="margin-top:10px"${st && st.s === "wait" ? " disabled" : ""}>${svg("send", 17)}${_t("Создать копию в TradeWiz")}</button>`;
-  if (!st) return btn;
-  const box = x => `<div class="x-card" style="margin-top:8px;font-size:13px">${x}</div>`;
-  if (st.s === "wait") return btn + box(`<div class="x-m">${_t("Связываюсь с ботом…")}</div>`);
-  if (st.s === "done") return box((st.on ? `<b class="x-bad">${_t("Копия создана, но TradeWiz показывает её ВКЛЮЧЁННОЙ. Выключи её там сейчас же.")}</b>`
-    : `<b class="x-ok">${_t("✓ Копия создана в TradeWiz, она выключена.")}</b> ${_t("Открой её там, сверь настройки и включи.")}`)
-    + ((st.diff || []).length ? `<div class="x-m" style="margin-top:6px">${XW}${_t("TradeWiz сохранил иначе, проверь: {0}", esc(st.diff.join(", ")))}</div>` : ""));
-  if (st.s === "err") return btn + box(`<div class="x-bad">✗ ${esc(st.err || _t("не получилось"))}</div>`);
-  return box(`<b>${_t("Проверь, что уйдёт в TradeWiz")}</b>`) + `<div class="x-twz"><div class="x-card" style="padding:0">${st.rows.map(r => `<div class="x-s" style="cursor:default"><span class="x-k">${esc(r[0])}</span><span class="x-v" style="overflow-wrap:anywhere">${esc(r[1])}</span></div>`).join("")}</div></div>` + (st.warn || []).map(w => `<div class="x-m" style="margin-top:6px">${XW}${esc(w)}</div>`).join("")
-    + (st.id ? `<button class="x-btn x-solid" data-xtw="create" data-xtww="${where}" style="margin-top:10px">${_t("Создать выключенной")}</button>` : `<div class="x-m" style="margin-top:8px">${esc(st.why || "")}</div>`)
-    + `<button class="x-btn x-ghost" data-xtw="close" data-xtww="${where}" style="margin-top:8px;height:40px">${st.id ? _t("Отмена") : _t("Закрыть")}</button>`;
+  const st = ST.twc && ST.twc.key === xTwKey(D, where) ? ST.twc : null, wait = !!st && st.s === "wait";   // поменял настройки — старый ответ убираем
+  const btn = `<button class="x-btn x-ghost" data-xtw="make" data-xtww="${where}" style="margin-top:10px"${wait ? " disabled" : ""}>${svg("send", 17)}${wait ? _t("Создаю копию в TradeWiz…") : _t("Создать копию в TradeWiz (выключенной)")}</button>`;
+  if (!st || wait) return btn;
+  const card = (cls, sq, t, x) => `<div class="x-card x-vd ${cls}" style="margin-top:10px"><div class="x-vt">${xSq(sq)}${t}</div><div class="x-vs">${x}</div></div>`;
+  const link = `<a class="x-btn x-solid" href="https://copy.tradewiz.ai/follow?chain=bsc" target="_blank" rel="noopener" style="margin-top:10px;text-decoration:none">${_t("Открыть TradeWiz")}</a>`;
+  if (st.s === "err") return card("x-b", "var(--x-bad)", _t("Копия не создана"), esc(st.err || _t("не получилось"))) + btn;
+  if (st.s === "lost") return card("x-w", "var(--x-warn)", _t("Не знаю, создалась ли копия"), esc(st.err)) + link;
+  const warn = ((st.diff || []).length ? [_t("TradeWiz сохранил иначе, проверь: {0}", st.diff.join(", "))] : []).concat(st.warn || []);
+  return (st.on ? card("x-b", "var(--x-bad)", _t("Копия создана ВКЛЮЧЁННОЙ"), _t("Выключи её в TradeWiz сейчас же."))
+      : card("x-g", "var(--x-acc)", _t("Копия создана, она выключена"), _t("Сверь настройки в TradeWiz и включи её там.")))
+    + warn.map(w => `<div class="x-m" style="margin-top:6px">${XW}${esc(w)}</div>`).join("") + link
+    + `<details style="margin-top:10px"><summary class="x-m" style="cursor:pointer">${_t("Что ушло в TradeWiz")}</summary><div class="x-twz"><div class="x-card" style="padding:0;margin-top:8px">${(st.rows || []).map(r =>
+      `<div class="x-s" style="cursor:default"><span class="x-k">${esc(r[0])}</span><span class="x-v" style="overflow-wrap:anywhere">${esc(r[1])}</span></div>`).join("")}</div></div></details>`;
 }
 async function xTwDo(act, where){
   const D = xD(); if (!D) return;
-  const key = xTwKey(D, where), was = ST.twc && ST.twc.key === key ? ST.twc : null;
-  if (act === "close"){ ST.twc = null; render(true); return; }
-  if (was && was.s === "wait") return;
+  const key = xTwKey(D, where);
+  if (ST.twc && ST.twc.s === "wait") return;
   const v = D.m[ST.m].v[ST.k], nm = where === "bt" ? _t("Свой бэктест") : X_MODES[ST.m].t + " · " + v.nm;
-  if (act === "create" && !(was && was.id)) return;
-  const body = act === "create" ? {act, id: was.id, nm} : {act, addr: D.a, chain: D.c, p: where === "bt" ? btParams() : xRawParams(v.raw)};
   ST.twc = {key, s: "wait"}; render(true);
   let n;
   try {
-    const r = await fetch(`${P.sa}/api/twcopy?k=${encodeURIComponent(P.sk)}`, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+    const r = await fetch(`${P.sa}/api/twcopy?k=${encodeURIComponent(P.sk)}`, {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({act, addr: D.a, chain: D.c, p: where === "bt" ? btParams() : xRawParams(v.raw), pl: D.pl || null, nm})});
     const j = r.ok ? await r.json() : {ok: 0, err: r.status === 403 ? _t("ключ окна устарел — отправь боту /app") : `${_t("сервер ответил {0}", r.status)}`};
-    n = !j.ok ? {s: "err", err: j.err} : act === "create" ? {s: "done", on: j.on, diff: j.diff} : {s: "plan", rows: j.rows, warn: j.warn, id: j.id, why: j.why};
-  } catch (e) { n = {s: "err", err: act === "create" ? _t("Связь с ботом прервалась. Копия могла создаться: проверь список в TradeWiz.") : _t("сервер бота не отвечает")}; }
+    n = j.ok ? {s: "done", on: j.on, diff: j.diff, rows: j.rows, warn: j.warn} : {s: "err", err: j.err};
+  } catch (e) { n = {s: "lost", err: _t("Связь с ботом прервалась. Проверь список в TradeWiz: повторный клик второй копии не сделает.")}; }
   ST.twc = {key, ...n}; render(true);
 }
 async function xBlizzSend(where, upd){
