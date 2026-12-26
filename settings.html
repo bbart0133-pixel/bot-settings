@@ -1196,6 +1196,14 @@ async function lngSet(lg){
   lngSync(lg);
 }
 const _EN = {
+  "BNB копирую через": "I copy BNB with", "от этого зависят выходы и газ": "sets the exits and gas",
+  "Газ покупки TradeWiz": "TradeWiz buy gas", "поле Gas в задаче": "Gas field in the task",
+  "Газ продажи TradeWiz": "TradeWiz sell gas", "Sell gas в Global config": "Sell gas in Global config",
+  "у каждого тейка: {0} сек → {1}%": "on every segment: {0} sec → {1}%", " (всего +{0}%)": " (total +{0}%)",
+  "от {0} до {1}": "{0} to {1}", "без предела": "no limit",
+  "Таймер у каждого тейка (T/O)": "Timer on every segment (T/O)",
+  "Таймер идёт от входа и начинается заново после каждого тейка": "Counts from the entry and restarts after each take profit",
+  "Тейк — рост от входа. В TradeWiz вписывай прибавку к прошлому тейку, она в настройках ниже": "Take profit is the rise from entry. In TradeWiz enter the increase over the previous one, shown in the settings below",
   "Сначала сохрани или отмени изменения": "Save or undo your changes first",
   "Бот не ответил, язык не изменён": "The bot didn't respond, language not changed",
   "Поиск": "Search",
@@ -1997,6 +2005,7 @@ const _EN = {
   "Попробуй через минуту": "Try again in a minute",
   "Бот не ответил. {0}": "The bot didn't respond. {0}",
   "Запускаю…": "Starting…",
+  "Бот пока занят, жду ответа. Второй раз нажимать не нужно": "The bot is busy, waiting for its reply. No need to press again",
   "Сохраняю…": "Saving…",
   "Ключ устарел — отправь боту /app": "Key expired, send /app to the bot",
   "Сохранено. Но уже идёт парс — дождись его": "Saved, but a scan is already running. Wait for it to finish",
@@ -2052,6 +2061,7 @@ const _EN = {
   "на новых сделках в минус — плюс был случайным, повторяться не будет": "loses money out-of-sample: the profit was luck and is unlikely to repeat",
   "в плюсе, но винрейт заметно ниже, чем на подборе": "profitable, but the winrate is noticeably lower than in-sample",
   "держится на новых сделках": "holds up out-of-sample",
+  "в плюсе, но весь плюс на новых сделках дала одна": "in profit, but a single out-of-sample trade made all of it",
   "общий минус {0} SOL ≤ −{1}": "total loss {0} SOL ≤ −{1}",
   "{0} минуса подряд на {1} SOL": "{0} losses in a row for {1} SOL",
   "последние {0} сделок: {1} SOL": "last {0} trades: {1} SOL",
@@ -2375,6 +2385,26 @@ const _EN = {
   "Этот вариант стоит в Blizz": "This variant is live in Blizz",
   "В Blizz сейчас: <b>{0}<\/b>": "Live in Blizz: <b>{0}<\/b>",
   "Отправляю в Blizz…": "Sending to Blizz…",
+  "Market cap до, $": "Market cap max, $",
+  "Market cap от, $": "Market cap min, $",
+  "Token age до, мин": "Token age max, min",
+  "Token age от, мин": "Token age min, min",
+  "Amount filter от, $": "Amount filter min, $",
+  "Amount filter до, $": "Amount filter max, $",
+  "Amount filter: сколько он сам потратил на покупку": "Amount filter: what the wallet itself spent on the buy",
+  "Выключенные не считаются. В TradeWiz площадки отмечаешь сам": "Disabled ones are not counted. Tick the venues in TradeWiz yourself",
+  "Copy sell — продавать за кошельком": "Copy sell: sell when the wallet sells",
+  "<b>У копии нет выхода:</b> поставь Take profit, T/O или Copy sell": "<b>The copy has no exit:</b> set Take profit, T/O or Copy sell",
+  "Без Copy sell и T/O копия может висеть часами": "Without Copy sell and T/O the copy can hang for hours",
+  "Создать копию в TradeWiz": "Create copy in TradeWiz",
+  "Связываюсь с ботом…": "Contacting the bot…",
+  "✓ Копия создана в TradeWiz, она выключена.": "✓ Copy created in TradeWiz, it is off.",
+  "Открой её там, сверь настройки и включи.": "Open it there, check the settings and turn it on.",
+  "Копия создана, но TradeWiz показывает её ВКЛЮЧЁННОЙ. Выключи её там сейчас же.": "The copy was created, but TradeWiz shows it as ON. Turn it off there right now.",
+  "TradeWiz сохранил иначе, проверь: {0}": "TradeWiz stored these differently, check: {0}",
+  "Проверь, что уйдёт в TradeWiz": "Check what goes to TradeWiz",
+  "Создать выключенной": "Create, turned off",
+  "Связь с ботом прервалась. Копия могла создаться: проверь список в TradeWiz.": "Lost connection to the bot. The copy may exist: check the list in TradeWiz.",
   "✓ Ордер создан в Blizz — на паузе.": "✓ Order created in Blizz, paused.",
   "Открой Blizz, проверь и включи.": "Open Blizz, review it and turn it on.",
   "✓ Настройки ордера в Blizz обновлены.": "✓ Blizz order settings updated.",
@@ -2541,7 +2571,7 @@ const _EN = {
   "Консервативный": "Conservative",
 };
 
-const SCHEMA = [{"id": "search", "i": "🔎", "t": _t("Поиск"), "groups": [{"t": _t("Где ищем"), "rows": [{"t": "seg", "k": "m.chain", "l": _t("Сеть"), "opts": "chains"}, {"t": "seg", "k": "m.period", "l": _t("Период"), "opts": "periods"}]}, {"t": _t("Площадки Solana"), "d": "", "rows": [{"t": "toggle", "k": "sol_pumpfun", "l": "Pump.fun", "h": ""}, {"t": "seg", "k": "sol_meteora", "l": "Meteora", "h": _t("«без рагов» — без рагнутых токенов"), "opts": [[0, _t("выкл")], [1, _t("без рагов")], [2, _t("только etchy")]]}, {"t": "num", "k": "met_entry_mc", "l": _t("Meteora: капа при покупке до"), "h": _t("0: как общая «Капа при покупке»"), "u": "$", "e": _t("общая")}, {"t": "num", "k": "met_early_min", "l": _t("Meteora: покупатели первых"), "h": _t("после запуска пула"), "u": _t("мин"), "e": "60"}, {"t": "num", "k": "met_min_mc", "l": _t("Meteora: рагнут, если капа ниже"), "h": "", "u": "$", "e": _t("нет")}]}, {"t": _t("Какие токены брать"), "rows": [{"t": "range", "k": "min_token_market_cap", "k2": "max_token_market_cap", "l": _t("Капа токена сейчас"), "h": "", "u": "$", "e": _t("нет")}, {"t": "num", "k": "max_entry_mc", "l": _t("Капа при покупке до"), "h": _t("собирать тех, кто купил не дороже"), "u": "$", "e": _t("нет")}, {"t": "range", "k": "min_bond_minutes", "k2": "max_bond_minutes", "l": _t("Время до миграции"), "h": _t("от создания токена"), "u": _t("мин"), "e": _t("нет")}, {"t": "num", "k": "max_tokens_per_chain", "l": _t("Токенов на сеть"), "h": _t("0 — все"), "u": "", "e": _t("все")}]}]}, {"id": "filters", "i": "🧹", "t": _t("Фильтры"), "groups": [{"t": _t("📈 Прибыль"), "d": "", "rows": [{"t": "range", "k": "min_pnl_usd", "k2": "max_pnl_usd", "l": "PnL", "h": _t("прибыль за период"), "u": "$", "e": _t("нет")}, {"t": "range", "k": "min_winrate_pct", "k2": "max_winrate_pct", "l": "Winrate", "h": _t("доля прибыльных токенов"), "u": "%", "e": _t("нет")}, {"t": "num", "k": "min_pnl_pct", "l": _t("ROI от"), "h": _t("прибыль к вложенному"), "u": "%", "e": _t("нет")}, {"t": "range", "k": "min_median_roi_pct", "k2": "max_median_roi_pct", "l": _t("Медианный ROI"), "h": _t("обычная сделка, медиана по токенам"), "u": "%", "e": _t("нет")}]}, {"t": _t("🎯 Рост после покупки"), "d": _t("Растёт ли токен после того, как кошелёк его купил"), "rows": [{"t": "toggle", "k": "entry_only", "l": _t("Смотреть только на рост"), "h": _t("прибыль и продажи кошелька не важны")}, {"t": "num", "k": "tp_hit_pct", "l": _t("Токен вырос на"), "h": _t("от цены твоей копии"), "u": "%", "e": "50"}, {"t": "num", "k": "tp_hit_min", "l": _t("За сколько минут"), "h": _t("после его покупки, от 1 до 30"), "u": _t("мин"), "e": "5", "quick": [1, 2, 3, 5, 10, 15, 30]}, {"t": "num", "k": "min_tp_hit_share", "l": _t("Таких токенов от"), "h": _t("доля от всех, что он купил"), "u": "%", "e": _t("выкл")}, {"t": "num", "k": "entry_min_days", "l": _t("Покупал в разные дни от"), "h": _t("сколько дней из 7 были покупки"), "u": _t("дн."), "e": "2", "quick": [2, 3, 4, 5]}]}, {"t": _t("👛 Кошелёк"), "d": "", "rows": [{"t": "range", "k": "min_tokens_traded", "k2": "max_tokens_traded", "l": _t("Купил токенов"), "h": _t("за период"), "u": "", "e": _t("нет")}, {"t": "range", "k": "min_median_buy_usd", "k2": "max_median_buy_usd", "l": _t("Размер покупки"), "h": _t("обычный, медиана"), "u": "$", "e": _t("нет")}, {"t": "range", "k": "min_wallet_age_days", "k2": "max_wallet_age_days", "l": _t("Возраст кошелька"), "h": _t("от первой сделки"), "u": _t("дн"), "e": _t("нет")}, {"t": "range", "k": "min_hold_min", "k2": "max_hold_min", "l": _t("Сколько держит"), "h": _t("до первой продажи"), "u": _t("мин"), "e": _t("нет")}]}, {"t": _t("🛡 Скам"), "d": "", "rows": [{"t": "toggle", "k": "exclude_ruggers", "l": _t("Убрать раггеров"), "h": _t("продают в момент обвала")}, {"t": "num", "k": "max_rug_token_pct", "l": _t("Рагнутых токенов до"), "h": _t("рухнули одной свечой после его покупки"), "u": "%", "e": _t("нет")}, {"t": "num", "k": "max_snipe_pct", "l": _t("Покупок в первые 3 с до"), "h": _t("снайперы и бандлы, доля токенов"), "u": "%", "e": _t("нет")}]}, {"t": _t("🎯 Мои условия"), "d": _t("Сделки, которые повторил бы твой копи-бот"), "rows": [{"t": "toggle", "k": "cc_enabled", "l": _t("Учитывать мои условия"), "h": _t("оценка только по сделкам, которые подходят ниже")}, {"t": "num", "k": "cc_max_mc", "l": _t("Капа токена до"), "h": _t("в момент его покупки"), "u": "$", "e": _t("любая")}, {"t": "num", "k": "cc_max_age_min", "l": _t("Возраст токена до"), "h": _t("в момент его покупки"), "u": _t("мин"), "e": _t("любой")}]}, {"t": _t("🗃 Ещё"), "d": "", "rows": [{"t": "num", "k": "min_x2_exit_pct", "l": _t("Продаёт в ×2 и выше от"), "h": _t("доля его сделок"), "u": "%", "e": _t("нет")}, {"t": "num", "k": "max_best_day_pct", "l": _t("Прибыль за один день до"), "h": _t("доля от всей, против разовой удачи"), "u": "%", "e": _t("нет")}, {"t": "num", "k": "min_bigwin_pct", "l": _t("Крупная сделка: прибыль от"), "h": "", "u": "%", "e": _t("выкл")}, {"t": "num", "k": "min_bigwin_n", "l": _t("Крупных сделок от"), "h": _t("сколько штук"), "u": "", "e": "1"}, {"t": "num", "k": "min_x2_n", "l": _t("Продал в ×2, токенов от"), "h": "", "u": "", "e": _t("нет")}, {"t": "num", "k": "min_x5_n", "l": _t("Продал в ×5, токенов от"), "h": "", "u": "", "e": _t("нет")}, {"t": "num", "k": "min_x10_n", "l": _t("Продал в ×10, токенов от"), "h": "", "u": "", "e": _t("нет")}, {"t": "num", "k": "min_entry_x_med", "l": _t("Обычный рост за 24 ч от"), "h": _t("медиана пика. Нужен «Пик после покупки» в Excel"), "u": "x", "e": _t("нет")}, {"t": "num", "k": "min_entry_x2_pct", "l": _t("Выросли в ×2 за 24 ч от"), "h": _t("доля токенов. Нужен «Пик после покупки» в Excel"), "u": "%", "e": _t("нет")}, {"t": "num", "k": "min_total_cost", "l": _t("Вложил от"), "h": _t("за период, всего"), "u": "$", "e": _t("нет")}, {"t": "num", "k": "dust_usd", "l": _t("Не считать покупки меньше"), "h": "", "u": "$", "e": _t("нет")}, {"t": "num", "k": "min_trades", "l": _t("Сделок от"), "h": _t("покупки и продажи вместе"), "u": "", "e": _t("нет")}, {"t": "num", "k": "min_native_balance", "l": _t("Баланс от"), "h": _t("SOL или BNB"), "u": "SOL", "e": _t("нет")}, {"t": "num", "k": "max_no_sell_pct", "l": _t("Токенов без продаж до"), "h": _t("купил и не продал"), "u": "%", "e": _t("нет")}, {"t": "seg", "k": "fast_trade_s", "l": _t("Быстрая сделка: до"), "h": _t("от покупки до первой продажи"), "opts": [[30, _t("30 с")], [60, _t("1 мин")], [300, _t("5 мин")]]}, {"t": "range", "k": "min_fast_pct", "k2": "max_fast_pct", "l": _t("Доля быстрых сделок"), "h": "", "u": "%", "e": _t("нет")}, {"t": "seg", "k": "quick_exit_s", "l": _t("Мгновенная продажа: до"), "h": _t("от покупки до первой продажи"), "opts": [[10, _t("10 с")], [30, _t("30 с")], [60, _t("1 мин")]]}, {"t": "num", "k": "max_quick_pct", "l": _t("Мгновенных продаж до"), "h": _t("режет, только если копия на них не в плюсе"), "u": "%", "e": _t("выкл")}, {"t": "toggle", "k": "drop_inconsistent", "l": _t("Убрать девов"), "h": _t("прибыль есть, а продаж нет")}, {"t": "num", "k": "max_not_bought_pct", "l": _t("Присланных токенов до"), "h": _t("аирдропы, сам не покупал"), "u": "%", "e": _t("нет")}, {"t": "num", "k": "cc_min_buy_native", "l": _t("Его покупка от"), "h": "", "u": "SOL", "e": _t("любая")}, {"t": "toggle", "k": "cc_first_buy_only", "l": _t("Только первая покупка"), "h": _t("докупки не копировать")}, {"t": "num", "k": "cc_min_trades", "l": _t("Подходящих сделок от"), "h": _t("уже закрытых"), "u": "", "e": _t("нет")}, {"t": "num", "k": "cc_min_share_pct", "l": _t("Доля подходящих от"), "h": _t("от всех его сделок"), "u": "%", "e": _t("нет")}, {"t": "toggle", "k": "token_count_by_gmgn", "l": _t("Число токенов брать"), "h": _t("на Solana"), "on": _t("по статистике"), "off": _t("по истории")}]}]}, {"id": "strat", "i": "🧠", "t": _t("Стратегия"), "groups": [{"t": _t("Где копирую"), "d": "", "rows": [{"t": "toggle", "k": "strat_timeouts", "l": _t("Таймауты на Solana"), "h": "", "on": _t("вкл"), "off": _t("выкл")}]}, {"t": _t("Издержки копировщика"), "d": _t("Сколько копия теряет на каждой сделке"), "rows": [{"t": "num", "k": "strat_slip_in_pct", "l": _t("Проскальзывание входа"), "h": _t("копия покупает дороже"), "u": "%", "e": _t("нет")}, {"t": "num", "k": "strat_slip_out_pct", "l": _t("Проскальзывание выхода"), "h": _t("и продаёт дешевле"), "u": "%", "e": _t("нет")}, {"t": "num", "k": "strat_fee_pct", "l": _t("Комиссия"), "h": "", "u": "%", "e": _t("нет")}, {"t": "num", "k": "strat_max_slip_pct", "l": _t("Макс. проскальзывание"), "h": _t("выше — копия не пройдёт"), "u": "%", "e": _t("нет")}]}, {"t": _t("Покупка и газ · Solana"), "d": "", "rows": [{"t": "num", "k": "strat_buy_sol", "l": _t("Сумма покупки"), "h": "", "u": "SOL", "e": "$100"}, {"t": "num", "k": "strat_prio_sol", "l": _t("Priority Fee покупки"), "h": "", "u": "SOL", "e": _t("нет")}, {"t": "num", "k": "strat_tip_sol", "l": _t("Tip покупки"), "h": "Jito", "u": "SOL", "e": _t("нет")}, {"t": "num", "k": "strat_sell_prio_sol", "l": _t("Priority Fee продажи"), "h": _t("за каждую продажу"), "u": "SOL", "e": _t("нет")}, {"t": "num", "k": "strat_sell_tip_sol", "l": _t("Tip продажи"), "h": _t("за каждую продажу"), "u": "SOL", "e": _t("нет")}]}, {"t": _t("Покупка и газ · BNB"), "d": "", "rows": [{"t": "num", "k": "strat_buy_bnb", "l": _t("Сумма покупки"), "h": "", "u": "BNB", "e": "$100"}, {"t": "num", "k": "strat_prio_bnb", "l": "Gas Fee", "h": _t("за транзакцию"), "u": "BNB", "e": _t("нет")}, {"t": "num", "k": "strat_tip_bnb", "l": "Tip / Bribe", "h": _t("за транзакцию"), "u": "BNB", "e": _t("нет")}]}, {"t": _t("Другие сети"), "d": "Robinhood, Arc, Elysium", "rows": [{"t": "num", "k": "strat_gas_usd", "l": _t("Газ за транзакцию"), "h": _t("при ставке $100"), "u": "$", "e": _t("нет")}]}]}, {"id": "excel", "i": "📊", "t": "Excel", "groups": [{"t": _t("Отчёт"), "d": "", "rows": [{"t": "num", "k": "excel_cards_max", "l": _t("Досье кошельков"), "h": _t("сколько разобрать подробно"), "u": "", "e": _t("нет"), "quick": [0, 50, 100, 200, 300]}, {"t": "toggle", "k": "excel_ath", "l": _t("Пик после покупки"), "h": _t("ATH за 24 ч")}, {"t": "toggle", "k": "excel_token_age", "l": _t("Возраст токена"), "h": _t("при покупке")}]}]}, {"id": "presets", "i": "📦", "t": _t("Пресеты"), "groups": []}];
+const SCHEMA = [{"id": "search", "i": "🔎", "t": _t("Поиск"), "groups": [{"t": _t("Где ищем"), "rows": [{"t": "seg", "k": "m.chain", "l": _t("Сеть"), "opts": "chains"}, {"t": "seg", "k": "m.period", "l": _t("Период"), "opts": "periods"}]}, {"t": _t("Площадки Solana"), "d": "", "rows": [{"t": "toggle", "k": "sol_pumpfun", "l": "Pump.fun", "h": ""}, {"t": "seg", "k": "sol_meteora", "l": "Meteora", "h": _t("«без рагов» — без рагнутых токенов"), "opts": [[0, _t("выкл")], [1, _t("без рагов")], [2, _t("только etchy")]]}, {"t": "num", "k": "met_entry_mc", "l": _t("Meteora: капа при покупке до"), "h": _t("0: как общая «Капа при покупке»"), "u": "$", "e": _t("общая")}, {"t": "num", "k": "met_early_min", "l": _t("Meteora: покупатели первых"), "h": _t("после запуска пула"), "u": _t("мин"), "e": "60"}, {"t": "num", "k": "met_min_mc", "l": _t("Meteora: рагнут, если капа ниже"), "h": "", "u": "$", "e": _t("нет")}]}, {"t": _t("Какие токены брать"), "rows": [{"t": "range", "k": "min_token_market_cap", "k2": "max_token_market_cap", "l": _t("Капа токена сейчас"), "h": "", "u": "$", "e": _t("нет")}, {"t": "num", "k": "max_entry_mc", "l": _t("Капа при покупке до"), "h": _t("собирать тех, кто купил не дороже"), "u": "$", "e": _t("нет")}, {"t": "range", "k": "min_bond_minutes", "k2": "max_bond_minutes", "l": _t("Время до миграции"), "h": _t("от создания токена"), "u": _t("мин"), "e": _t("нет")}, {"t": "num", "k": "max_tokens_per_chain", "l": _t("Токенов на сеть"), "h": _t("0 — все"), "u": "", "e": _t("все")}]}]}, {"id": "filters", "i": "🧹", "t": _t("Фильтры"), "groups": [{"t": _t("📈 Прибыль"), "d": "", "rows": [{"t": "range", "k": "min_pnl_usd", "k2": "max_pnl_usd", "l": "PnL", "h": _t("прибыль за период"), "u": "$", "e": _t("нет")}, {"t": "range", "k": "min_winrate_pct", "k2": "max_winrate_pct", "l": "Winrate", "h": _t("доля прибыльных токенов"), "u": "%", "e": _t("нет")}, {"t": "num", "k": "min_pnl_pct", "l": _t("ROI от"), "h": _t("прибыль к вложенному"), "u": "%", "e": _t("нет")}, {"t": "range", "k": "min_median_roi_pct", "k2": "max_median_roi_pct", "l": _t("Медианный ROI"), "h": _t("обычная сделка, медиана по токенам"), "u": "%", "e": _t("нет")}]}, {"t": _t("🎯 Рост после покупки"), "d": _t("Растёт ли токен после того, как кошелёк его купил"), "rows": [{"t": "toggle", "k": "entry_only", "l": _t("Смотреть только на рост"), "h": _t("прибыль и продажи кошелька не важны")}, {"t": "num", "k": "tp_hit_pct", "l": _t("Токен вырос на"), "h": _t("от цены твоей копии"), "u": "%", "e": "50"}, {"t": "num", "k": "tp_hit_min", "l": _t("За сколько минут"), "h": _t("после его покупки, от 1 до 30"), "u": _t("мин"), "e": "5", "quick": [1, 2, 3, 5, 10, 15, 30]}, {"t": "num", "k": "min_tp_hit_share", "l": _t("Таких токенов от"), "h": _t("доля от всех, что он купил"), "u": "%", "e": _t("выкл")}, {"t": "num", "k": "entry_min_days", "l": _t("Покупал в разные дни от"), "h": _t("сколько дней из 7 были покупки"), "u": _t("дн."), "e": "2", "quick": [2, 3, 4, 5]}]}, {"t": _t("👛 Кошелёк"), "d": "", "rows": [{"t": "range", "k": "min_tokens_traded", "k2": "max_tokens_traded", "l": _t("Купил токенов"), "h": _t("за период"), "u": "", "e": _t("нет")}, {"t": "range", "k": "min_median_buy_usd", "k2": "max_median_buy_usd", "l": _t("Размер покупки"), "h": _t("обычный, медиана"), "u": "$", "e": _t("нет")}, {"t": "range", "k": "min_wallet_age_days", "k2": "max_wallet_age_days", "l": _t("Возраст кошелька"), "h": _t("от первой сделки"), "u": _t("дн"), "e": _t("нет")}, {"t": "range", "k": "min_hold_min", "k2": "max_hold_min", "l": _t("Сколько держит"), "h": _t("до первой продажи"), "u": _t("мин"), "e": _t("нет")}]}, {"t": _t("🛡 Скам"), "d": "", "rows": [{"t": "toggle", "k": "exclude_ruggers", "l": _t("Убрать раггеров"), "h": _t("продают в момент обвала")}, {"t": "num", "k": "max_rug_token_pct", "l": _t("Рагнутых токенов до"), "h": _t("рухнули одной свечой после его покупки"), "u": "%", "e": _t("нет")}, {"t": "num", "k": "max_snipe_pct", "l": _t("Покупок в первые 3 с до"), "h": _t("снайперы и бандлы, доля токенов"), "u": "%", "e": _t("нет")}]}, {"t": _t("🎯 Мои условия"), "d": _t("Сделки, которые повторил бы твой копи-бот"), "rows": [{"t": "toggle", "k": "cc_enabled", "l": _t("Учитывать мои условия"), "h": _t("оценка только по сделкам, которые подходят ниже")}, {"t": "num", "k": "cc_max_mc", "l": _t("Капа токена до"), "h": _t("в момент его покупки"), "u": "$", "e": _t("любая")}, {"t": "num", "k": "cc_max_age_min", "l": _t("Возраст токена до"), "h": _t("в момент его покупки"), "u": _t("мин"), "e": _t("любой")}]}, {"t": _t("🗃 Ещё"), "d": "", "rows": [{"t": "num", "k": "min_x2_exit_pct", "l": _t("Продаёт в ×2 и выше от"), "h": _t("доля его сделок"), "u": "%", "e": _t("нет")}, {"t": "num", "k": "max_best_day_pct", "l": _t("Прибыль за один день до"), "h": _t("доля от всей, против разовой удачи"), "u": "%", "e": _t("нет")}, {"t": "num", "k": "min_bigwin_pct", "l": _t("Крупная сделка: прибыль от"), "h": "", "u": "%", "e": _t("выкл")}, {"t": "num", "k": "min_bigwin_n", "l": _t("Крупных сделок от"), "h": _t("сколько штук"), "u": "", "e": "1"}, {"t": "num", "k": "min_x2_n", "l": _t("Продал в ×2, токенов от"), "h": "", "u": "", "e": _t("нет")}, {"t": "num", "k": "min_x5_n", "l": _t("Продал в ×5, токенов от"), "h": "", "u": "", "e": _t("нет")}, {"t": "num", "k": "min_x10_n", "l": _t("Продал в ×10, токенов от"), "h": "", "u": "", "e": _t("нет")}, {"t": "num", "k": "min_entry_x_med", "l": _t("Обычный рост за 24 ч от"), "h": _t("медиана пика. Нужен «Пик после покупки» в Excel"), "u": "x", "e": _t("нет")}, {"t": "num", "k": "min_entry_x2_pct", "l": _t("Выросли в ×2 за 24 ч от"), "h": _t("доля токенов. Нужен «Пик после покупки» в Excel"), "u": "%", "e": _t("нет")}, {"t": "num", "k": "min_total_cost", "l": _t("Вложил от"), "h": _t("за период, всего"), "u": "$", "e": _t("нет")}, {"t": "num", "k": "dust_usd", "l": _t("Не считать покупки меньше"), "h": "", "u": "$", "e": _t("нет")}, {"t": "num", "k": "min_trades", "l": _t("Сделок от"), "h": _t("покупки и продажи вместе"), "u": "", "e": _t("нет")}, {"t": "num", "k": "min_native_balance", "l": _t("Баланс от"), "h": _t("SOL или BNB"), "u": "SOL", "e": _t("нет")}, {"t": "num", "k": "max_no_sell_pct", "l": _t("Токенов без продаж до"), "h": _t("купил и не продал"), "u": "%", "e": _t("нет")}, {"t": "seg", "k": "fast_trade_s", "l": _t("Быстрая сделка: до"), "h": _t("от покупки до первой продажи"), "opts": [[30, _t("30 с")], [60, _t("1 мин")], [300, _t("5 мин")]]}, {"t": "range", "k": "min_fast_pct", "k2": "max_fast_pct", "l": _t("Доля быстрых сделок"), "h": "", "u": "%", "e": _t("нет")}, {"t": "seg", "k": "quick_exit_s", "l": _t("Мгновенная продажа: до"), "h": _t("от покупки до первой продажи"), "opts": [[10, _t("10 с")], [30, _t("30 с")], [60, _t("1 мин")]]}, {"t": "num", "k": "max_quick_pct", "l": _t("Мгновенных продаж до"), "h": _t("режет, только если копия на них не в плюсе"), "u": "%", "e": _t("выкл")}, {"t": "toggle", "k": "drop_inconsistent", "l": _t("Убрать девов"), "h": _t("прибыль есть, а продаж нет")}, {"t": "num", "k": "max_not_bought_pct", "l": _t("Присланных токенов до"), "h": _t("аирдропы, сам не покупал"), "u": "%", "e": _t("нет")}, {"t": "num", "k": "cc_min_buy_native", "l": _t("Его покупка от"), "h": "", "u": "SOL", "e": _t("любая")}, {"t": "toggle", "k": "cc_first_buy_only", "l": _t("Только первая покупка"), "h": _t("докупки не копировать")}, {"t": "num", "k": "cc_min_trades", "l": _t("Подходящих сделок от"), "h": _t("уже закрытых"), "u": "", "e": _t("нет")}, {"t": "num", "k": "cc_min_share_pct", "l": _t("Доля подходящих от"), "h": _t("от всех его сделок"), "u": "%", "e": _t("нет")}, {"t": "toggle", "k": "token_count_by_gmgn", "l": _t("Число токенов брать"), "h": _t("на Solana"), "on": _t("по статистике"), "off": _t("по истории")}]}]}, {"id": "strat", "i": "🧠", "t": _t("Стратегия"), "groups": [{"t": _t("Где копирую"), "d": "", "rows": [{"t": "toggle", "k": "strat_timeouts", "l": _t("Таймауты на Solana"), "h": "", "on": _t("вкл"), "off": _t("выкл")}, {"t": "toggle", "k": "strat_bnb_tw", "l": _t("BNB копирую через"), "h": _t("от этого зависят выходы и газ"), "on": "TradeWiz", "off": "GMGN"}]}, {"t": _t("Издержки копировщика"), "d": _t("Сколько копия теряет на каждой сделке"), "rows": [{"t": "num", "k": "strat_slip_in_pct", "l": _t("Проскальзывание входа"), "h": _t("копия покупает дороже"), "u": "%", "e": _t("нет")}, {"t": "num", "k": "strat_slip_out_pct", "l": _t("Проскальзывание выхода"), "h": _t("и продаёт дешевле"), "u": "%", "e": _t("нет")}, {"t": "num", "k": "strat_fee_pct", "l": _t("Комиссия"), "h": "", "u": "%", "e": _t("нет")}, {"t": "num", "k": "strat_max_slip_pct", "l": _t("Макс. проскальзывание"), "h": _t("выше — копия не пройдёт"), "u": "%", "e": _t("нет")}]}, {"t": _t("Покупка и газ · Solana"), "d": "", "rows": [{"t": "num", "k": "strat_buy_sol", "l": _t("Сумма покупки"), "h": "", "u": "SOL", "e": "$100"}, {"t": "num", "k": "strat_prio_sol", "l": _t("Priority Fee покупки"), "h": "", "u": "SOL", "e": _t("нет")}, {"t": "num", "k": "strat_tip_sol", "l": _t("Tip покупки"), "h": "Jito", "u": "SOL", "e": _t("нет")}, {"t": "num", "k": "strat_sell_prio_sol", "l": _t("Priority Fee продажи"), "h": _t("за каждую продажу"), "u": "SOL", "e": _t("нет")}, {"t": "num", "k": "strat_sell_tip_sol", "l": _t("Tip продажи"), "h": _t("за каждую продажу"), "u": "SOL", "e": _t("нет")}]}, {"t": _t("Покупка и газ · BNB"), "d": "", "rows": [{"t": "num", "k": "strat_buy_bnb", "l": _t("Сумма покупки"), "h": "", "u": "BNB", "e": "$100"}, {"t": "num", "k": "strat_prio_bnb", "l": "Gas Fee GMGN", "h": _t("за транзакцию"), "u": "BNB", "e": _t("нет")}, {"t": "num", "k": "strat_tw_gas_buy", "l": _t("Газ покупки TradeWiz"), "h": _t("поле Gas в задаче"), "u": "Gwei", "e": _t("нет")}, {"t": "num", "k": "strat_tw_gas_sell", "l": _t("Газ продажи TradeWiz"), "h": _t("Sell gas в Global config"), "u": "Gwei", "e": _t("нет")}, {"t": "num", "k": "strat_tip_bnb", "l": "Tip / Bribe", "h": _t("за транзакцию"), "u": "BNB", "e": _t("нет")}]}, {"t": _t("Другие сети"), "d": "Robinhood, Arc, Elysium", "rows": [{"t": "num", "k": "strat_gas_usd", "l": _t("Газ за транзакцию"), "h": _t("при ставке $100"), "u": "$", "e": _t("нет")}]}]}, {"id": "excel", "i": "📊", "t": "Excel", "groups": [{"t": _t("Отчёт"), "d": "", "rows": [{"t": "num", "k": "excel_cards_max", "l": _t("Досье кошельков"), "h": _t("сколько разобрать подробно"), "u": "", "e": _t("нет"), "quick": [0, 50, 100, 200, 300]}, {"t": "toggle", "k": "excel_ath", "l": _t("Пик после покупки"), "h": _t("ATH за 24 ч")}, {"t": "toggle", "k": "excel_token_age", "l": _t("Возраст токена"), "h": _t("при покупке")}]}]}, {"id": "presets", "i": "📦", "t": _t("Пресеты"), "groups": []}];
 const tg = window.Telegram && window.Telegram.WebApp;
 const inTG = !!(tg && tg.platform && tg.platform !== "unknown");
 // Telegram на ПК не даёт мини-приложениям читать буфер — кнопку там не показываем, в поле подсказка Ctrl+V
@@ -2712,11 +2742,11 @@ function warnings(r){
   if (r.k === "strat_gas_usd" && num(cur[r.k]) > 1) w.push(["bad", _t("Больше $1 — стратегии будут выглядеть хуже")]);
   for (const [c, sym] of [["sol", "SOL"], ["bnb", "BNB"]]){
     if (r.k !== "strat_buy_" + c && r.k !== "strat_tip_" + c) continue;
-    const buy = num(cur["strat_buy_" + c]), g = num(cur["strat_prio_" + c]) + num(cur["strat_tip_" + c]);
+    const buy = num(cur["strat_buy_" + c]), tw = c === "bnb" && !!num(cur.strat_bnb_tw), g = (tw ? (num(cur.strat_tw_gas_buy) * 1.1e6 + num(cur.strat_tw_gas_sell) * 4.6e4) / 1e9 : num(cur["strat_prio_" + c])) + num(cur["strat_tip_" + c]);
     if (r.k === "strat_buy_" + c && !buy) w.push(["", _t("Не указана, считаю на $100")]);
-    const gs = c === "sol" ? num(cur.strat_sell_prio_sol) + num(cur.strat_sell_tip_sol) : g;
+    const gs = c === "sol" ? num(cur.strat_sell_prio_sol) + num(cur.strat_sell_tip_sol) : tw ? num(cur.strat_tw_gas_sell) * 6.1e5 / 1e9 : g;
     if (r.k === "strat_tip_" + c && buy && g){ const pct = (g + gs) / buy * 100;
-      w.push([pct > 10 ? "bad" : "", `${_t("{0} = {1}% от покупки за вход + выход{2}", c === "sol" ? `${_t("Покупка {0} + продажа {1} {2}", fmtN(g), fmtN(gs), sym)}` : `${_t("Fee + Tip {0} {1} за транзакцию", fmtN(g), sym)}`, pct.toFixed(1), pct > 10 ? "" : "")}`]); }
+      w.push([pct > 10 ? "bad" : "", `${_t("{0} = {1}% от покупки за вход + выход{2}", c === "sol" || tw ? `${_t("Покупка {0} + продажа {1} {2}", fmtN(g), fmtN(gs), sym)}` : `${_t("Fee + Tip {0} {1} за транзакцию", fmtN(g), sym)}`, pct.toFixed(1), pct > 10 ? "" : "")}`]); }
   }
   if (r.k === "min_winrate_pct" && num(cur[r.k]) >= 85) w.push(["", _t("Пройдут единицы")]);
   if (r.k === "min_pnl_usd" && num(cur[r.k]) >= 5000) w.push(["", _t("Останутся только киты")]);
@@ -2760,7 +2790,9 @@ function rowHTML(r, one){
   }
   return `<div class="row${ch ? " ch" : ""}${why ? " off" : ""}" data-row="${r.k}">${body}${why && !one ? `<div class="offn">${esc(why)}</div>` : ""}<div data-wx>${wasLine(r)}</div><div data-wr>${warnHTML(r)}</div></div>`;
 }
-const groupHTML = (g, cnt) => `<div class="sec">${esc(g.t.replace(/^\S+\s/, m => /[A-Za-zА-Яа-я]/.test(m) ? m : ""))}${cnt ? `<i>${cnt}</i>` : ""}</div>${g.d ? `<div class="sdesc">${esc(g.d)}</div>` : ""}<div class="card">${g.rows.map(r => rowHTML(r, g.one)).join("")}</div>`;
+// «Покупка и газ · BNB»: показываем газ только того бота, через которого копирует
+const rowBnb = r => !(num(cur.strat_bnb_tw) ? r.k === "strat_prio_bnb" : r.k === "strat_tw_gas_buy" || r.k === "strat_tw_gas_sell");
+const groupHTML = (g, cnt) => `<div class="sec">${esc(g.t.replace(/^\S+\s/, m => /[A-Za-zА-Яа-я]/.test(m) ? m : ""))}${cnt ? `<i>${cnt}</i>` : ""}</div>${g.d ? `<div class="sdesc">${esc(g.d)}</div>` : ""}<div class="card">${g.rows.filter(rowBnb).map(r => rowHTML(r, g.one)).join("")}</div>`;
 
 // back: true — подэкран главной (кнопка «назад»), "tab" — корень вкладки нижнего меню (без «назад»: есть меню), пусто — главная.
 // noPill — без выбора пресета: на Стратегии, Слежке и Ончейне пресет ни на что не влияет.
@@ -3905,7 +3937,7 @@ document.addEventListener("click", e => {
     bootEmpty(_t("Ты вышел<br><br>Войти снова: кнопка «Web App» в боте")); }
 });
 // метка сборки: видно внизу «Ещё» и в консоли — сразу понятно, открылась ли новая версия, а не старая из кэша
-const BUILD = "24.12 · 21:30";
+const BUILD = "26.12 · 20:30";
 try { console.log("LUPA build", BUILD); } catch (e) {}
 let MORE_F = (() => { try { return localStorage.getItem("more_f") || ""; } catch (e) { return ""; } })();   // открытая папка «Ещё»
 const MORE_DIRS = () => {
@@ -4249,16 +4281,23 @@ async function sendLive(out){
   const cf = document.getElementById("cf");
   const cfText = cf ? cf.textContent : "";
   if (cf){ cf.disabled = true; cf.textContent = out.run ? _t("Запускаю…") : _t("Сохраняю…"); }
+  // шторка «Что запустить?»: нажатие видно сразу, пока бот не ответил, второй раз не нажать
+  const rb = out.run ? document.querySelector(`#sh [data-run="${out.run}"]`) : null, rt = rb && rb.querySelector(".ot"), rtHTML = rt ? rt.innerHTML : "";
+  if (rt) rt.innerHTML = `<span class="ic"><span class="spin">⠋</span></span>${_t("Запускаю…")}`;
+  document.querySelectorAll("#sh [data-run]").forEach(b => { b.style.pointerEvents = "none"; b.style.opacity = b === rb ? "" : ".45"; });
+  const unRun = () => { if (rt) rt.innerHTML = rtHTML; document.querySelectorAll("#sh [data-run]").forEach(b => { b.style.pointerEvents = ""; b.style.opacity = ""; }); };
+  const slow = out.run ? setTimeout(() => xToast(_t("Бот пока занят, жду ответа. Второй раз нажимать не нужно"), 36000), 3000) : 0;
   let r = null, st = 0;
   try {
     const res = await fetch(`${P.sa}/api/apply?k=${encodeURIComponent(P.sk)}`, {method: "POST", headers: {"Content-Type": "text/plain"}, body: JSON.stringify(out), cache: "no-store"});
     st = res.status;
-    if (res.status === 403){ sending = false; xToast(_t("Ключ устарел — отправь боту /app"), 3000); closeReview(); return; }
+    if (res.status === 403){ sending = false; clearTimeout(slow); xToast(_t("Ключ устарел — отправь боту /app"), 3000); closeReview(); return; }
     r = res.ok ? await res.json() : null;
   } catch (e) { r = null; }
-  sending = false;
+  sending = false; clearTimeout(slow);
   if (!r || !r.ok){   // шторку не закрываем: можно сразу нажать ещё раз
     if (cf){ cf.disabled = false; cf.textContent = cfText; }
+    unRun();
     xToast(sendErr(st, r, out.run), 7000);
     try { inTG && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred("error"); } catch (e) {}
     return;
@@ -4455,7 +4494,7 @@ function bootWith(x){
   try { const q = localStorage.getItem("runQuiet"); if (q !== null) runQuiet = q === "1"; } catch (x) {}
   try { runMig = localStorage.getItem("runMig") === "1"; } catch (x) {}
   render();
-  setTimeout(() => liveState(), 300);   // после загрузки всего скрипта
+  setTimeout(() => { liveState(); stResume(); }, 300);   // после загрузки всего скрипта
   // кнопка «Открыть в окне» под Excel в чате (?go=xl) — сразу «Результаты парса», один раз за открытие
   if (!bootWith.went && new URLSearchParams(location.search).get("go") === "xl"){ bootWith.went = 1; setTimeout(() => go("xl"), 0); }
 }
@@ -4556,19 +4595,20 @@ window.addEventListener("hashchange", () => {
 let liveT = null, liveFail = 0;
 async function liveState(){
   clearTimeout(liveT);
-  if (!P || !P.sa || !P.sk || liveFail > 5) return;
+  if (!P || !P.sa || !P.sk || liveFail > 90) return;
   if (document.hidden){ liveT = setTimeout(liveState, 4000); return; }
   try {
     const r = await fetch(`${P.sa}/api/state?k=${encodeURIComponent(P.sk)}`, {cache: "no-store"});
     if (r.status === 403){ liveFail = 99; return; }
     const st = await r.json(); liveFail = 0;
+    if (st.busy && !ST.job && Date.now() - stResLast > 15000) stResume(1);   // поиск запустили на другом устройстве
     if (!st.err){
       const was = JSON.stringify([P.job, P.busy]);
       P.job = st.job || null; P.busy = !!st.busy; P.t = st.t;
       if (was !== JSON.stringify([P.job, P.busy]) && screen === "home" && !review && !picker) render(true);
     }
-  } catch (e) { liveFail++; }
-  liveT = setTimeout(liveState, 4000);
+  } catch (e) { liveFail++; }   // бот не ответил — спрашиваем реже, но не бросаем (раньше после 6 раз переставало навсегда)
+  liveT = setTimeout(liveState, liveFail > 5 ? 15000 : 4000);
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) liveState(); });
 if (tg){
@@ -4583,18 +4623,20 @@ const SIM = (() => {
     : g * (1 - cost.f) ** 2 * (1 - cost.so) / (1 + cost.si) - 1
       - (cost.gb != null ? cost.gb + cost.gs * Math.max(1, nSells) : cost.gas * (1 + Math.max(1, nSells))) / stake;
   // таймер продажи: [сек, %] (как у бота) или несколько точек [[сек, %], …] («Свой бэктест», как sell.timed в Blizz)
-  const toList = to => !to ? [] : Array.isArray(to[0]) ? to.filter(x => x && x[0] > 0).slice().sort((a, b) => a[0] - b[0]) : [to];
+  // таймер ступени TradeWiz (BNB): [сек, %, 1] — заново после каждого тейка (= _to_step бота)
+  const stepTo = to => to && !Array.isArray(to[0]) && to[2] ? to : null, TW_DUST = 0.02, TW_LIQ = 0.8;
+  const toList = to => !to || stepTo(to) ? [] : Array.isArray(to[0]) ? to.filter(x => x && x[0] > 0).slice().sort((a, b) => a[0] - b[0]) : [to];
   // trailing stop (Blizz «tsl»): после роста на act% от входа — продать всё, когда цена на trig% ниже максимума с покупки.
   // Как и стоп-лосс — по открытию свечи (минимумов в свечах нет); максимум — по high прошлых свечей.
   const tslHit = (S, o, p0) => S.tsl && S.on && o && o <= S.pk * (1 - S.tsl.t / 100);
   const tslUpd = (S, h, p0) => { if (!S.tsl) return; if (h > S.pk) S.pk = h; if (!S.on && S.pk >= p0 * (1 + (S.tsl.a || 0) / 100)) S.on = true; };
   const leg = (L, k, share, x, ts) => { if (L && share > 1e-9) L.push([k, share, x, ts]); };
-  // подряд идущие выходы одного вида (продажи за кошельком частями) — одной строкой со средней ценой
+  // выходы одного вида подряд — одной строкой; продажи за кошельком — каждая своей (вместе только в одну и ту же секунду: лоты одной копии)
   function packLegs(L){
     const out = [];
     for (const [k, f, x, ts] of L.slice().sort((a, b) => a[3] - b[3])){
       const p = out[out.length - 1];
-      if (p && p.k === k && (k !== "tp" || Math.abs(p.x - x) < 1e-9)){ p.x = (p.x * p.f + x * f) / (p.f + f); p.f += f; p.ts = ts; p.n++; }
+      if (p && p.k === k && (k !== "tp" || Math.abs(p.x - x) < 1e-9) && (k !== "fs" || p.ts === ts)){ p.x = (p.x * p.f + x * f) / (p.f + f); p.f += f; p.ts = ts; p.n++; }
       else out.push({k, f, x, ts, n: 1});
     }
     return out;
@@ -4646,19 +4688,26 @@ const SIM = (() => {
     });
     return out;
   }
+  // копия на Flap продаёт после него и сама двигает цену (= flap_exit_mult бота)
+  const flapExit = (t, hisUsd, px, myUsd) => {
+    if (!t.xi || !(hisUsd > 0) || !(px > 0) || !(myUsd > 0)) return 1;
+    const [nat, so] = t.xi, q = hisUsd / nat, my = myUsd / nat, p = px / nat; let va, k;
+    for (const [kk, top] of [[6797205657.28, 22.6], [3.2e9, null]]){ k = kk; va = (-q + Math.sqrt(q * q + 4 * p * k)) / 2; if (top === null || va + q <= top) break; }
+    return Math.min(1, va / (va + q) / (1 + my / p * va / k) / (1 - so));
+  };
   function multiSim(t, tp, candles, follow, timeout, mask, cost, D, sl){
-    const TOs = toList(timeout), TSL = D.tsl || null;
-    if (!follow && !(tp && tp.length) && !TOs.length && !TSL) return null;
+    const TOs = toList(timeout), ST_ = stepTo(timeout), rf = t.rf || 1, TSL = D.tsl || null;
+    if (!follow && !(tp && tp.length) && !TOs.length && !ST_ && !TSL) return null;
     const ev = (t.ev || []).filter(e => e[0] >= t.fb).slice().sort(evCmp);
     const first = ev.findIndex(e => e[1] === "buy");
     let held = +(t.amt || 0); const p0 = t.p0;
     if (first < 0 || held <= 0 || !p0) return null;
-    if (((tp && tp.length) || TOs.length || TSL) && !(candles && candles.length)) return null;
+    if (((tp && tp.length) || TOs.length || ST_ || TSL) && !(candles && candles.length)) return null;
     const ratio = t.cp ? t.cp / p0 : 1;
     if (cost && t.cr) cost = {...cost, si: 0};
     const holdS = D.hold_h * 3600;
-    const mk = (ts, pe, st) => ({ts, pe, st, left: 1, pr: 0, lv: (tp || []).map(x => x.slice()), ntp: 0, to: false, ton: 0, toc: false, cl: null, sl: false, legs: [],
-                                 tsl: TSL, pk: pe, on: !!(TSL && !(TSL.a > 0)), ts_: false});
+    const mk = (ts, pe, st) => ({ts, pe, st, left: 1, pr: 0, cut: 0, lv: (tp || []).map(x => x.slice()), ntp: 0, to: false, ton: 0, toc: false, cl: null, sl: false, legs: [],
+                                 at: ST_ ? ts + ST_[0] : null, tsl: TSL, pk: pe * rf, on: !!(TSL && !(TSL.a > 0)), ts_: false});
     const stOf = D.stakeOf || (() => D.stake);   // ставка лота: фикс (D.stake) или своя у «Своего бэктеста» (доля от его покупки)
     const lots = [mk(t.fb, p0 * ratio, stOf(t.usd))];
     let tl = []; let j = 0;
@@ -4672,22 +4721,31 @@ const SIM = (() => {
     const srt = (candles || []).slice().sort(cmpC);
     const cs = (candles || []).filter(c => c[0] >= t.fb);
     let ci = 0, lastPrice = null; const hits = [];
+    let okP = true, bought = held, gone = 0;
+    const fire = (L, until) => { while (ST_ && L.left > 1e-12 && L.at <= until){
+      const px = exitPx(srt, L.at); if (!px){ okP = false; return; }
+      const sell = L.left <= TW_DUST ? L.left : L.left * ST_[1] / 100; leg(L.legs, "to", sell, px / L.pe, L.at); L.pr += sell * px / L.pe; L.left -= sell; L.to = true; L.ton++;
+      if (L.left <= 1e-9){ L.cl = L.at; L.toc = true; }
+      if (L.lv.length > 1) L.lv.shift();
+      L.at += ST_[0]; } };
     const run = until => {
       while (ci < cs.length && cs[ci][0] + cdur(cs, ci) <= until){
         const [tm, o, h] = cs[ci];
         for (const L of lots){
           if (L.left <= 1e-12 || tm < L.ts || (!follow && tm > L.ts + holdS)) continue;
-          if (sl && o && o <= L.pe * (1 - sl / 100)){ leg(L.legs, "sl", L.left, o / L.pe, tm); L.pr += L.left * o / L.pe; L.left = 0; L.sl = true; L.cl = tm; continue; }
-          if (tslHit(L, o, L.pe)){ leg(L.legs, "tsl", L.left, o / L.pe, tm); L.pr += L.left * o / L.pe; L.left = 0; L.ts_ = true; L.cl = tm; continue; }
-          while (L.lv.length && L.left > 1e-12 && tpHit(cs, ci, L.pe * (1 + L.lv[0][0] / 100))){
+          if (ST_){ fire(L, tm + cdur(cs, ci) - 1e-6); if (L.left <= 1e-12) continue; }
+          if (sl && o && o <= L.pe * rf * (1 - sl / 100)){ leg(L.legs, "sl", L.left, o / L.pe, tm); L.pr += L.left * o / L.pe; L.left = 0; L.sl = true; L.cl = tm; continue; }
+          if (tslHit(L, o, L.pe * rf)){ leg(L.legs, "tsl", L.left, o / L.pe, tm); L.pr += L.left * o / L.pe; L.left = 0; L.ts_ = true; L.cl = tm; continue; }
+          while (L.lv.length && L.left > 1e-12 && tpHit(cs, ci, L.pe * rf * (1 + L.lv[0][0] / 100))){
             const [pct, frac] = L.lv.shift(); const sell = L.left * frac / 100;
-            leg(L.legs, "tp", sell, 1 + pct / 100, tm); L.pr += sell * (1 + pct / 100); L.left -= sell; L.ntp++; hits.push([pct, tm]);
+            leg(L.legs, "tp", sell, rf * (1 + pct / 100), tm); L.pr += sell * rf * (1 + pct / 100); if (ST_) L.at = tm + cdur(cs, ci) + ST_[0]; L.left -= sell; L.ntp++; hits.push([pct, tm]);
             if (L.left <= 1e-9) L.cl = tm;
           }
-          tslUpd(L, h, L.pe);
+          tslUpd(L, h, L.pe * rf);
         }
         ci++;
       }
+      for (const L of lots) fire(L, until);
     };
     const tlCmp = (a, b) => (a[0] - b[0]) || (a[1] - b[1]);
     tl.sort(tlCmp);
@@ -4703,7 +4761,7 @@ const SIM = (() => {
         continue;
       }
       if (kind === "buy"){
-        const [amt, usd, inc] = d; held += amt;
+        const [amt, usd, inc] = d; held += amt; bought += amt;
         if (inc && amt > 0 && usd > 0){
           const st = stOf(usd);
           if (st > 0) lots.push(mk(ts, usd / amt * ratio, st)); else continue;
@@ -4714,13 +4772,16 @@ const SIM = (() => {
       const [amt, usd] = d;
       if (amt <= 0 || held <= 0) continue;
       const price = usd > 0 ? usd / amt : null; if (!price) continue;
-      const frac = D.smode === "full" ? 1 : Math.min(1, amt / held); held = Math.max(0, held - amt); lastPrice = price;
+      gone += amt;
+      const frac = D.smode === "full" || (D.tw && gone >= TW_LIQ * bought) ? 1 : Math.min(1, amt / held); held = Math.max(0, held - amt); lastPrice = price;
       if (!follow) continue;
-      for (const L of lots) if (L.left > 1e-12){ const sold = L.left * frac; leg(L.legs, "fs", sold, price / L.pe, ts); L.pr += sold * price / L.pe; L.left -= sold; if (L.left <= 1e-9) L.cl = ts; }
+      const cut = cost ? flapExit(t, usd, price, lots.reduce((s, L) => s + L.left / L.pe * L.st, 0) * frac * price) : 1;
+      for (const L of lots) if (L.left > 1e-12){ const sold = L.left * frac; leg(L.legs, "fs", sold, price * cut / L.pe, ts); L.cut += sold * price / L.pe * (1 - cut); L.pr += sold * price / L.pe; L.left -= sold; if (L.left <= 1e-9) L.cl = ts; }
     }
     if (follow && lastPrice) for (const L of lots) if (L.left > 1e-9 && L.left <= 0.05){   // копеечный остаток — как по последней продаже
       leg(L.legs, "fs", L.left, lastPrice / L.pe, ev[ev.length - 1][0]); L.pr += L.left * lastPrice / L.pe; L.left = 0; L.cl = L.cl || (ev.length ? ev[ev.length - 1][0] : L.ts); }
     run(Infinity);
+    if (!okP) return null;
     let roi = 0, gross = 0, exitTs = null, mtm = false, pnl = 0, inv = 0;
     for (const L of lots){
       if (L.left > 1e-9){
@@ -4734,9 +4795,9 @@ const SIM = (() => {
           L.pr += L.left * win[win.length - 1][1] / L.pe; L.cl = L.ts + holdS;
         }
       }
-      const closed = ((tp && tp.length) && L.ntp === tp.length && tp[tp.length - 1][1] === 100) || L.toc || L.sl || L.ts_;
+      const closed = ((tp && tp.length) && L.ntp === tp.length && tp[tp.length - 1][1] === 100) || L.toc || L.sl || L.ts_ || (ST_ && L.left <= 1e-9);
       const g = L.pr - 1; gross += g;
-      const r = netRoi(g + 1, L.ntp + L.ton + (L.sl ? 1 : 0) + (L.ts_ ? 1 : 0) + (closed ? 0 : 1), cost, L.st);
+      const r = netRoi(g + 1 - L.cut, L.ntp + L.ton + (L.sl ? 1 : 0) + (L.ts_ ? 1 : 0) + (closed ? 0 : 1), cost, L.st);
       roi += r; pnl += r * L.st; inv += L.st;
       if (L.cl !== null) exitTs = exitTs === null ? L.cl : Math.max(exitTs, L.cl);
     }
@@ -4745,51 +4806,68 @@ const SIM = (() => {
             tp_all: !!(tp && tp.length) && lots.every(L => L.ntp === tp.length), sl_used: lots.some(L => L.sl), tsl_used: lots.some(L => L.ts_)};
   }
   // когда копия с Follow Sell продала всё (кошелёк продал всё, что держал) — = _follow_exit_ts бота
-  function followExitTs(t, full){
+  function followExitTs(t, full, tw){
     const ev = (t.ev || []).filter(e => e[0] >= (t.fb || 0)).slice().sort(evCmp);
     let held = +(t.amt || 0); const fi = ev.findIndex(e => e[1] === "buy");
     if (fi < 0 || held <= 0) return null;
-    let left = 1;
+    let left = 1, bought = held, gone = 0;
     for (const [ts, kind, amt] of ev.slice(0, fi).concat(ev.slice(fi + 1))){
-      if (kind === "buy") held += amt;
-      else if (amt > 0 && held > 0){ if (full) return ts; left -= left * Math.min(1, amt / held); held = Math.max(0, held - amt); if (left <= 0.05) return ts; }
+      if (kind === "buy"){ held += amt; bought += amt; }
+      else if (amt > 0 && held > 0){ gone += amt; if (full || (tw && gone >= TW_LIQ * bought)) return ts; left -= left * Math.min(1, amt / held); held = Math.max(0, held - amt); if (left <= 0.05) return ts; }
     }
     return null;
   }
-  function followSim(t, p0, tp, candles, hits, timeout, info, sl, full, tsl){
+  function followSim(t, p0, tp, candles, hits, timeout, info, sl, full, tsl, stake, tw){
     const ev = (t.ev || []).filter(e => e[0] >= t.fb).slice().sort(evCmp);
     if (!ev.length) return null;
     let held = +(t.amt || 0);
     const fi = ev.findIndex(e => e[1] === "buy");
     if (fi < 0 || held <= 0) return null;
     let rest = ev.slice(0, fi).concat(ev.slice(fi + 1));
-    const TOs = toList(timeout);
+    const TOs = toList(timeout), ST_ = stepTo(timeout), rf = t.rf || 1, pr = p0 * rf;
+    let at = ST_ ? t.fb + ST_[0] : null, bought = held, gone = 0;
     if (TOs.length) rest = rest.concat(TOs.map(x => [t.fb + x[0], "timeout", 0, 0, x[1]])).sort((a, b) => a[0] - b[0]);
     const LG = info ? (info.legs = []) : null;
     let left = 1, proceeds = 0; const levels = (tp || []).map(x => x.slice());
-    const S = {tsl, pk: p0, on: !!(tsl && !(tsl.a > 0))};
+    const S = {tsl, pk: pr, on: !!(tsl && !(tsl.a > 0))};
     const cs = (candles || []).filter(c => c[0] >= t.fb); let ci = 0;
     const sorted = (candles || []).slice().sort(cmpC);
+    // таймеры ступеней TradeWiz, которым пора до until; false — нет цены (= fire бота)
+    const fire = until => {
+      while (at !== null && at <= until && left > 1e-12){
+        const px = exitPx(sorted, at); if (!px) return false;
+        const n = levels.length; cross(px, at); if (left <= 1e-12) break;
+        if (levels.length < n) continue;
+        const sell = left <= TW_DUST ? left : left * ST_[1] / 100; leg(LG, "to", sell, px / p0, at); proceeds += sell * px / p0; left -= sell;
+        if (info){ info.to_used = true; info.to_n = (info.to_n || 0) + 1; info.to_closed = left <= 1e-9; info.to_ts = at; }
+        if (levels.length > 1) levels.shift();
+        at += ST_[0];
+      }
+      return true;
+    };
     const runC = until => {
       while (ci < cs.length && cs[ci][0] + cdur(cs, ci) <= until){
         const [tm, o, h] = cs[ci];
+        if (ST_){ const e_ = tm + cdur(cs, ci); if (at < e_ && !fire(e_ - 1e-6)) return false; if (left <= 1e-12) break; }
         // стоп-лосс по открытию свечи (= _follow_sim бота)
-        if (sl && left > 1e-12 && o && o <= p0 * (1 - sl / 100)){ leg(LG, "sl", left, o / p0, tm); proceeds += left * o / p0; left = 0; if (info){ info.sl_used = true; info.sl_ts = tm; } break; }
-        if (left > 1e-12 && tslHit(S, o, p0)){ leg(LG, "tsl", left, o / p0, tm); proceeds += left * o / p0; left = 0; if (info){ info.tsl_used = true; info.tsl_ts = tm; } break; }
-        while (levels.length && left > 1e-12 && tpHit(cs, ci, p0 * (1 + levels[0][0] / 100))){
+        if (sl && left > 1e-12 && o && o <= pr * (1 - sl / 100)){ leg(LG, "sl", left, o / p0, tm); proceeds += left * o / p0; left = 0; if (info){ info.sl_used = true; info.sl_ts = tm; } break; }
+        if (left > 1e-12 && tslHit(S, o, pr)){ leg(LG, "tsl", left, o / p0, tm); proceeds += left * o / p0; left = 0; if (info){ info.tsl_used = true; info.tsl_ts = tm; } break; }
+        while (levels.length && left > 1e-12 && tpHit(cs, ci, pr * (1 + levels[0][0] / 100))){
           const [pct, frac] = levels.shift(); const sell = left * frac / 100;
-          leg(LG, "tp", sell, 1 + pct / 100, tm);
-          proceeds += sell * (1 + pct / 100); left -= sell; if (hits) hits.push([pct, tm]);
+          leg(LG, "tp", sell, rf * (1 + pct / 100), tm);
+          proceeds += sell * rf * (1 + pct / 100); left -= sell; if (hits) hits.push([pct, tm]);
+          if (ST_) at = tm + cdur(cs, ci) + ST_[0];
         }
-        tslUpd(S, h, p0);
+        tslUpd(S, h, pr);
         ci++;
       }
+      return ST_ ? fire(until) : true;
     };
     let last = null;
-    const cross = (px, tm) => { while (px && levels.length && left > 1e-12 && px >= p0 * (1 + levels[0][0] / 100)){
-      const [pct, frac] = levels.shift(), sell = left * frac / 100; leg(LG, "tp", sell, 1 + pct / 100, tm); proceeds += sell * (1 + pct / 100); left -= sell; if (hits) hits.push([pct, tm]); } };
+    const cross = (px, tm) => { while (px && levels.length && left > 1e-12 && px >= pr * (1 + levels[0][0] / 100)){
+      const [pct, frac] = levels.shift(), sell = left * frac / 100; leg(LG, "tp", sell, rf * (1 + pct / 100), tm); proceeds += sell * rf * (1 + pct / 100); left -= sell; if (hits) hits.push([pct, tm]); if (ST_) at = tm + ST_[0]; } };
     for (const [ts, kind, amt, usd, tpct] of rest){
-      runC(ts);
+      if (!runC(ts)) return null;
       if (left <= 1e-12) break;
       if (kind !== "timeout" && amt > 0 && usd > 0){ cross(usd / amt, ts); if (left <= 1e-12) break; }
       if (kind === "timeout"){
@@ -4799,14 +4877,16 @@ const SIM = (() => {
         if (info){ info.to_used = true; info.to_n = (info.to_n || 0) + 1; info.to_closed = left <= 1e-9; info.to_ts = ts; }
         continue;
       }
-      if (kind === "buy"){ held += amt; continue; }
+      if (kind === "buy"){ held += amt; bought += amt; continue; }
       if (amt <= 0 || held <= 0) continue;
-      const price = usd > 0 ? usd / amt : null; if (!price) continue;
-      const frac = full ? 1 : Math.min(1, amt / held), sold = left * frac;
+      let price = usd > 0 ? usd / amt : null; if (!price) continue;
+      gone += amt; const frac = full || (tw && gone >= TW_LIQ * bought) ? 1 : Math.min(1, amt / held), sold = left * frac;
+      if (stake) price *= flapExit(t, usd, price, sold * stake * price / p0);
       leg(LG, "fs", sold, price / p0, ts);
       proceeds += sold * price / p0; left -= sold; held = Math.max(0, held - amt); last = price;
     }
-    if (left > 1e-9 && !(left <= 0.05 && last)) runC(Infinity);   // он ещё держит: тейки и стоп работают дальше (= бот)
+    if (left > 1e-9 && !(left <= 0.05 && last) && !runC(Infinity)) return null;   // он ещё держит: тейки и стоп работают дальше (= бот)
+    if (ST_ && left <= 1e-9 && info) info.done = true;
     if (left > 1e-9){
       if (left <= 0.05 && last){ leg(LG, "fs", left, last / p0, rest.length ? rest[rest.length - 1][0] : t.fb); proceeds += left * last / p0; left = 0; }
       else if (candles && candles.length){   // кошелёк держит — остаток по последней известной цене (= бот)
@@ -4823,15 +4903,18 @@ const SIM = (() => {
     const soldPx = (t.sells && t.sold) ? t.earned / t.sold : null;
     if (!follow){
       const win = candles.filter(c => t.fb <= c[0] && c[0] <= t.fb + D.hold_h * 3600);
-      const TOs = toList(timeout);
+      const ST_ = stepTo(timeout), TOs = ST_ ? [ST_] : toList(timeout), rf = t.rf || 1, pr = p0 * rf;
       if (!win.length || !((tp && tp.length) || TOs.length || D.tsl)) return null;
       let left = 1, proceeds = 0; const levels = (tp || []).map(x => x.slice());
       let qi = 0; const sorted = candles.slice().sort(cmpC);
-      const S = {tsl: D.tsl || null, pk: p0, on: !!(D.tsl && !(D.tsl.a > 0))};
+      const S = {tsl: D.tsl || null, pk: pr, on: !!(D.tsl && !(D.tsl.a > 0))};
+      let at = ST_ ? t.fb + ST_[0] : null;
+      const dueTo = () => ST_ ? at : t.fb + TOs[qi][0];
       const fireTo = () => {
-        const toTs = t.fb + TOs[qi][0];
+        const toTs = ST_ ? at : t.fb + TOs[qi][0];
         const px = exitPx(sorted, toTs); if (!px) return false;
-        const sell = left * TOs[qi][1] / 100; leg(LG, "to", sell, px / p0, toTs); proceeds += sell * px / p0; left -= sell; qi++;
+        const sell = ST_ && left <= TW_DUST ? left : left * TOs[qi][1] / 100; leg(LG, "to", sell, px / p0, toTs); proceeds += sell * px / p0; left -= sell;
+        if (ST_){ if (levels.length > 1) levels.shift(); at += ST_[0]; } else qi++;
         if (info){ info.to_used = true; info.to_n = (info.to_n || 0) + 1; info.to_closed = left <= 1e-9; info.to_ts = toTs; }
         return true;
       };
@@ -4839,24 +4922,26 @@ const SIM = (() => {
         const [tm, o, h] = win[k];
         if (left <= 1e-9) break;   // тейки всё продали — таймер не нужен (= бот)
         let fired = false;
-        while (qi < TOs.length && left > 1e-9 && tm + cdur(win, k) > t.fb + TOs[qi][0]){ if (!fireTo()) return null; fired = true; }
+        while (qi < TOs.length && left > 1e-9 && tm + cdur(win, k) > dueTo()){ if (!fireTo()) return null; fired = true; }
         if (fired && left <= 1e-9) break;
-        if (sl && left > 1e-9 && o && o <= p0 * (1 - sl / 100)){ leg(LG, "sl", left, o / p0, tm); proceeds += left * o / p0; left = 0; qi = TOs.length; if (info){ info.sl_used = true; info.sl_ts = tm; } break; }
-        if (left > 1e-9 && tslHit(S, o, p0)){ leg(LG, "tsl", left, o / p0, tm); proceeds += left * o / p0; left = 0; qi = TOs.length; if (info){ info.tsl_used = true; info.tsl_ts = tm; } break; }
-        while (levels.length && tpHit(win, k, p0 * (1 + levels[0][0] / 100))){
+        if (sl && left > 1e-9 && o && o <= pr * (1 - sl / 100)){ leg(LG, "sl", left, o / p0, tm); proceeds += left * o / p0; left = 0; qi = TOs.length; if (info){ info.sl_used = true; info.sl_ts = tm; } break; }
+        if (left > 1e-9 && tslHit(S, o, pr)){ leg(LG, "tsl", left, o / p0, tm); proceeds += left * o / p0; left = 0; qi = TOs.length; if (info){ info.tsl_used = true; info.tsl_ts = tm; } break; }
+        while (levels.length && tpHit(win, k, pr * (1 + levels[0][0] / 100))){
           const [pct, frac] = levels.shift(); const sell = left * frac / 100;
-          leg(LG, "tp", sell, 1 + pct / 100, tm);
-          proceeds += sell * (1 + pct / 100); left -= sell; if (hits) hits.push([pct, tm]);
+          leg(LG, "tp", sell, rf * (1 + pct / 100), tm);
+          if (ST_) at = tm + cdur(win, k) + ST_[0];
+          proceeds += sell * rf * (1 + pct / 100); left -= sell; if (hits) hits.push([pct, tm]);
         }
-        tslUpd(S, h, p0);
+        tslUpd(S, h, pr);
       }
       while (qi < TOs.length && left > 1e-9) if (!fireTo()) return null;
+      if (ST_ && left <= 1e-9 && info) info.done = true;
       if (left > 1e-9){ leg(LG, "open", left, win[win.length - 1][1] / p0, Infinity); proceeds += left * win[win.length - 1][1] / p0; }
       return proceeds - 1;
     }
     if (t.ev && t.ev.length && t.amt){
       if (((tp && tp.length) || timeout || D.tsl) && !candles.length) return null;
-      return followSim(t, p0, tp, candles, hits, timeout, info, sl, D.smode === "full", D.tsl || null);
+      return followSim(t, p0, tp, candles, hits, timeout, info, sl, D.smode === "full", D.tsl || null, D.stake, D.tw);
     }
     if (timeout) return null;
     if (!tp || !tp.length){ if (soldPx) leg(LG, "fs", 1, soldPx / p0, t.ls || t.fb); return soldPx ? soldPx / p0 - 1 : null; }
@@ -4881,7 +4966,7 @@ const SIM = (() => {
     const g = simGross(t, tp, candles, follow, hits, timeout, info, D, sl);
     if (g === null || g === undefined) return null;
     const nTp = hits.length - before;
-    const closed = (tp && tp.length && nTp === tp.length && tp[tp.length - 1][1] === 100) || info.to_closed || info.sl_used || info.tsl_used;
+    const closed = (tp && tp.length && nTp === tp.length && tp[tp.length - 1][1] === 100) || info.to_closed || info.sl_used || info.tsl_used || info.done;
     return netRoi(g + 1, nTp + (info.to_n || 0) + (info.sl_used ? 1 : 0) + (info.tsl_used ? 1 : 0) + (closed ? 0 : 1), cost, D.stake);
   }
   // почему у сделки нет результата — понятными словами (раньше одна строка «открыта / нет свечей» на всё)
@@ -4935,7 +5020,7 @@ const SIM = (() => {
     if (rows.length >= 2){
       let best = rows[0]; for (const d of rows) if (d.roi > best.roi) best = d;
       const total = rows.reduce((s, d) => s + d.roi, 0) * stake, ex = total - best.roi * stake;
-      if (total > 0 && ex <= 0) out.one_hit = {sym: best.t.sym || "?", roi: best.roi, ex};
+      if (total > 0 && ex <= 0.1 * total) out.one_hit = {sym: best.t.sym || "?", roi: best.roi, ex};
     }
     return out;
   }
@@ -4944,6 +5029,7 @@ const SIM = (() => {
     if (!t || t.n < 3) return ["⚪", t ? _t("мало сделок, чтобы судить") : _t("после разделения сделок нет — не понять")];
     if (t.total <= 0) return ["⚠️", _t("на новых сделках в минус — плюс был случайным, повторяться не будет")];
     if (t.wr < (v.wr != null ? v.wr : t.wr) - 0.2) return ["🟡", _t("в плюсе, но винрейт заметно ниже, чем на подборе")];
+    if (t.ex1 != null && t.ex1 <= 0) return ["🟡", _t("в плюсе, но весь плюс на новых сделках дала одна")];
     return ["✅", _t("держится на новых сделках")];
   }
   // Паузы Blizz по поведению цели (anti-PvP fast_sell и buy_spam): окна, когда ордер не копирует покупки.
@@ -5035,14 +5121,15 @@ const SIM = (() => {
       if (info.sl_used) exit = info.sl_ts;
       else if (info.tsl_used) exit = info.tsl_ts;
       else if (info.to_closed) exit = info.to_ts;
+      else if (info.done && hits.length) exit = hits[hits.length - 1][1];
       else if (tp.length && hits.length === tp.length && tp[tp.length - 1][1] === 100) exit = hits[hits.length - 1][1];
-      else if (v.follow !== false) exit = followExitTs(t, full) || t.ls || null;
+      else if (v.follow !== false) exit = followExitTs(t, full, D.tw) || t.ls || null;
       else exit = t.fb + D.hold_h * 3600;
       rows.push({t, roi: own ? roi * st / stake : roi, test: split != null && t.fb >= split, exit_ts: exit, hold: exit ? exit - t.fb : null,
                  tp_all: tp.length > 0 && hits.length === tp.length, to_hit: !!info.to_used});
       trades.push({t, ok: true, legs: packLegs(info.legs || []), roi, pnl: roi * st, inv: own ? st : null, test: split != null && t.fb >= split, hold: exit ? exit - t.fb : null,
                    tpt: hits.map(h => h[1] - t.fb),
-                   rest: info.sl_used ? _t("стоп") : info.tsl_used ? _t("трейлинг") : info.to_closed ? _t("таймер") : tp.length && hits.length === tp.length && tp[tp.length - 1][1] === 100 ? null
+                   rest: info.sl_used ? _t("стоп") : info.tsl_used ? _t("трейлинг") : info.to_closed ? _t("таймер") : info.done ? null : tp.length && hits.length === tp.length && tp[tp.length - 1][1] === 100 ? null
                      : info.mtm || v.follow === false ? _t("ещё держим") : _t("за кошельком"),
                    tps: hits.map(h => h[0]), to: !!info.to_used, mtm: !!info.mtm, sl: !!info.sl_used, tsl: !!info.tsl_used});
     }
@@ -5065,10 +5152,10 @@ const SIM = (() => {
     const rois = rows.map(d => d.roi), test = rows.filter(d => d.test).map(d => d.roi), train = rows.filter(d => !d.test).map(d => d.roi);
     const wr = a => a.filter(r => r > 0).length / a.length, sum = a => a.reduce((s, x) => s + x, 0);
     Object.assign(out, {n: rows.length, wr: wr(rois), full_total: sum(rois) * stake,
-      test: test.length ? {n: test.length, wr: wr(test), total: sum(test) * stake} : null});
+      test: test.length ? {n: test.length, wr: wr(test), total: sum(test) * stake, ex1: (sum(test) - Math.max(...test)) * stake} : null});
     out.verdict = split != null ? verdict({test: out.test, wr: train.length ? wr(train) : out.wr}) : null;
     Object.assign(out, riskStats(rows, stake));
-    if (own && out.one_hit){   // в «весь плюс — одна сделка» — её настоящий %, а не доля общей ставки
+    if (out.one_hit){   // в «весь плюс — одна сделка» — её настоящий %, а не доля общей ставки
       let b = null; for (const x of trades) if (x.ok && (b === null || x.pnl > b.pnl)) b = x;
       if (b) out.one_hit.roi = b.roi;
     }
@@ -5264,6 +5351,21 @@ function stPoll(){
     } catch (e) { stPoll(); }
   }, 2000);
 }
+// Страницу перезагрузили, а поиск на сервере идёт: спрашиваем ход у бота и продолжаем показывать
+let stResT = 0, stResLast = 0;
+async function stResume(n){
+  if (!P || !P.sa || !P.sk || stResT || ST.job) return;
+  stResT = 1; stResLast = Date.now(); let again = false;
+  try {
+    const j = await (await fetch(`${P.sa}/api/job?k=${encodeURIComponent(P.sk)}`, {cache: "no-store"})).json();
+    if (!ST.job && j && (j.state === "run" || (j.state === "error" && !n))){
+      ST.job = j; if (j.state === "run"){ ST.started = true; stPoll(); }
+      if (screen === "strat" && ST.v === "list" && !(document.activeElement && document.activeElement.id === "xaddr")) render(true);
+    }
+  } catch (e) { again = true; }
+  stResT = 0;
+  if (again) setTimeout(() => stResume(n), 5000);
+}
 function stJobHTML(){
   const j = ST.job; if (!j || !j.state) return "";
   if (j.state === "error") return `<div class="x-card x-vd x-b" style="margin-bottom:6px"><div class="x-vt">${xSq("var(--x-bad)")}${_t("Не получилось")}</div><div class="x-vs">${esc(noEmo(j.err))}</div></div>`;
@@ -5455,7 +5557,7 @@ const xBuyVal = D => xBuyTry && xBuyTry.api === D.api ? xBuyTry.v : xBuyKey(D) ?
 function xResize(sd, solOf){   // цена входа копии под сумму solOf(его покупка в $), монета сети
   return sd.tokens.map(t => { if (!t.cp) return t;
     const k = (t.va ? 1 + solOf(t.usd) * 0.99 / t.va : 1) / (t.oi || 1);
-    return Math.abs(k - 1) < 1e-9 ? t : Object.assign(Object.create(t), {cp: t.cp * k, cmc: t.cmc ? t.cmc * k : t.cmc}); });
+    return Math.abs(k - 1) < 1e-9 ? t : Object.assign(Object.create(t), {rf: t.rf ? (t.va ? 1 + solOf(t.usd) * 0.99 / t.va : 1) : t.rf, cp: t.cp * k, cmc: t.cmc ? t.cmc * k : t.cmc}); });
 }
 // «Вход дороже лидера на N%»: проверка на прочность — копия входит ровно на N% выше его средней цены (уже вместе со
 // сдвигом от своей покупки), что бы ни дал замер. Только в окне, в настройки и в поиск не уходит.
@@ -5502,14 +5604,26 @@ function xRawParams(r){
 let xSort = "date", xDir = -1, xFlt = "all", xShowBad = false, xAll = false;
 // «Холд» и «Выход»: на каждую продажу копии — строка; слева когда и по какой цене, справа чем и какая доля позиции
 const X_LEG = {tp: _t("тейк"), fs: _t("за кошельком"), sl: _t("стоп-лосс"), tsl: "trailing", to: _t("таймер"), open: _t("ещё держит")};
+// его продажи — каждая отдельной строкой; больше X_LEGS_MAX строк — соседние по времени склеиваем (средняя цена, сумма долей, ×N)
+const X_LEGS_MAX = 6;
+function xLegs(x){
+  const L = (x.legs || []).map(g => ({...g, m: 1}));
+  while (L.length > X_LEGS_MAX){
+    let b = -1; for (let i = 1; i < L.length; i++) if (L[i].k === "fs" && L[i - 1].k === "fs" && (b < 0 || L[i].ts - L[i - 1].ts < L[b].ts - L[b - 1].ts)) b = i;
+    if (b < 0) break;
+    const p = L[b - 1], g = L[b]; L.splice(b - 1, 2, {...g, x: (p.x * p.f + g.x * g.f) / (p.f + g.f), f: p.f + g.f, m: p.m + g.m});
+  }
+  return L;
+}
 function xHold(x){
   const tm = s => { if (s < 60) return `${_t("{0} с", Math.max(1, Math.round(s)))}`; const m = Math.round(s / 60); return m < 60 ? `${_t("{0} мин", m)}` : `${_t("{0} ч{1}", Math.floor(m / 60), m % 60 ? ` ${_t("{0} мин", m % 60)}` : "")}`; };
-  const L = x.legs || []; if (!L.length) return x.hold != null ? tm(x.hold) : "—";
-  return L.map(g => { const p = Math.round((g.x - 1) * 100); return `<div class="x-lg">${isFinite(g.ts) ? tm(g.ts - x.t.fb) + " " : ""}<span class="x-m">${p > 0 ? "+" : p < 0 ? "−" : ""}${Math.abs(p)}%</span></div>`; }).join("");
+  const tms = s => { const a = Math.round(s); return a > 60 && a < 600 && a % 60 ? `${_t("{0} мин", Math.floor(a / 60))} ${_t("{0} с", a % 60)}` : tm(s); };   // его продажи известны до секунды
+  const L = xLegs(x); if (!L.length) return x.hold != null ? tm(x.hold) : "—";
+  return L.map(g => { const p = Math.round((g.x - 1) * 100); return `<div class="x-lg">${isFinite(g.ts) ? (g.k === "fs" ? tms : tm)(g.ts - x.t.fb) + " " : ""}<span class="x-m">${p > 0 ? "+" : p < 0 ? "−" : ""}${Math.abs(p)}%</span></div>`; }).join("");
 }
 function xOut(x){
   const pc = f => f >= .995 ? "100%" : f < .01 ? "<1%" : Math.min(99, Math.round(f * 100)) + "%";
-  const L = x.legs || [], h = L.map(g => `<div class="x-lg"><span class="x-m">${X_LEG[g.k]}</span> ${pc(g.f)}</div>`).join("");
+  const L = xLegs(x), h = L.map(g => `<div class="x-lg"><span class="x-m">${X_LEG[g.k]}${g.m > 1 ? " ×" + g.m : ""}</span> ${pc(g.f)}</div>`).join("");
   return h + (x.lots > 1 ? `<div class="x-m">${_t("покупок: {0}", x.lots)}</div>` : "");
 }
 function xPeak(sd, t, hold){   // пик цены после входа (по свечам окна), во сколько раз от его входа
@@ -5645,7 +5759,7 @@ function stDetail(D){
   h += `<div id="xeqw"><div class="x-card" style="margin-top:10px;padding:12px 14px 8px"><div class="x-mh" style="padding:0"><b style="font-size:13px">${_t("Баланс копии")}</b> ${_t("· {0} на сделку", stakeLbl(LV ? LV.sd : sdD))}</div>${eqHtml}</div>${calHtml}</div>`;
   h += `<div class="x-sec">${_t("Вход и выход")}</div>${xEnEx(v.en, v.ex)}`;
   h += `<button class="x-btn x-ghost" data-xbt="1" style="margin-top:12px">${svg("flask", 17)}${_t("Свой бэктест на этих сделках")}</button>`;
-  h += `<div class="x-sec">${_t("Настройки для {0}", xApp(D))}</div>${xSettings(xWithBuy(D, v.s))}${xBlizzBox(D, "detail")}`;
+  h += `<div class="x-sec">${_t("Настройки для {0}", xApp(D))}</div>${xSettings(xWithBuy(D, v.s))}${xBlizzBox(D, "detail")}${xTwBox(D, "detail")}`;
   if (v.oh && !o0) h += `<div class="x-tag" style="margin:10px 2px 0">${XW}${esc(xBot(v.oh))}</div>`;
   h += `</div><div class="x-r">`;
   if (D.api){
@@ -5655,7 +5769,8 @@ function stDetail(D){
   }
   return h + `</div></div>`;
 }
-const xNoTo = D => !!D && D.c !== "sol";
+const xTw = D => !!D && D.ap === "tw";      // BNB под TradeWiz_PVP_EVM: таймер у каждого тейка
+const xNoTo = D => !!D && D.c !== "sol" && !xTw(D);
 const xApp = D => xNoTo(D) ? "GMGN" : "TradeWiz";
 function btParams(){
   const B = ST.bt, n = x => +String(x || "").replace(",", ".") || 0;
@@ -5665,11 +5780,12 @@ function btParams(){
     .map(([a, b]) => [a, b > 0 ? Math.min(100, b) : 100]).sort((x, y) => x[0] - y[0]);
   const tos = xNoTo(xD()) ? [] : [...Array(B.ton || 0).keys()].map(i => [n(B["w" + i]), n(B["z" + i])]).filter(([a]) => a > 0)
     .map(([a, b]) => [Math.round(a), b > 0 ? Math.min(100, b) : 100]).sort((x, y) => x[0] - y[0]);
+  if (xTw(xD()) && tos.length){ tos.length = 1; tos[0] = [tos[0][0], tos[0][1], 1]; }
   return {cap: n(B.cap), cap_min: n(B.cm), age: n(B.ag), age_min: n(B.am), min_usd: n(B.mn), max_usd: n(B.mx),
           once: !!B.o, follow: !!B.f, to: tos.length ? tos[0] : null, tos: tos.length > 1 ? tos : null, tp, lp_mode: "all", lp: null,
           lp_ex: (B.lpx || []).slice(),
           tsl: n(B.tr) > 0 ? {t: Math.min(99, n(B.tr)), a: n(B.ta)} : null,
-          sl: String(B.sl ?? "").trim() === "" ? null : n(B.sl), stop: n(B.stp) > 0 ? Math.min(99, n(B.stp)) : null,
+          sl: xTw(xD()) || String(B.sl ?? "").trim() === "" ? null : n(B.sl), stop: n(B.stp) > 0 ? Math.min(99, n(B.stp)) : null,
           ...xBzBuy(B)};
 }
 // старые сохранённые бэктесты (TP1/TP2 и один таймаут) → списки строк
@@ -5713,6 +5829,15 @@ function btRows(D, v, base){
   const sd = ST.sd[D.api] || {}, nat = sd.native, sym = {bsc: "BNB", sol: "SOL", robinhood: "ETH", elysium: "HYPE"}[D.c] || "";
   const money = x => x ? "$" + Math.round(x).toLocaleString(_ln) : _t("не ставить");
   const native = x => !x ? _t("не ставить") : nat ? `${(x / nat).toFixed(3)} ${sym} (~$${Math.round(x)})` : "$" + x;
+  if (xTw(D)){   // те же поля, что в TradeWiz → New follow (= tw_rows бота)
+    let prev = 0; const k = x => +((x || 0) / 1000).toFixed(3), off = _t("выкл");
+    const tpT = v.tp.length ? v.tp.map(([a, b], i) => { const s = `#${i + 1} +${+(a - prev).toFixed(2)}%${prev ? _t(" (всего +{0}%)", a) : ""} → ${b}%`; prev = a; return s; }).join(", ") : "#1 +10000% → 0%";
+    return [["Amount filter", _t("от {0} до {1}", v.min_usd ? native(v.min_usd) : "0", v.max_usd ? native(v.max_usd) : _t("без предела"))], ["Token age", `${(v.age_min || 0) * 60} – ${(v.age || 0) * 60} s`],
+      ["First-buy only", v.once ? _t("вкл") : off], ["Market cap range", `${k(v.cap_min)} – ${k(v.cap)} K`], ["Take profit", tpT],
+      ["T/O", v.to ? _t("у каждого тейка: {0} сек → {1}%", v.to[0], v.to[1]) : off], ["Stop loss", v.stop ? `−${v.stop}% → 100%` : off],
+      ["Copy sell", v.follow ? "Target sells, Liquidate 80%" : off], ["Trailing Drawdown", v.tsl ? `Activate +${v.tsl.a || 0}%, Drop ${v.tsl.t}%, Sell 100%` : off]]
+      .concat((base.s || []).filter(r => r[0] === "Slippage" || r[0] === "Gas"));
+  }
   const rows = [["Max MC", money(v.cap)], ["Min MC", money(v.cap_min)], ["Max Token Age", v.age ? `${_t("{0} мин", v.age)}` : _t("не ставить")],
     ["Min Token Age", v.age_min ? `${_t("{0} мин", v.age_min)}` : _t("не ставить")], ["Min Trigger Buy", native(v.min_usd)], ["Max Trigger Buy", native(v.max_usd)],
     ["Buy Once Only", v.once ? _t("вкл") : _t("выкл")], ["Take Profit", v.tp.length ? v.tp.map(([a, b]) => `${_t("{0}% → продажа {1}%", a, b)}`).join(", ") : _t("нет")],
@@ -5760,8 +5885,8 @@ function xEnEx(en, ex){
   const outC = parts(ex).flatMap(p => { let m;
     if ((m = p.match(/^TP\s+(.+)/i))) return m[1].split(/\s*,\s*/).map(x => { const q = x.match(/^(\d+(?:\.\d+)?)%\s*→\s*(\d+(?:\.\d+)?)%$/);
       return q ? chip("+" + q[1] + "%", "→ " + (+q[2] >= 100 ? _t("всё") : q[2] + "%"), "ex") : chip("", x, "ex"); });
-    if ((m = p.match(/^(?:таймаут|time stop)\s+(.+)/i))) return [chip(_t("Таймаут"), xTime(m[1]))];
-    if ((m = p.match(/^Follow(?:\s+Sell)?\s*(.*)$/i))) { const off = /выкл|нет|off/i.test(m[1]); return [chip("Follow Sell", off ? _t("выкл") : _t("вкл"), off ? "off" : "")]; }
+    if ((m = p.match(/^(?:таймаут|time stop)\s+(.+)/i))) return [chip(xTw(xD()) ? "T/O" : _t("Таймаут"), xTime(m[1]))];
+    if ((m = p.match(/^Follow(?:\s+Sell)?\s*(.*)$/i))) { const off = /выкл|нет|off/i.test(m[1]); return [chip(xTw(xD()) ? "Copy sell" : "Follow Sell", off ? _t("выкл") : _t("вкл"), off ? "off" : "")]; }
     return [chip("", p)]; }).join("");
   return `<div class="x-card x-enex"><div class="x-eh">${_t("Вход")}</div><div class="x-chs">${inC || chip("", _t("без фильтров"))}</div><div class="x-eh">${_t("Выход")}</div><div class="x-chs">${outC || chip("", "—")}</div></div>`;
 }
@@ -5776,7 +5901,7 @@ function stBt(D){
   }
   xBtMigrate(ST.bt);
   let h = `${xHead(_t("Свой бэктест"), M.t, "detail")}<div class="x-note" style="margin:-4px 2px 10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span></span><button class="x-link" data-xbtreset="1">${_t("вернуть как в варианте «{0}»", esc(base.nm))}</button></div><div class="x-2 x-btl"><div class="x-r x-btres">`;
-  const sd = ST.sd[D.api];
+  const sd = ST.sd[D.api], TW = xTw(D), nm = (tw, was) => TW ? tw : was;   // на BNB — названия полей TradeWiz
   if (!D.api) h += `<div class="x-card x-m">${_t("Старый поиск. Запусти заново для бэктеста")}</div>`;
   else if (!sd) h += `<div class="x-card x-m">${ST.sdErr ? esc(ST.sdErr) : _t("Загружаю сделки кошелька…")}</div>`;
   else {
@@ -5791,18 +5916,18 @@ function stBt(D){
   h += `</div><div class="x-l x-btform">`;
   if (D.c === "sol") xBzDefaults(ST.bt, sd);
   const B = ST.bt, inp = (id, label, ph) => `<label class="x-fl">${label}<input inputmode="decimal" data-xf="${id}" value="${esc(B[id] == null ? "" : B[id])}" placeholder="${ph}"></label>`;
-  h += `<div class="x-sec">${_t("Вход")}</div><div class="x-f">${inp("cap", "Max MC, $", _t("любая"))}${inp("cm", "Min MC, $", _t("нет"))}${inp("ag", _t("Max возраст, мин"), _t("любой"))}${inp("am", _t("Min возраст, мин"), _t("нет"))}${inp("mn", _t("Вход от, $"), _t("любой"))}${inp("mx", _t("Вход до, $"), _t("любой"))}${inp("sl", _t("Макс. проскальзывание, %"), _t("не ограничивать"))}</div>
-    <div class="x-note" style="margin:6px 2px 0">${_t("Проскальзывание: насколько копия может купить дороже него")}</div>
+  h += `<div class="x-sec">${_t("Вход")}</div><div class="x-f">${inp("cap", nm(_t("Market cap до, $"), "Max MC, $"), _t("любая"))}${inp("cm", nm(_t("Market cap от, $"), "Min MC, $"), _t("нет"))}${inp("ag", nm(_t("Token age до, мин"), _t("Max возраст, мин")), _t("любой"))}${inp("am", nm(_t("Token age от, мин"), _t("Min возраст, мин")), _t("нет"))}${inp("mn", nm(_t("Amount filter от, $"), _t("Вход от, $")), _t("любой"))}${inp("mx", nm(_t("Amount filter до, $"), _t("Вход до, $")), _t("любой"))}${TW ? "" : inp("sl", _t("Макс. проскальзывание, %"), _t("не ограничивать"))}</div>
+    <div class="x-note" style="margin:6px 2px 0">${TW ? _t("Amount filter: сколько он сам потратил на покупку") : _t("Проскальзывание: насколько копия может купить дороже него")}</div>
     ${(() => { const L = {}; (sd && sd.tokens || []).forEach(t => { const l = xLp(t); L[l] = (L[l] || 0) + 1; }); const ks = Object.keys(L);
       if (ks.length < 2) return ""; const X = new Set(B.lpx || []);
       return `<div class="x-sec" style="margin-top:12px">${_t("Площадки")}</div><div class="x-chips" style="flex-wrap:wrap">${ks.map(l =>
         `<button class="x-chip${X.has(l) ? "" : " on"}" data-xlpb="${esc(l)}" style="height:34px;padding:0 12px;font-size:13px;white-space:nowrap;flex:0 0 auto;width:auto"><span class="x-dot" style="background:${LP_COLOR[l] || "#8a8597"}"></span>${esc(l)} ${L[l]}</button>`).join("")}</div>
-        <div class="x-note" style="margin:6px 2px 0">${_t("Выключенные не считаются и не попадут в ордер Blizz")}</div>`; })()}
-    <div class="x-card" style="padding:0;margin-top:8px"><button class="x-tg" data-xsw="o"><span>${_t("Только 1-я покупка (Buy Once)")}</span><span class="x-sw${B.o ? " on" : ""}"></span></button>
-      <button class="x-tg" data-xsw="f"><span>${_t("Follow Sell — продавать за кошельком")}</span><span class="x-sw${B.f ? " on" : ""}"></span></button></div>
+        <div class="x-note" style="margin:6px 2px 0">${TW ? _t("Выключенные не считаются. В TradeWiz площадки отмечаешь сам") : _t("Выключенные не считаются и не попадут в ордер Blizz")}</div>`; })()}
+    <div class="x-card" style="padding:0;margin-top:8px"><button class="x-tg" data-xsw="o"><span>${nm("First-buy only", _t("Только 1-я покупка (Buy Once)"))}</span><span class="x-sw${B.o ? " on" : ""}"></span></button>
+      <button class="x-tg" data-xsw="f"><span>${nm(_t("Copy sell — продавать за кошельком"), _t("Follow Sell — продавать за кошельком"))}</span><span class="x-sw${B.f ? " on" : ""}"></span></button></div>
     ${B.o ? "" : `<div class="x-note" style="margin:6px 2px 0">${_t("Выключено: копия берёт каждую его покупку по {0}", stakeLbl(sd))}</div>`}
-    ${!B.f && ![...Array(B.tpn || 0).keys()].some(i => +B["r" + i] > 0) && (xNoTo(D) || ![...Array(B.ton || 0).keys()].some(i => +B["w" + i] > 0)) && !(+B.tr > 0) ? `<div class="x-card x-vd x-w" style="margin-top:8px"><div class="x-vs" style="margin:0">${XW}${_t("<b>У копии нет выхода:</b> поставь тейк, {0} или Follow Sell", xNoTo(D) ? "trailing" : _t("таймер"))}</div></div>` : ""}
-    ${B.f && !xNoTo(D) ? `<div class="x-card" style="padding:0;margin-top:8px"><button class="x-tg" data-xsw="sf"><span>${_t("Follow Sell: продавать всё сразу")}<span class="x-m" style="display:block;font-size:12px;font-weight:400">${_t("выключено — ту же долю, что он")}</span></span><span class="x-sw${B.sf ? " on" : ""}"></span></button></div>` : ""}
+    ${!B.f && ![...Array(B.tpn || 0).keys()].some(i => +B["r" + i] > 0) && (xNoTo(D) || ![...Array(B.ton || 0).keys()].some(i => +B["w" + i] > 0)) && !(+B.tr > 0) ? `<div class="x-card x-vd x-w" style="margin-top:8px"><div class="x-vs" style="margin:0">${XW}${TW ? _t("<b>У копии нет выхода:</b> поставь Take profit, T/O или Copy sell") : _t("<b>У копии нет выхода:</b> поставь тейк, {0} или Follow Sell", xNoTo(D) ? "trailing" : _t("таймер"))}</div></div>` : ""}
+    ${B.f && D.c === "sol" ? `<div class="x-card" style="padding:0;margin-top:8px"><button class="x-tg" data-xsw="sf"><span>${_t("Follow Sell: продавать всё сразу")}<span class="x-m" style="display:block;font-size:12px;font-weight:400">${_t("выключено — ту же долю, что он")}</span></span><span class="x-sw${B.sf ? " on" : ""}"></span></button></div>` : ""}
     ${D.c === "sol" ? `<div class="x-sec">${_t("Покупка и комиссии (Blizz)")}</div><div class="x-f">${inp("bs", B.bro ? _t("Макс. покупка, SOL") : _t("Сумма покупки, SOL"), _t("как в настройках"))}${B.bro ? inp("brp", _t("Доля от его покупки, %"), "50") : ""}${inp("tb", _t("Tip покупки, SOL"), "0.001")}${inp("pb", _t("Priority покупки, SOL"), "0.0005")}${inp("ts", _t("Tip продажи, SOL"), "0.001")}${inp("ps", _t("Priority продажи, SOL"), "0.0005")}</div>
     <div class="x-card" style="padding:0;margin-top:8px"><button class="x-tg" data-xsw="bro"><span>${_t("Сумма — % от его покупки")}<span class="x-m" style="display:block;font-size:12px;font-weight:400">${_t("он купил на 2 SOL, при 30% копия на 0.6")}</span></span><span class="x-sw${B.bro ? " on" : ""}"></span></button></div>
     ${+(B.bs || 0) > 0 ? "" : `<div class="x-note" style="margin:6px 2px 0">${_t("Пустая сумма берётся из «Ещё»")}</div>`}
@@ -5811,17 +5936,17 @@ function stBt(D){
     <div class="x-f" style="margin-top:8px">${inp("sc", _t("Buy spam: токенов"), _t("выкл"))}${inp("sw", _t("за, сек"), "60")}${inp("sb", _t("→ пауза, сек"), "600")}</div>
     <div class="x-f" style="margin-top:8px">${inp("lt", _t("Стоп ордера: общий минус, SOL"), _t("выкл"))}<span></span>${inp("lsn", _t("Минусов подряд"), _t("выкл"))}${inp("lss", _t("…и вместе ≥, SOL"), "0.3")}${inp("lrn", _t("Последних сделок"), _t("выкл"))}${inp("lrs", _t("…в сумме минус ≥, SOL"), "0.3")}</div>
     <div class="x-note" style="margin:6px 2px 0">${_t("Стоп ордера в Blizz включаешь сам.{0}{1}", ST.btTrades && ST.btTrades.paused ? ` <b class="x-bad">${_t("В этом бэктесте ордер встал: {0}.", esc(ST.btTrades.paused.why))}</b>` : "", ST.btTrades && ST.btTrades.bans ? ` ${_t("Пауз покупок: {0}.", ST.btTrades.bans)}` : "")}</div>` : ""}
-    <div class="x-sec">${_t("Тейки")}</div><div class="x-f">${[...Array(B.tpn || 1).keys()].map(i => inp("r" + i, `${_t("TP{0}: рост, %", i + 1)}`, _t("нет")) + inp("q" + i, `${_t("TP{0}: продать, %", i + 1)}`, "100")).join("")}</div>
+    <div class="x-sec">${nm("Take profit", _t("Тейки"))}</div><div class="x-f">${[...Array(B.tpn || 1).keys()].map(i => inp("r" + i, `${_t("TP{0}: рост, %", i + 1)}`, _t("нет")) + inp("q" + i, `${_t("TP{0}: продать, %", i + 1)}`, "100")).join("")}</div>
     <div class="x-chips" style="margin-top:6px">${(B.tpn || 1) < 8 ? `<button class="x-chip" data-xbtadd="tp">${_t("+ тейк")}</button>` : ""}${(B.tpn || 1) > 1 ? `<button class="x-chip" data-xbtdel="tp">${_t("− убрать последний")}</button>` : ""}</div>
     <div class="x-note" style="margin:6px 2px 0">${_t("Процент продажи — от остатка")}</div>
-    <div class="x-sec">Trailing stop</div><div class="x-f">${inp("tr", _t("Откат от максимума, %"), _t("выкл"))}${inp("ta", _t("Включить после роста, %"), _t("сразу"))}</div>
+    <div class="x-sec">${nm("Trailing Drawdown", "Trailing stop")}</div><div class="x-f">${inp("tr", nm("Drop, %", _t("Откат от максимума, %")), _t("выкл"))}${inp("ta", nm("Activate, %", _t("Включить после роста, %")), _t("сразу"))}</div>
     <div class="x-note" style="margin:6px 2px 0">${_t("Продаёт всё после отката от максимума")}</div>
-    ${xNoTo(D) ? "" : `<div class="x-sec">${_t("Таймеры продажи")}</div><div class="x-f">${[...Array(B.ton || 1).keys()].map(i => inp("w" + i, `${_t("{0}через, сек", (B.ton || 1) > 1 ? i + 1 + ": " : "")}`, _t("выкл")) + inp("z" + i, _t("продать, %"), "100")).join("")}</div>
-    <div class="x-chips" style="margin-top:6px">${(B.ton || 1) < 8 ? `<button class="x-chip" data-xbtadd="to">${_t("+ таймер")}</button>` : ""}${(B.ton || 1) > 1 ? `<button class="x-chip" data-xbtdel="to">${_t("− убрать последний")}</button>` : ""}</div>`}
-    <div class="x-sec">${_t("Стоп-лосс")}</div><div class="x-f">${inp("stp", _t("Падение от входа, %"), _t("нет"))}</div>
+    ${xNoTo(D) ? "" : `<div class="x-sec">${xTw(D) ? _t("Таймер у каждого тейка (T/O)") : _t("Таймеры продажи")}</div><div class="x-f">${[...Array(xTw(D) ? 1 : B.ton || 1).keys()].map(i => inp("w" + i, `${_t("{0}через, сек", (B.ton || 1) > 1 ? i + 1 + ": " : "")}`, _t("выкл")) + inp("z" + i, _t("продать, %"), "100")).join("")}</div>
+    ${xTw(D) ? `<div class="x-note" style="margin:6px 2px 0">${_t("Таймер идёт от входа и начинается заново после каждого тейка")}. ${_t("Тейк — рост от входа. В TradeWiz вписывай прибавку к прошлому тейку, она в настройках ниже")}</div>` : ""}<div class="x-chips" style="margin-top:6px${xTw(D) ? ";display:none" : ""}">${(B.ton || 1) < 8 ? `<button class="x-chip" data-xbtadd="to">${_t("+ таймер")}</button>` : ""}${(B.ton || 1) > 1 ? `<button class="x-chip" data-xbtdel="to">${_t("− убрать последний")}</button>` : ""}</div>`}
+    <div class="x-sec">${nm("Stop loss", _t("Стоп-лосс"))}</div><div class="x-f">${inp("stp", _t("Падение от входа, %"), _t("нет"))}</div>
     <div class="x-note" style="margin:6px 2px 0">${_t("В жизни срабатывает чаще: проколы внутри свечи не видны")}</div>
-    <div class="x-note">${_t("Без Follow Sell{0} копия может висеть часами", xNoTo(D) ? "" : ` ${_t("и таймера")}`)}</div>`;
-  if (sd) h += `<div class="x-sec">${_t("Эти настройки для {0}", xApp(D))}</div>${xSettings(xBtRowsAll(D, base))}${xBlizzBox(D, "bt")}`;
+    <div class="x-note">${TW ? _t("Без Copy sell и T/O копия может висеть часами") : _t("Без Follow Sell{0} копия может висеть часами", xNoTo(D) ? "" : ` ${_t("и таймера")}`)}</div>`;
+  if (sd) h += `<div class="x-sec">${_t("Эти настройки для {0}", xApp(D))}</div>${xSettings(xBtRowsAll(D, base))}${xBlizzBox(D, "bt")}${xTwBox(D, "bt")}`;
   h += `</div><div class="x-r x-bttab">`;
   if (sd && ST.btTrades) h += `<div id="xbtt">${xTrades(D, ST.btTrades, M.c, btParams(), ST.btSd)}</div>`;
   return h + `</div></div>`;
@@ -6077,6 +6202,40 @@ function xBlizzBox(D, where){
   }
   return `${note}<button class="x-btn x-ghost" data-xblz="${where}" style="margin-top:10px"${st && st.s === "send" ? " disabled" : ""}>${svg("send", 17)}${_t("В Blizz — создать копи-ордер (на паузе)")}</button>${msg}`;
 }
+// ===== «Создать копию в TradeWiz» (BNB): сначала бот показывает, что уйдёт, потом создаёт ровно это, выключенным =====
+const xTwKey = (D, where) => [D.api, D.a, where, where === "bt" ? JSON.stringify(btParams()) : ST.m + ST.k, cur.strat_buy_bnb].join("|");
+function xTwBox(D, where){
+  if (!(P.sa && P.sk) || D.c !== "bsc" || !xTw(D)) return "";
+  const st = ST.twc && ST.twc.key === xTwKey(D, where) ? ST.twc : null;   // поменял настройки — старое подтверждение не действует
+  const btn = `<button class="x-btn x-ghost" data-xtw="plan" data-xtww="${where}" style="margin-top:10px"${st && st.s === "wait" ? " disabled" : ""}>${svg("send", 17)}${_t("Создать копию в TradeWiz")}</button>`;
+  if (!st) return btn;
+  const box = x => `<div class="x-card" style="margin-top:8px;font-size:13px">${x}</div>`;
+  if (st.s === "wait") return btn + box(`<div class="x-m">${_t("Связываюсь с ботом…")}</div>`);
+  if (st.s === "done") return box((st.on ? `<b class="x-bad">${_t("Копия создана, но TradeWiz показывает её ВКЛЮЧЁННОЙ. Выключи её там сейчас же.")}</b>`
+    : `<b class="x-ok">${_t("✓ Копия создана в TradeWiz, она выключена.")}</b> ${_t("Открой её там, сверь настройки и включи.")}`)
+    + ((st.diff || []).length ? `<div class="x-m" style="margin-top:6px">${XW}${_t("TradeWiz сохранил иначе, проверь: {0}", esc(st.diff.join(", ")))}</div>` : ""));
+  if (st.s === "err") return btn + box(`<div class="x-bad">✗ ${esc(st.err || _t("не получилось"))}</div>`);
+  return box(`<b>${_t("Проверь, что уйдёт в TradeWiz")}</b>`) + `<div class="x-twz"><div class="x-card" style="padding:0">${st.rows.map(r => `<div class="x-s" style="cursor:default"><span class="x-k">${esc(r[0])}</span><span class="x-v" style="overflow-wrap:anywhere">${esc(r[1])}</span></div>`).join("")}</div></div>` + (st.warn || []).map(w => `<div class="x-m" style="margin-top:6px">${XW}${esc(w)}</div>`).join("")
+    + (st.id ? `<button class="x-btn x-solid" data-xtw="create" data-xtww="${where}" style="margin-top:10px">${_t("Создать выключенной")}</button>` : `<div class="x-m" style="margin-top:8px">${esc(st.why || "")}</div>`)
+    + `<button class="x-btn x-ghost" data-xtw="close" data-xtww="${where}" style="margin-top:8px;height:40px">${st.id ? _t("Отмена") : _t("Закрыть")}</button>`;
+}
+async function xTwDo(act, where){
+  const D = xD(); if (!D) return;
+  const key = xTwKey(D, where), was = ST.twc && ST.twc.key === key ? ST.twc : null;
+  if (act === "close"){ ST.twc = null; render(true); return; }
+  if (was && was.s === "wait") return;
+  const v = D.m[ST.m].v[ST.k], nm = where === "bt" ? _t("Свой бэктест") : X_MODES[ST.m].t + " · " + v.nm;
+  if (act === "create" && !(was && was.id)) return;
+  const body = act === "create" ? {act, id: was.id, nm} : {act, addr: D.a, chain: D.c, p: where === "bt" ? btParams() : xRawParams(v.raw)};
+  ST.twc = {key, s: "wait"}; render(true);
+  let n;
+  try {
+    const r = await fetch(`${P.sa}/api/twcopy?k=${encodeURIComponent(P.sk)}`, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+    const j = r.ok ? await r.json() : {ok: 0, err: r.status === 403 ? _t("ключ окна устарел — отправь боту /app") : `${_t("сервер ответил {0}", r.status)}`};
+    n = !j.ok ? {s: "err", err: j.err} : act === "create" ? {s: "done", on: j.on, diff: j.diff} : {s: "plan", rows: j.rows, warn: j.warn, id: j.id, why: j.why};
+  } catch (e) { n = {s: "err", err: act === "create" ? _t("Связь с ботом прервалась. Копия могла создаться: проверь список в TradeWiz.") : _t("сервер бота не отвечает")}; }
+  ST.twc = {key, ...n}; render(true);
+}
 async function xBlizzSend(where, upd){
   const D = xD(); if (!D) return;
   let p, meta;
@@ -6254,6 +6413,7 @@ document.addEventListener("click", async e => {
   if (t.closest("[data-xbuysave]")){ xBuySave(); return; }
   if (t.closest("#xbuyf")) return;
   const bzb = t.closest("[data-xbzbt]"); if (bzb){ const D1 = xD(), r1 = xBz(D1); if (r1 && r1.p){ ST.bt = xParamsToB(r1.p); ST.v = "bt"; render(); window.scrollTo(0, 0); xToast(_t("Настройки из Blizz → бэктест")); } return; }
+  const twc = t.closest("[data-xtw]"); if (twc){ xTwDo(twc.dataset.xtw, twc.dataset.xtww); return; }
   const bz = t.closest("[data-xblz]"); if (bz){ xBlizzSend(bz.dataset.xblz, !!bz.dataset.xblzupd); return; }
   const xl = t.closest("[data-xlp]"); if (xl){ const D0 = xD(); const o0 = XLAST; if (D0 && o0){ const S = xExSet(D0), l = xl.dataset.xlp;
       const as = o0.filter(x => x.ok && xLp(x.t) === l).map(x => x.t.a); const off = as.every(a => S.has(a)); as.forEach(a => off ? S.delete(a) : S.add(a)); render(true); } return; }
