@@ -2401,6 +2401,12 @@ const _EN = {
   "Создать копию в TradeWiz (выключенной)": "Create copy in TradeWiz (turned off)",
   "Создаю копию в TradeWiz…": "Creating the copy in TradeWiz…",
   "Открыть TradeWiz": "Open TradeWiz",
+  "{0} сделок": "{0} trades",
+  "Какой возраст токена поставить?": "Which token age should be set?",
+  "TradeWiz принимает не больше {0} ч, а в этих настройках больше. С фильтром до {0} ч он пропустит токены старше.": "TradeWiz accepts {0} h at most, and these settings ask for more. With the filter at {0} h it skips older tokens.",
+  "До {0} ч": "Up to {0} h",
+  "Любой возраст": "Any age",
+  "токену больше {0} ч: с фильтром возраста TradeWiz такие пропускает": "the token is older than {0} h: TradeWiz skips those when the age filter is on",
   "Копия не создана": "The copy was not created",
   "Не знаю, создалась ли копия": "Not sure the copy was created",
   "Копия создана ВКЛЮЧЁННОЙ": "The copy was created TURNED ON",
@@ -3942,7 +3948,7 @@ document.addEventListener("click", e => {
     bootEmpty(_t("Ты вышел<br><br>Войти снова: кнопка «Web App» в боте")); }
 });
 // метка сборки: видно внизу «Ещё» и в консоли — сразу понятно, открылась ли новая версия, а не старая из кэша
-const BUILD = "26.12 · 22:00";
+const BUILD = "26.12 · 23:50";
 try { console.log("LUPA build", BUILD); } catch (e) {}
 let MORE_F = (() => { try { return localStorage.getItem("more_f") || ""; } catch (e) { return ""; } })();   // открытая папка «Ещё»
 const MORE_DIRS = () => {
@@ -4686,7 +4692,7 @@ const SIM = (() => {
       if (ok && v.max_usd && usd > v.max_usd) ok = false;
       if (ok && (v.cap || v.cap_min)){ const mc = supply ? price * supply : null;
         if (mc === null || (v.cap && mc > v.cap) || (v.cap_min && mc < v.cap_min)) ok = false; }
-      if (ok && (v.age || v.age_min)){ const ag = age0 != null ? age0 + (ts - t.fb) : null;
+      if (ok && (v.age || v.age_min)){ const ag = twAge(age0 != null ? age0 + (ts - t.fb) : null);
         if (ag === null || (v.age && ag > v.age * 60) || (v.age_min && ag < v.age_min * 60)) ok = false; }
       if (ok && ban && ban(ts)) ok = false;
       out.push(ok);
@@ -5008,6 +5014,7 @@ const SIM = (() => {
     if (v.cap_min && mc < v.cap_min) return `${_t("капа: его вход на {0}, а Min MC {1}", $k(mc), $k(v.cap_min))}`;
     const ta = t.age;
     if ((v.age || v.age_min) && ta == null) return _t("возраст неизвестен");
+    if ((v.age || v.age_min) && twAge(ta) == null) return _t("токену больше {0} ч: с фильтром возраста TradeWiz такие пропускает", +(TWA / 3600).toFixed(1));
     const ag = x => x < 60 ? `${_t("{0} с", Math.round(x))}` : x < 3600 ? `${_t("{0} мин", Math.round(x / 60))}` : `${_t("{0} ч", (x / 3600).toFixed(1).replace(".0", ""))}`;
     if (v.age && ta > v.age * 60) return `${_t("возраст: токену было {0}, а Max Token Age {1} мин", ag(ta), v.age)}`;
     if (v.age_min && ta < v.age_min * 60) return `${_t("возраст: токену было {0}, а Min Token Age {1} мин", ag(ta), v.age_min)}`;
@@ -5088,7 +5095,10 @@ const SIM = (() => {
     }
     return {paused, skip};
   }
+  let TWA = 0;   // лимит возраста TradeWiz, с: с включённым фильтром токены старше он пропускает (= _tw_age бота)
+  const twAge = a => TWA && a != null && a > TWA ? null : a;
   function backtest(D, v){
+    TWA = D.tw ? D.twa || 28800 : 0;   // в старых поисках лимита нет
     let cost = D.cost; const split = D.split, stake = D.stake, rows = [], trades = [];
     // «Свой бэктест» с настройками Blizz (Solana): сумма в SOL — фикс или % от его покупки (с потолком), свои tip/priority
     // на покупку и продажу, Follow Sell «всё сразу». Без них (v.bsol нет) — расчёт как у бота, один в один.
@@ -6216,6 +6226,8 @@ function xTwBox(D, where){
   if (!st || wait) return btn;
   const card = (cls, sq, t, x) => `<div class="x-card x-vd ${cls}" style="margin-top:10px"><div class="x-vt">${xSq(sq)}${t}</div><div class="x-vs">${x}</div></div>`;
   const link = `<a class="x-btn x-solid" href="https://copy.tradewiz.ai/follow?chain=bsc" target="_blank" rel="noopener" style="margin-top:10px;text-decoration:none">${_t("Открыть TradeWiz")}</a>`;
+  if (st.s === "age") return card("x-w", "var(--x-warn)", _t("Какой возраст токена поставить?"), _t("TradeWiz принимает не больше {0} ч, а в этих настройках больше. С фильтром до {0} ч он пропустит токены старше.", +(xTwLim(D) / 60).toFixed(1)))
+    + st.ages.map(a => `<button class="x-btn x-ghost" data-xtw="make" data-xtww="${where}" data-xtwa="${a.k}" style="margin-top:10px">${esc(a.l)}${a.r ? ` · ${esc(a.r)}` : ""}</button>`).join("");
   if (st.s === "err") return card("x-b", "var(--x-bad)", _t("Копия не создана"), esc(st.err || _t("не получилось"))) + btn;
   if (st.s === "lost") return card("x-w", "var(--x-warn)", _t("Не знаю, создалась ли копия"), esc(st.err)) + link;
   const warn = ((st.diff || []).length ? [_t("TradeWiz сохранил иначе, проверь: {0}", st.diff.join(", "))] : []).concat(st.warn || []);
@@ -6225,16 +6237,30 @@ function xTwBox(D, where){
     + `<details style="margin-top:10px"><summary class="x-m" style="cursor:pointer">${_t("Что ушло в TradeWiz")}</summary><div class="x-twz"><div class="x-card" style="padding:0;margin-top:8px">${(st.rows || []).map(r =>
       `<div class="x-s" style="cursor:default"><span class="x-k">${esc(r[0])}</span><span class="x-v" style="overflow-wrap:anywhere">${esc(r[1])}</span></div>`).join("")}</div></div></details>`;
 }
-async function xTwDo(act, where){
+// Старый поиск или своё поле просят возраст больше, чем принимает TradeWiz: два рабочих выбора и итог каждого
+const xTwLim = D => ((ST.sd[D.api] || {}).twa || 28800) / 60;
+function xTwAges(D, p){
+  const L = xTwLim(D), sd = ST.sd[D.api];
+  const res = q => { if (!sd) return ""; try { const X = xLive(D, xBtSd(sd, q), q), o = SIM.backtest(X.sd, X.p); return `${_t("{0} сделок", o.n)}, ${xUsd(o.full_total)}`; } catch (e) { return ""; } };
+  return [{k: "lim", l: _t("До {0} ч", +(L / 60).toFixed(1)), p: {...p, age: L}}, {k: "any", l: _t("Любой возраст"), p: {...p, age: 0, age_min: 0}}]
+    .filter(x => x.k === "any" || p.age_min < L).map(x => ({...x, r: res(x.p)}));
+}
+async function xTwDo(act, where, pick){
   const D = xD(); if (!D) return;
   const key = xTwKey(D, where);
   if (ST.twc && ST.twc.s === "wait") return;
   const v = D.m[ST.m].v[ST.k], nm = where === "bt" ? _t("Свой бэктест") : X_MODES[ST.m].t + " · " + v.nm;
+  let p = where === "bt" ? btParams() : xRawParams(v.raw);
+  if (Math.max(p.age || 0, p.age_min || 0) > xTwLim(D)){
+    const A = xTwAges(D, p), c = A.find(x => x.k === pick);
+    if (!c){ ST.twc = {key, s: "age", ages: A}; render(true); return; }
+    p = c.p;
+  }
   ST.twc = {key, s: "wait"}; render(true);
   let n;
   try {
     const r = await fetch(`${P.sa}/api/twcopy?k=${encodeURIComponent(P.sk)}`, {method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({act, addr: D.a, chain: D.c, p: where === "bt" ? btParams() : xRawParams(v.raw), pl: D.pl || null, nm})});
+      body: JSON.stringify({act, addr: D.a, chain: D.c, p, pl: D.pl || null, nm})});
     const j = r.ok ? await r.json() : {ok: 0, err: r.status === 403 ? _t("ключ окна устарел — отправь боту /app") : `${_t("сервер ответил {0}", r.status)}`};
     n = j.ok ? {s: "done", on: j.on, diff: j.diff, rows: j.rows, warn: j.warn} : {s: "err", err: j.err};
   } catch (e) { n = {s: "lost", err: _t("Связь с ботом прервалась. Проверь список в TradeWiz: повторный клик второй копии не сделает.")}; }
@@ -6417,7 +6443,7 @@ document.addEventListener("click", async e => {
   if (t.closest("[data-xbuysave]")){ xBuySave(); return; }
   if (t.closest("#xbuyf")) return;
   const bzb = t.closest("[data-xbzbt]"); if (bzb){ const D1 = xD(), r1 = xBz(D1); if (r1 && r1.p){ ST.bt = xParamsToB(r1.p); ST.v = "bt"; render(); window.scrollTo(0, 0); xToast(_t("Настройки из Blizz → бэктест")); } return; }
-  const twc = t.closest("[data-xtw]"); if (twc){ xTwDo(twc.dataset.xtw, twc.dataset.xtww); return; }
+  const twc = t.closest("[data-xtw]"); if (twc){ xTwDo(twc.dataset.xtw, twc.dataset.xtww, twc.dataset.xtwa); return; }
   const bz = t.closest("[data-xblz]"); if (bz){ xBlizzSend(bz.dataset.xblz, !!bz.dataset.xblzupd); return; }
   const xl = t.closest("[data-xlp]"); if (xl){ const D0 = xD(); const o0 = XLAST; if (D0 && o0){ const S = xExSet(D0), l = xl.dataset.xlp;
       const as = o0.filter(x => x.ok && xLp(x.t) === l).map(x => x.t.a); const off = as.every(a => S.has(a)); as.forEach(a => off ? S.delete(a) : S.add(a)); render(true); } return; }
