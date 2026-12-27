@@ -2399,6 +2399,12 @@ const _EN = {
   "<b>У копии нет выхода:</b> поставь Take profit, T/O или Copy sell": "<b>The copy has no exit:</b> set Take profit, T/O or Copy sell",
   "Без Copy sell и T/O копия может висеть часами": "Without Copy sell and T/O the copy can hang for hours",
   "Создать копию в TradeWiz (выключенной)": "Create copy in TradeWiz (turned off)",
+  "Название копии": "Copy name",
+  "включена": "on",
+  "копия создана": "copy created",
+  "в TradeWiz: {0}": "in TradeWiz: {0}",
+  "<b>В TradeWiz стоит:<\/b> {0}": "<b>Live in TradeWiz:<\/b> {0}",
+  "Настройки из TradeWiz → бэктест": "TradeWiz settings → backtest",
   "Создаю копию в TradeWiz…": "Creating the copy in TradeWiz…",
   "Открыть TradeWiz": "Open TradeWiz",
   "{0} сделок": "{0} trades",
@@ -2412,7 +2418,7 @@ const _EN = {
   "Копия создана ВКЛЮЧЁННОЙ": "The copy was created TURNED ON",
   "Выключи её в TradeWiz сейчас же.": "Turn it off in TradeWiz right now.",
   "Копия создана, она выключена": "The copy is created and turned off",
-  "Сверь настройки в TradeWiz и включи её там.": "Check the settings in TradeWiz and turn it on there.",
+  "Она в TradeWiz на вкладке «Остановленные», на «Активные» её не видно. Сверь настройки и включи её там.": "It is in TradeWiz under “Stopped”, you won't see it under “Active”. Check the settings and turn it on there.",
   "Что ушло в TradeWiz": "What was sent to TradeWiz",
   "Связь с ботом прервалась. Проверь список в TradeWiz: повторный клик второй копии не сделает.": "Lost connection to the bot. Check the list in TradeWiz: clicking again won't create a second copy.",
   "TradeWiz сохранил иначе, проверь: {0}": "TradeWiz stored these differently, check: {0}",
@@ -3948,7 +3954,7 @@ document.addEventListener("click", e => {
     bootEmpty(_t("Ты вышел<br><br>Войти снова: кнопка «Web App» в боте")); }
 });
 // метка сборки: видно внизу «Ещё» и в консоли — сразу понятно, открылась ли новая версия, а не старая из кэша
-const BUILD = "26.12 · 23:50";
+const BUILD = "27.12 · 04:30";
 try { console.log("LUPA build", BUILD); } catch (e) {}
 let MORE_F = (() => { try { return localStorage.getItem("more_f") || ""; } catch (e) { return ""; } })();   // открытая папка «Ещё»
 const MORE_DIRS = () => {
@@ -5312,6 +5318,7 @@ async function stLoad(force){
     if (!r.ok) throw new Error("http " + r.status);
     ST.list = await r.json();
     try { const rb = await fetch(P.sa + "/api/blizzmap?init=" + encodeURIComponent(init) + "&k=" + encodeURIComponent(P.sk || ""), {cache: "no-store"}); ST.bm = rb.ok ? await rb.json() : (ST.bm || {}); } catch (e) { ST.bm = ST.bm || {}; }
+    if (ST.list.some(d => d.c === "bsc")) xTmLoad();   // TradeWiz отвечает по сети — список не ждёт
     if (EXT && EXT.addr && !EXT.done){   // открыто из расширения по кошельку: есть готовый поиск — сразу он, нет — адрес в поле
       EXT.done = true;
       const i = ST.list.findIndex(d => d.a === EXT.addr);
@@ -5475,7 +5482,7 @@ function stListBody(){
     const gl = g ? [`${_t("место {0}", g.pl)}`, g.ns && !g.ls ? `${_t("первым в {0} из {1}{2}", g.fi, g.ns, g.lg != null ? (g.lg <= 0 ? ` ${_t("· обычно первый")}` : ` ${_t("· отстаёт {0}", xDur(g.lg))}`) : "")}` : "",
                     g.bd != null ? `${_t("плохих {0}%", Math.round(g.bd * 100))}` : ""].filter(Boolean).join(" · ") : "";
     return `<button class="x-it x-iw" data-xi="${i}">${xIdent(d.a, col)}<div>${xGmS(d.a, d.c)} <span class="x-m">· ${esc(xCH[d.c] || d.c)} · ${String(d.p).replace("d", ` ${_t("дн")}`)}</span>
-      <div class="x-m">${when} · ${pk.w ? _t("надёжной нет") : !pk.m ? _t("не копировать") : pk.m === "flip" ? _t("флипы") : _t("обычный")}${pk.nc && !pk.w ? ` ${_t("· не проверено")}` : ""}${gl ? " · " + esc(gl) : ""}</div>${xBz(d) ? `<div class="x-m" style="color:var(--x-acc)">${svg("send", 12)} ${_t("в Blizz: {0}{1}", esc(xBz(d).nm || "—"), xBz(d).api && xBz(d).api !== d.api ? ` ${_t("(из др. поиска)")}` : "")}</div>` : ""}</div>
+      <div class="x-m">${when} · ${pk.w ? _t("надёжной нет") : !pk.m ? _t("не копировать") : pk.m === "flip" ? _t("флипы") : _t("обычный")}${pk.nc && !pk.w ? ` ${_t("· не проверено")}` : ""}${gl ? " · " + esc(gl) : ""}</div>${xBz(d) ? `<div class="x-m" style="color:var(--x-acc)">${svg("send", 12)} ${d.c === "bsc" ? _t("в TradeWiz: {0}", esc(xBz(d).nm || "—")) + xTmOn(xBz(d)) : _t("в Blizz: {0}{1}", esc(xBz(d).nm || "—"), xBz(d).api && xBz(d).api !== d.api ? ` ${_t("(из др. поиска)")}` : "")}</div>` : ""}</div>
       <span></span><span class="x-num ${xCls(rep && rep.tot)}">${rep ? xUsd(rep.tot) : "—"}</span></button>`;
   };
   if (q){   // поиск по адресу — плоским списком, без рамок пачек
@@ -5542,7 +5549,7 @@ function stHome(D){
   h += `<div class="x-2"><div class="x-l">${xVerdict(D)}${xSrcNote(D)}${P.sa && P.sk ? `<div class="x-chips" style="margin-top:10px"><button class="x-btn x-ghost" data-xexcel="1" style="height:44px;flex:1">${svg("table", 17)}${_t("Excel в чат")}</button><button class="x-btn x-ghost" data-qopen="${esc(D.a)}" style="height:44px;flex:1">${svg("bolt", 17)}${_t("Сделки кошелька")}</button></div>` : ""}<button class="x-btn x-ghost" data-xbthome="1" style="height:44px;margin-top:8px">${svg("flask", 17)}${_t("Свой бэктест")}</button>${xBzCard(D)}<div class="x-sec">${_t("Лучшее в каждом режиме")}</div><div class="x-modes">${xModeCard(D, "n")}${xModeCard(D, "f")}</div></div><div class="x-r">`;
   const rows = [];
   for (const k of ["n", "f"]) (D.m[k] ? D.m[k].v : []).forEach((v, i) => rows.push(`<button class="x-it" data-xo="${k}:${i}">
-    <span class="x-dot" style="background:${X_MODES[k].c}"></span><div>${esc(v.nm)}${xBzSame(D, k, i) ? ` <b style="color:var(--x-acc)">${svg("send", 12)} Blizz</b>` : ""}<div class="x-m">${_t("{0} · {1} сд.", esc(xBot(v.ex)), v.n)}</div></div>
+    <span class="x-dot" style="background:${X_MODES[k].c}"></span><div>${esc(v.nm)}${xBzSame(D, k, i) ? ` <b style="color:var(--x-acc)">${svg("send", 12)} ${xBzApp(D)}</b>` : ""}<div class="x-m">${_t("{0} · {1} сд.", esc(xBot(v.ex)), v.n)}</div></div>
     <span class="x-m ${xCls(v.te)}">${v.te != null ? (v.vd && v.vd[0] === "✅" ? "✓ " : "") + xUsd(v.te) : "—"}</span><span class="x-num ${xCls(v.tot)}">${xUsd(v.tot)}</span></button>`));
   if (rows.length) h += `<div class="x-sec">${_t("Все варианты")}</div><div class="x-card x-list">${rows.join("")}</div><div class="x-note">${_t("Справа итог при {0} на сделку, левее — на новых сделках", stakeLbl(D.api && ST.sd[D.api]))}</div>`;
   h += `<button class="x-delit" data-xdelit="1">${_t("Удалить из моих поисков")}</button>`;
@@ -5761,7 +5768,7 @@ function stDetail(D){
   const k = ST.m, md = D.m[k], M = X_MODES[k], v = md.v[ST.k];
   let h = xHead(M.t, `${xGmA(D.a, D.c)} · ${String(D.p).replace("d", ` ${_t("дн")}`)}`, "home");
   h += `<div class="x-2"><div class="x-l">`;
-  h += `<div class="x-tabs">${md.v.map((x, i) => `<button class="x-tab${i === ST.k ? " on" : ""}" style="--mc:${M.c};--mrgb:${M.rgb}" data-xo="${k}:${i}">${esc(x.nm)}${xBzSame(D, k, i) ? " · Blizz" : ""}</button>`).join("")}</div>`;
+  h += `<div class="x-tabs">${md.v.map((x, i) => `<button class="x-tab${i === ST.k ? " on" : ""}" style="--mc:${M.c};--mrgb:${M.rgb}" data-xo="${k}:${i}">${esc(x.nm)}${xBzSame(D, k, i) ? " · " + xBzApp(D) : ""}</button>`).join("")}</div>`;
   const sdD = D.api && ST.sd[D.api];
   let LV = null, o1 = null, o0 = null;
   if (sdD && v.raw){ try { LV = xLive(D, sdD, xRawParams(v.raw)); o1 = SIM.backtest(LV.sd, LV.p); if (LV.live) o0 = SIM.backtest(sdD, xRawParams(v.raw)); } catch (e) { LV = o1 = o0 = null; } }
@@ -6187,15 +6194,27 @@ let xToastT;
 // ===== 📤 В Blizz: копи-ордер с этими настройками (на паузе) — через сервер бота, ключ Blizz лежит только там =====
 function xBlizzKey(D, where){ return [D.api, D.a, where, ST.m, ST.k].join("|"); }
 // Что стоит в Blizz по кошельку: запись сервера (поиск · режим · вариант · параметры), сохраняется при «📤 В Blizz»
-const xBz = D => (ST.bm && D && ST.bm[D.a]) || null;
+// что стоит в копитрейде по этому кошельку: Solana — Blizz, BNB — TradeWiz (вкл/выкл — как сейчас в TradeWiz)
+const xBz = D => !D ? null : D.c === "bsc" ? (ST.tm || {})[String(D.a).toLowerCase()] || null : (ST.bm && ST.bm[D.a]) || null;
+const xBzApp = D => D.c === "bsc" ? "TradeWiz" : "Blizz";
+const xTmOn = r => r.on === true ? ` · ${_t("включена")}` : r.on === false ? ` · ${_t("выключена")}` : "";
+async function xTmLoad(){
+  try {
+    const r = await fetch(P.sa + "/api/twmap?init=" + encodeURIComponent((tg && tg.initData) || "") + "&k=" + encodeURIComponent(P.sk || ""), {cache: "no-store"});
+    if (!r.ok) return;
+    ST.tm = await r.json();
+  } catch (e) { return; }
+  const el = document.activeElement;
+  if (screen === "strat" && !(el && /INPUT|TEXTAREA|SELECT/.test(el.tagName))) render(true);
+}
 const xBzSame = (D, m, k) => { const r = xBz(D); return !!(r && r.src === "var" && r.api === D.api && r.m === m && r.k === k); };
 const xBzWhen = r => new Date(r.t * 1000).toLocaleString(_ld, _do({day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}));
 function xBzCard(D){
   const r = xBz(D); if (!r) return "";
   const same = r.src === "var" && r.api === D.api && D.m[r.m] && D.m[r.m].v[r.k];
   const old = r.api && r.api !== D.api;
-  return `<div class="x-card" style="margin-top:10px;border-color:var(--x-acc);font-size:13px">${svg("send", 15)} ${_t("<b>В Blizz стоит:</b> {0}", esc(r.nm || "—"))}
-    <div class="x-m" style="margin-top:3px">${r.act === "upd" ? _t("настройки обновлены") : _t("ордер создан")} ${xBzWhen(r)}${r.per ? ` ${_t("· поиск за {0}", esc(String(r.per).replace("d", ` ${_t("дн")}`)))}` : ""}${old ? ` ${_t("· из другого (более старого) поиска")}` : ""}</div>
+  return `<div class="x-card" style="margin-top:10px;border-color:var(--x-acc);font-size:13px">${svg("send", 15)} ${D.c === "bsc" ? _t("<b>В TradeWiz стоит:</b> {0}", esc(r.nm || "—")) + xTmOn(r) : _t("<b>В Blizz стоит:</b> {0}", esc(r.nm || "—"))}
+    ${!r.t ? "" : `<div class="x-m" style="margin-top:3px">${D.c === "bsc" ? `${esc(r.vn || "")} · ${_t("копия создана")}` : r.act === "upd" ? _t("настройки обновлены") : _t("ордер создан")} ${xBzWhen(r)}${r.per ? ` ${_t("· поиск за {0}", esc(String(r.per).replace("d", ` ${_t("дн")}`)))}` : ""}${old ? ` ${_t("· из другого (более старого) поиска")}` : ""}</div>`}
     ${same ? `<button class="x-btn x-ghost" data-xo="${r.m}:${r.k}" style="height:40px;margin-top:8px">${_t("Открыть этот вариант")}</button>`
       : r.p ? `<button class="x-btn x-ghost" data-xbzbt="1" style="height:40px;margin-top:8px">${svg("flask", 16)}${_t("Открыть его настройки в бэктесте")}</button>` : ""}</div>`;
 }
@@ -6222,7 +6241,8 @@ const xTwKey = (D, where) => [D.api, D.a, where, where === "bt" ? JSON.stringify
 function xTwBox(D, where){
   if (!(P.sa && P.sk) || D.c !== "bsc" || !xTw(D)) return "";
   const st = ST.twc && ST.twc.key === xTwKey(D, where) ? ST.twc : null, wait = !!st && st.s === "wait";   // поменял настройки — старый ответ убираем
-  const btn = `<button class="x-btn x-ghost" data-xtw="make" data-xtww="${where}" style="margin-top:10px"${wait ? " disabled" : ""}>${svg("send", 17)}${wait ? _t("Создаю копию в TradeWiz…") : _t("Создать копию в TradeWiz (выключенной)")}</button>`;
+  const btn = `<div class="x-sec">${_t("Название копии")}</div><input class="x-in" id="xtwnm" maxlength="60" autocomplete="off" spellcheck="false" style="margin:0" placeholder="${esc(D.a.slice(0, 6) + "…" + D.a.slice(-4))}" value="${esc((ST.twn || {})[D.a] || "")}"${wait ? " disabled" : ""}>
+    <button class="x-btn x-ghost" data-xtw="make" data-xtww="${where}" style="margin-top:10px"${wait ? " disabled" : ""}>${svg("send", 17)}${wait ? _t("Создаю копию в TradeWiz…") : _t("Создать копию в TradeWiz (выключенной)")}</button>`;
   if (!st || wait) return btn;
   const card = (cls, sq, t, x) => `<div class="x-card x-vd ${cls}" style="margin-top:10px"><div class="x-vt">${xSq(sq)}${t}</div><div class="x-vs">${x}</div></div>`;
   const link = `<a class="x-btn x-solid" href="https://copy.tradewiz.ai/follow?chain=bsc" target="_blank" rel="noopener" style="margin-top:10px;text-decoration:none">${_t("Открыть TradeWiz")}</a>`;
@@ -6232,7 +6252,7 @@ function xTwBox(D, where){
   if (st.s === "lost") return card("x-w", "var(--x-warn)", _t("Не знаю, создалась ли копия"), esc(st.err)) + link;
   const warn = ((st.diff || []).length ? [_t("TradeWiz сохранил иначе, проверь: {0}", st.diff.join(", "))] : []).concat(st.warn || []);
   return (st.on ? card("x-b", "var(--x-bad)", _t("Копия создана ВКЛЮЧЁННОЙ"), _t("Выключи её в TradeWiz сейчас же."))
-      : card("x-g", "var(--x-acc)", _t("Копия создана, она выключена"), _t("Сверь настройки в TradeWiz и включи её там.")))
+      : card("x-g", "var(--x-acc)", _t("Копия создана, она выключена"), _t("Она в TradeWiz на вкладке «Остановленные», на «Активные» её не видно. Сверь настройки и включи её там.")))
     + warn.map(w => `<div class="x-m" style="margin-top:6px">${XW}${esc(w)}</div>`).join("") + link
     + `<details style="margin-top:10px"><summary class="x-m" style="cursor:pointer">${_t("Что ушло в TradeWiz")}</summary><div class="x-twz"><div class="x-card" style="padding:0;margin-top:8px">${(st.rows || []).map(r =>
       `<div class="x-s" style="cursor:default"><span class="x-k">${esc(r[0])}</span><span class="x-v" style="overflow-wrap:anywhere">${esc(r[1])}</span></div>`).join("")}</div></div></details>`;
@@ -6245,11 +6265,12 @@ function xTwAges(D, p){
   return [{k: "lim", l: _t("До {0} ч", +(L / 60).toFixed(1)), p: {...p, age: L}}, {k: "any", l: _t("Любой возраст"), p: {...p, age: 0, age_min: 0}}]
     .filter(x => x.k === "any" || p.age_min < L).map(x => ({...x, r: res(x.p)}));
 }
+document.addEventListener("input", e => { if (e.target.id === "xtwnm"){ const D = xD(); if (D) (ST.twn = ST.twn || {})[D.a] = e.target.value; } });
 async function xTwDo(act, where, pick){
   const D = xD(); if (!D) return;
   const key = xTwKey(D, where);
   if (ST.twc && ST.twc.s === "wait") return;
-  const v = D.m[ST.m].v[ST.k], nm = where === "bt" ? _t("Свой бэктест") : X_MODES[ST.m].t + " · " + v.nm;
+  const v = D.m[ST.m].v[ST.k], nm = ((ST.twn || {})[D.a] || "").trim();   // пусто — бот поставит короткий адрес
   let p = where === "bt" ? btParams() : xRawParams(v.raw);
   if (Math.max(p.age || 0, p.age_min || 0) > xTwLim(D)){
     const A = xTwAges(D, p), c = A.find(x => x.k === pick);
@@ -6260,8 +6281,10 @@ async function xTwDo(act, where, pick){
   let n;
   try {
     const r = await fetch(`${P.sa}/api/twcopy?k=${encodeURIComponent(P.sk)}`, {method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({act, addr: D.a, chain: D.c, p, pl: D.pl || null, nm})});
+      body: JSON.stringify({act, addr: D.a, chain: D.c, p, pl: D.pl || null, gw: D.gw || +((v.s || []).filter(r => r[0] === "Gas").map(r => /(?:копии платят|copiers pay) ([\d.]+)/.exec(r[1])).filter(Boolean).map(m => m[1])[0] || 0) || null, nm,
+        meta: {api: D.api, m: ST.m, k: ST.k, nm: where === "bt" ? _t("Свой бэктест") : X_MODES[ST.m].t + " · " + v.nm, src: where === "bt" ? "bt" : "var", per: D.p}})});
     const j = r.ok ? await r.json() : {ok: 0, err: r.status === 403 ? _t("ключ окна устарел — отправь боту /app") : `${_t("сервер ответил {0}", r.status)}`};
+    if (j.ok && j.rec) (ST.tm = ST.tm || {})[D.a.toLowerCase()] = j.rec;
     n = j.ok ? {s: "done", on: j.on, diff: j.diff, rows: j.rows, warn: j.warn} : {s: "err", err: j.err};
   } catch (e) { n = {s: "lost", err: _t("Связь с ботом прервалась. Проверь список в TradeWiz: повторный клик второй копии не сделает.")}; }
   ST.twc = {key, ...n}; render(true);
@@ -6442,7 +6465,7 @@ document.addEventListener("click", async e => {
   if (t.closest("[data-xbuyed]")){ e.preventDefault(); e.stopPropagation(); xBuyOpen = !xBuyOpen; xBuyTry = null; render(true); setTimeout(() => { const i = document.getElementById("xbuyin"); if (i) i.focus(); }, 50); return; }
   if (t.closest("[data-xbuysave]")){ xBuySave(); return; }
   if (t.closest("#xbuyf")) return;
-  const bzb = t.closest("[data-xbzbt]"); if (bzb){ const D1 = xD(), r1 = xBz(D1); if (r1 && r1.p){ ST.bt = xParamsToB(r1.p); ST.v = "bt"; render(); window.scrollTo(0, 0); xToast(_t("Настройки из Blizz → бэктест")); } return; }
+  const bzb = t.closest("[data-xbzbt]"); if (bzb){ const D1 = xD(), r1 = xBz(D1); if (r1 && r1.p){ ST.bt = xParamsToB(r1.p); ST.v = "bt"; render(); window.scrollTo(0, 0); xToast(D1.c === "bsc" ? _t("Настройки из TradeWiz → бэктест") : _t("Настройки из Blizz → бэктест")); } return; }
   const twc = t.closest("[data-xtw]"); if (twc){ xTwDo(twc.dataset.xtw, twc.dataset.xtww, twc.dataset.xtwa); return; }
   const bz = t.closest("[data-xblz]"); if (bz){ xBlizzSend(bz.dataset.xblz, !!bz.dataset.xblzupd); return; }
   const xl = t.closest("[data-xlp]"); if (xl){ const D0 = xD(); const o0 = XLAST; if (D0 && o0){ const S = xExSet(D0), l = xl.dataset.xlp;
